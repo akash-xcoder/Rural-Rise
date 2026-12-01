@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RuralRise — Digital Learning Platform</title>
+    <meta
+      name="description"
+      content="Learning Today. Rising Tomorrow. A digital learning platform designed for students and teachers in rural government schools."
+    />
+    <meta property="og:title" content="RuralRise — Digital Learning Platform" />
+    <meta
+      property="og:description"
+      content="Learning Today. Rising Tomorrow. A digital learning platform designed for students and teachers in rural government schools."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/ruralrise-logo.svg" />
+    <!-- Main RuralRise Stylesheet (Pure CSS3, no frameworks) -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Skip link for keyboard and screen-reader accessibility -->
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- =========================================================
+         SECTION A: NAVIGATION BAR
+         Three-zone layout: Brand on left, links in center, Login on right
+         ========================================================= -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <!-- Zone 1: RuralRise Logo (Inline SVG: Open Book + Growing Plant) & Brand Name -->
+        <a href="#home" class="brand-logo" aria-label="RuralRise Home">
+          <svg
+            class="brand-icon"
+            viewBox="0 0 48 48"
+            width="38"
+            height="38"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="48" height="48" rx="12" fill="#153B2D" />
+            <!-- Growing plant stem -->
+            <path
+              d="M24 27V14"
+              stroke="#D8F5A5"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <!-- Left and right leaves -->
+            <path
+              d="M24 20C20 20 17 17 17 13C21 13 24 16 24 20Z"
+              fill="#D8F5A5"
+            />
+            <path
+              d="M24 17C28 17 31 14 31 10C27 10 24 13 24 17Z"
+              fill="#E8A83E"
+            />
+            <!-- Open book pages -->
+            <path
+              d="M11 25.5C15.5 24 20.5 25 24 28V35.5C20.5 33 15.5 32 11 33.5V25.5Z"
+              fill="#FFFFFF"
+            />
+            <path
+              d="M37 25.5C32.5 24 27.5 25 24 28V35.5C27.5 33 32.5 32 37 33.5V25.5Z"
+              fill="#D8F5A5"
+            />
+          </svg>
+          <span class="brand-name">RuralRise</span>
+        </a>
+
+        <!-- Zone 2: Desktop Navigation Links -->
+        <nav class="primary-nav" aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a href="#home" class="nav-link active">Home</a></li>
+            <li><a href="#about" class="nav-link">About</a></li>
+            <li><a href="#features" class="nav-link">Features</a></li>
+            <li><a href="#learning-hub" class="nav-link">Learning Hub</a></li>
+            <li><a href="#contact" class="nav-link">Contact</a></li>
+          </ul>
+        </nav>
+
+        <!-- Zone 3: Login Button & Mobile Menu Toggle -->
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn btn-primary header-login-btn"
+            id="open-login-btn"
+            data-open-login="student"
+          >
+            Login
+          </button>
+
+          <!-- Mobile Hamburger Menu Button (hidden on desktop) -->
+          <button
+            type="button"
+            class="mobile-menu-toggle"
+            id="mobile-menu-toggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Mobile Navigation Menu -->
+      <nav
+        class="mobile-nav"
+        id="mobile-nav-drawer"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <div class="container mobile-nav-inner">
+          <a href="#home" class="mobile-nav-link">Home</a>
+          <a href="#about" class="mobile-nav-link">About</a>
+          <a href="#features" class="mobile-nav-link">Features</a>
+          <a href="#learning-hub" class="mobile-nav-link">Learning Hub</a>
+          <a href="#contact" class="mobile-nav-link">Contact</a>
+          <button
+            type="button"
+            class="btn btn-lime mobile-login-btn"
+            data-open-login="student"
+          >
+            Login to RuralRise
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Active Demo Session Notice Bar (Hidden until user completes Demo Login) -->
+    <div class="demo-session-bar" id="demo-session-bar" hidden>
+      <div class="container demo-session-inner">
+        <p class="demo-session-text" id="demo-session-text"></p>
+        <button
+          type="button"
+          class="demo-signout-btn"
+          id="demo-signout-btn"
+        >
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <!-- =========================================================
+           SECTION B: HERO SECTION
+           Tagline headline, primary actions, authentic student photo,
+           and three floating educational information cards
+           ========================================================= -->
+      <section class="hero-section" id="home">
+        <div class="container hero-grid">
+          <!-- Left Column: Brand Message & Primary Actions -->
+          <div class="hero-content">
+            <p class="section-kicker">Digital Learning for Rural Government Schools</p>
+            <h1 class="hero-title">Learning Today. Rising Tomorrow.</h1>
+            <p class="hero-description">
+              Empowering rural students with accessible digital education,
+              interactive learning resources and opportunities to build a
+              brighter future.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#learning-hub" class="btn btn-lime btn-lg">
+                Start Learning
+              </a>
+              <a href="#features" class="btn btn-outline btn-lg">
+                Explore Platform
+              </a>
+            </div>
+
+            <!-- Quiet unboxed metadata line -->
+            <p class="hero-meta">
+              <span>Grades 6 to 10</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>Regional Languages &amp; English</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>Offline-Ready Study Packs</span>
+            </p>
+          </div>
+
+          <!-- Right Column: Hero Student Photography & Floating Info Cards -->
+          <div class="hero-visual">
+            <div class="hero-image-frame">
+              <img
+                src="assets/images/hero-students.jpg"
+                alt="Three Indian rural government school students smiling and studying together on a tablet and notebooks in a sunlit courtyard"
+                class="hero-photo"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+
+            <!-- Three Floating Information Cards -->
+            <div class="floating-cards-group" aria-label="Platform highlights">
+              <div class="floating-card floating-card-top">
+                <div class="floating-card-icon icon-forest" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                </div>
+                <div class="floating-card-body">
+                  <strong class="floating-card-title">Accessible Learning</strong>
+                  <span class="floating-card-sub">Works smoothly on low bandwidth</span>
+                </div>
+              </div>
+
+              <div class="floating-card floating-card-mid">
+                <div class="floating-card-icon icon-amber" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <polyline points="12 7 12 12 15 14" />
+                  </svg>
+                </div>
+                <div class="floating-card-body">
+                  <strong class="floating-card-title">Learn at Your Pace</strong>
+                  <span class="floating-card-sub">Revision notes &amp; guided quizzes</span>
+                </div>
+              </div>
+
+              <div class="floating-card floating-card-bottom">
+                <div class="floating-card-icon icon-lime" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </div>
+                <div class="floating-card-body">
+                  <strong class="floating-card-title">Education for Everyone</strong>
+                  <span class="floating-card-sub">Built for rural classrooms &amp; homes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION C: ABOUT RURALRISE
+           Explains rural school challenges and how RuralRise addresses them
+           ========================================================= -->
+      <section class="section section-white" id="about">
+        <div class="container about-grid">
+          <!-- Left Column: Editorial Classroom Photography -->
+          <div class="about-media">
+            <div class="about-image-frame">
+              <img
+                src="assets/images/about-classroom.jpg"
+                alt="A rural government school teacher guiding attentive middle-school students using a tablet inside a sunlit classroom"
+                class="about-photo"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <p class="media-caption">
+              Designed in partnership with rural school workflows — supporting
+              both shared classroom tablets and home study sessions.
+            </p>
+          </div>
+
+          <!-- Right Column: Narrative, Challenges & RuralRise Approach -->
+          <div class="about-content">
+            <p class="section-kicker">About RuralRise</p>
+            <h2 class="section-title">Bridging the Digital Education Gap</h2>
+            <p class="section-lead">
+              Millions of curious students in rural government schools have the
+              talent to excel, yet everyday infrastructure barriers keep modern
+              learning tools out of reach.
+            </p>
+
+            <!-- Four Core Challenges -->
+            <div class="about-block">
+              <h3 class="about-subheading">Challenges Faced by Rural Government Schools</h3>
+              <ul class="challenge-list">
+                <li class="challenge-item">
+                  <span class="challenge-num" aria-hidden="true">01</span>
+                  <div>
+                    <strong>Limited access to digital learning resources</strong>
+                    <p>
+                      Many rural schools lack structured digital notes, visual
+                      science diagrams, and practice exercises aligned with
+                      state curricula.
+                    </p>
+                  </div>
+                </li>
+                <li class="challenge-item">
+                  <span class="challenge-num" aria-hidden="true">02</span>
+                  <div>
+                    <strong>Lack of educational technology</strong>
+                    <p>
+                      Smart classrooms and dedicated computer labs are scarce,
+                      leaving students with limited exposure to interactive
+                      tools.
+                    </p>
+                  </div>
+                </li>
+                <li class="challenge-item">
+                  <span class="challenge-num" aria-hidden="true">03</span>
+                  <div>
+                    <strong>Limited access to quality learning materials</strong>
+                    <p>
+                      Updated reference books, bilingual explanations, and
+                      exam-ready worksheets are often unavailable in regional
+                      languages.
+                    </p>
+                  </div>
+                </li>
+                <li class="challenge-item">
+                  <span class="challenge-num" aria-hidden="true">04</span>
+                  <div>
+                    <strong>Connectivity challenges</strong>
+                    <p>
+                      Unstable mobile data and patchy internet signals disrupt
+                      heavy video platforms and prevent consistent daily study.
+                    </p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- How RuralRise Addresses These Challenges -->
+            <div class="solution-box">
+              <h3 class="solution-title">How RuralRise Addresses These Challenges</h3>
+              <p>
+                RuralRise delivers lightweight, fast-loading study guides,
+                bilingual lesson summaries, interactive practice quizzes, and
+                offline-friendly resource saving so students can keep learning
+                even when connectivity drops — while giving teachers simple
+                tools to organize class materials.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION D: OUR FEATURES
+           Six feature cards with clean custom icons
+           ========================================================= -->
+      <section class="section section-cream" id="features">
+        <div class="container">
+          <div class="section-header">
+            <p class="section-kicker">Our Features</p>
+            <h2 class="section-title">Practical Tools Built for Rural Classrooms</h2>
+            <p class="section-lead">
+              Every feature is intentionally lightweight, easy to navigate, and
+              tailored to the daily needs of rural students and teachers.
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <!-- Feature 1 -->
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="8" y1="13" x2="16" y2="13" />
+                  <line x1="8" y1="17" x2="13" y2="17" />
+                </svg>
+              </div>
+              <h3 class="feature-title">Digital Learning Materials</h3>
+              <p class="feature-desc">
+                Access chapter notes, printable PDFs, and curriculum-aligned
+                educational resources organized clearly by grade and subject.
+              </p>
+            </article>
+
+            <!-- Feature 2 -->
+            <article class="feature-card">
+              <div class="feature-icon icon-bg-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </div>
+              <h3 class="feature-title">Interactive Learning</h3>
+              <p class="feature-desc">
+                Practice concepts through self-paced quizzes, instant answer
+                explanations, and engaging visual activities that build
+                confidence.
+              </p>
+            </article>
+
+            <!-- Feature 3 -->
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </div>
+              <h3 class="feature-title">Multilingual Education</h3>
+              <p class="feature-desc">
+                Support regional languages alongside English so students grasp
+                foundational science and math concepts comfortably in their own
+                language.
+              </p>
+            </article>
+
+            <!-- Feature 4 -->
+            <article class="feature-card">
+              <div class="feature-icon icon-bg-lime" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+              </div>
+              <h3 class="feature-title">Offline-Friendly Learning</h3>
+              <p class="feature-desc">
+                Save lightweight study notes and worksheets for offline access,
+                ensuring uninterrupted revision even without mobile data.
+              </p>
+            </article>
+
+            <!-- Feature 5 -->
+            <article class="feature-card">
+              <div class="feature-icon icon-bg-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+              </div>
+              <h3 class="feature-title">Student Progress</h3>
+              <p class="feature-desc">
+                Monitor quiz scores, completed chapters, and learning
+                milestones clearly so students can celebrate steady growth.
+              </p>
+            </article>
+
+            <!-- Feature 6 -->
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="14" rx="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="18" x2="12" y2="21" />
+                </svg>
+              </div>
+              <h3 class="feature-title">Teacher Support</h3>
+              <p class="feature-desc">
+                Help rural teachers organize lesson plans, share class
+                assignments, and guide learners with structured study packs.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           INTERACTIVE LEARNING HUB PREVIEW
+           Lets visitors filter subjects, toggle regional language preview,
+           save notes offline, open a lesson preview, and try a practice quiz
+           ========================================================= -->
+      <section class="section section-white" id="learning-hub">
+        <div class="container">
+          <div class="hub-top-bar">
+            <div>
+              <p class="section-kicker">Learning Hub</p>
+              <h2 class="section-title">Explore Sample Study Materials &amp; Practice</h2>
+              <p class="section-lead">
+                Filter lessons by subject, preview bilingual study titles, save
+                notes for offline study, or try a quick practice quiz below.
+              </p>
+            </div>
+
+            <!-- Regional Language Switcher -->
+            <div class="language-switcher" role="group" aria-label="Choose display language">
+              <span class="control-label">Language</span>
+              <div class="segmented-control">
+                <button type="button" class="seg-btn active" data-lang="en">English</button>
+                <button type="button" class="seg-btn" data-lang="hi">Hindi</button>
+                <button type="button" class="seg-btn" data-lang="mr">Marathi</button>
+                <button type="button" class="seg-btn" data-lang="ta">Tamil</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject Filter Controls & Saved Offline Counter -->
+          <div class="hub-controls">
+            <div class="filter-bar" role="group" aria-label="Filter study materials by subject">
+              <button type="button" class="filter-btn active" data-subject="all">All Subjects</button>
+              <button type="button" class="filter-btn" data-subject="Mathematics">Mathematics</button>
+              <button type="button" class="filter-btn" data-subject="Science">Science</button>
+              <button type="button" class="filter-btn" data-subject="English">English</button>
+              <button type="button" class="filter-btn" data-subject="Social Studies">Social Studies</button>
+            </div>
+
+            <button
+              type="button"
+              class="offline-filter-btn"
+              id="saved-only-toggle"
+              aria-pressed="false"
+            >
+              Saved Offline (<span id="saved-count">0</span>)
+            </button>
+          </div>
+
+          <!-- Two-Zone Learning Hub Workspace -->
+          <div class="hub-workspace">
+            <!-- Left Zone: Filterable Study Resources Grid -->
+            <div class="hub-resources-col">
+              <div
+                class="resource-grid"
+                id="resource-grid"
+                aria-live="polite"
+              >
+                <!-- Populated dynamically by js/script.js -->
+              </div>
+
+              <!-- Empty State when "Saved Offline" has 0 items -->
+              <div class="empty-state" id="resources-empty-state" hidden>
+                <h3>No offline study packs saved yet</h3>
+                <p>
+                  Click <strong>Save Offline</strong> on any lesson card to keep
+                  it available here for low-connectivity revision.
+                </p>
+                <button type="button" class="btn btn-outline" id="reset-filters-btn">
+                  Show All Study Materials
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Zone: Student Study Visual + Live Practice Quiz -->
+            <aside class="hub-quiz-col" aria-label="Interactive Practice Quiz">
+              <div class="quiz-banner-frame">
+                <img
+                  src="assets/images/learning-hub-study.jpg"
+                  alt="A rural student taking notes in a notebook while reading an illustrated science lesson on a tablet at a sunlit desk"
+                  class="quiz-banner-photo"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+
+              <div class="quiz-card" id="quiz-card">
+                <div class="quiz-header">
+                  <span class="quiz-kicker">Interactive Practice Quiz</span>
+                  <span class="quiz-progress" id="quiz-progress">Question 1 of 3</span>
+                </div>
+
+                <h3 class="quiz-question" id="quiz-question"></h3>
+
+                <div class="quiz-options" id="quiz-options" role="group" aria-label="Answer choices">
+                  <!-- Populated dynamically by js/script.js -->
+                </div>
+
+                <div class="quiz-feedback" id="quiz-feedback" aria-live="polite" hidden></div>
+
+                <div class="quiz-footer">
+                  <span class="quiz-score" id="quiz-score">Score: 0 / 3</span>
+                  <button type="button" class="btn btn-lime btn-sm" id="quiz-next-btn" hidden>
+                    Next Question
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION E: HOW IT WORKS
+           Simple three-step onboarding process
+           ========================================================= -->
+      <section class="section section-cream" id="how-it-works">
+        <div class="container">
+          <div class="section-header">
+            <p class="section-kicker">How It Works</p>
+            <h2 class="section-title">Start Learning in Three Simple Steps</h2>
+            <p class="section-lead">
+              Built so first-time smartphone and tablet users can begin learning
+              without complicated setup.
+            </p>
+          </div>
+
+          <ol class="steps-grid">
+            <li class="step-card">
+              <span class="step-number" aria-hidden="true">01</span>
+              <h3 class="step-title">Join RuralRise</h3>
+              <p class="step-desc">
+                Students and teachers open RuralRise on any phone, tablet, or
+                school computer and sign in with their role.
+              </p>
+            </li>
+
+            <li class="step-card">
+              <span class="step-number" aria-hidden="true">02</span>
+              <h3 class="step-title">Explore your learning materials</h3>
+              <p class="step-desc">
+                Choose your subject and preferred language to browse clear notes,
+                worksheets, and offline-ready study packets.
+              </p>
+            </li>
+
+            <li class="step-card">
+              <span class="step-number" aria-hidden="true">03</span>
+              <h3 class="step-title">Learn, practice and grow</h3>
+              <p class="step-desc">
+                Solve interactive quizzes, review explanations at your own pace,
+                and track progress throughout the school year.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION F: IMPACT SECTION (CLEARLY LABELED DEMO STATISTICS)
+           Illustrative values presented transparently for demonstration
+           ========================================================= -->
+      <section class="section section-impact" id="impact">
+        <div class="container">
+          <div class="impact-header">
+            <p class="section-kicker kicker-lime">Illustrative Demo Statistics</p>
+            <h2 class="section-title title-light">Envisioned Community Reach</h2>
+            <p class="impact-disclaimer">
+              Note: The figures below are illustrative demo statistics created
+              to demonstrate platform scale for this academic project — they do
+              not represent live deployment numbers.
+            </p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-value">12,500+</span>
+              <strong class="stat-label">Students Reached</strong>
+              <span class="stat-note">Demo statistic &middot; Rural Grades 6&ndash;10</span>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-value">1,800+</span>
+              <strong class="stat-label">Learning Resources</strong>
+              <span class="stat-note">Demo statistic &middot; Notes, PDFs &amp; quizzes</span>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-value">8</span>
+              <strong class="stat-label">Subjects Available</strong>
+              <span class="stat-note">Demo statistic &middot; Core school syllabus</span>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-value">450+</span>
+              <strong class="stat-label">Teachers Supported</strong>
+              <span class="stat-note">Demo statistic &middot; Classroom lesson packs</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION G: CALL TO ACTION
+           ========================================================= -->
+      <section class="section section-cream" id="cta">
+        <div class="container">
+          <div class="cta-banner">
+            <div class="cta-copy">
+              <h2 class="cta-title">Every Student Deserves an Opportunity to Rise.</h2>
+              <p class="cta-desc">
+                Join us in making quality education accessible to every learner.
+              </p>
+            </div>
+            <div class="cta-action">
+              <button
+                type="button"
+                class="btn btn-lime btn-lg"
+                data-open-login="student"
+              >
+                Get Started
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           CONTACT SECTION
+           Clean school & community inquiry form with frontend validation
+           ========================================================= -->
+      <section class="section section-white" id="contact">
+        <div class="container contact-grid">
+          <div class="contact-info">
+            <p class="section-kicker">Contact Us</p>
+            <h2 class="section-title">Connect With RuralRise</h2>
+            <p class="section-lead">
+              Have questions about piloting RuralRise in a rural government
+              school or contributing regional-language study notes? Send us a
+              message.
+            </p>
+
+            <dl class="contact-details">
+              <div class="contact-detail-row">
+                <dt>Project Email</dt>
+                <dd>hello@ruralrise.edu.in</dd>
+              </div>
+              <div class="contact-detail-row">
+                <dt>Community Desk</dt>
+                <dd>+91 00000 00000 (Placeholder)</dd>
+              </div>
+              <div class="contact-detail-row">
+                <dt>Location</dt>
+                <dd>Rural Education Initiative Office, India</dd>
+              </div>
+            </dl>
+          </div>
+
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contact-name" class="form-label">Full Name</label>
+                <input
+                  type="text"
+                  id="contact-name"
+                  name="name"
+                  class="form-input"
+                  placeholder="e.g., Ananya Sharma"
+                  required
+                />
+                <span class="field-error" id="contact-name-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="contact-email" class="form-label">Email Address</label>
+                <input
+                  type="email"
+                  id="contact-email"
+                  name="email"
+                  class="form-input"
+                  placeholder="name@school.edu.in"
+                  required
+                />
+                <span class="field-error" id="contact-email-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="contact-role" class="form-label">I am a</label>
+              <select id="contact-role" name="role" class="form-input">
+                <option value="Student">Student</option>
+                <option value="Teacher">Teacher</option>
+                <option value="School Coordinator">School Coordinator / Principal</option>
+                <option value="Volunteer">Education Volunteer</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="contact-message" class="form-label">Message</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="4"
+                class="form-input form-textarea"
+                placeholder="Tell us how we can support your school or students..."
+                required
+              ></textarea>
+              <span class="field-error" id="contact-message-error" aria-live="polite"></span>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Send Message</button>
+              <span class="form-hint">Frontend demo form &mdash; no data is sent to a server.</span>
+            </div>
+
+            <div
+              class="form-success-banner"
+              id="contact-success"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         SECTION H: FOOTER
+         Brand summary, quick links, student resources, contact info & copyright
+         ========================================================= -->
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <!-- Brand Summary -->
+        <div class="footer-brand">
+          <a href="#home" class="brand-logo footer-logo" aria-label="RuralRise Home">
+            <svg
+              class="brand-icon"
+              viewBox="0 0 48 48"
+              width="36"
+              height="36"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect width="48" height="48" rx="12" fill="#25352E" />
+              <path d="M24 27V14" stroke="#D8F5A5" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M24 20C20 20 17 17 17 13C21 13 24 16 24 20Z" fill="#D8F5A5" />
+              <path d="M24 17C28 17 31 14 31 10C27 10 24 13 24 17Z" fill="#E8A83E" />
+              <path d="M11 25.5C15.5 24 20.5 25 24 28V35.5C20.5 33 15.5 32 11 33.5V25.5Z" fill="#FFFFFF" />
+              <path d="M37 25.5C32.5 24 27.5 25 24 28V35.5C27.5 33 32.5 32 37 33.5V25.5Z" fill="#D8F5A5" />
+            </svg>
+            <span class="brand-name brand-name-light">RuralRise</span>
+          </a>
+          <p class="footer-desc">
+            Learning Today. Rising Tomorrow. Making accessible digital study
+            resources and interactive practice simple for rural government
+            schools.
+          </p>
+        </div>
+
+        <!-- Quick Navigation Links -->
+        <div class="footer-col">
+          <h3 class="footer-heading">Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About RuralRise</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#learning-hub">Learning Hub</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Student Resources -->
+        <div class="footer-col">
+          <h3 class="footer-heading">Student Resources</h3>
+          <ul class="footer-links">
+            <li><a href="#learning-hub" data-jump-subject="Mathematics">Mathematics Notes</a></li>
+            <li><a href="#learning-hub" data-jump-subject="Science">Science Study Guides</a></li>
+            <li><a href="#learning-hub" data-jump-subject="English">English Grammar</a></li>
+            <li><a href="#learning-hub" data-jump-subject="Social Studies">Social Studies Maps</a></li>
+            <li><button type="button" class="footer-link-btn" data-open-login="teacher">Teacher Portal (Demo)</button></li>
+          </ul>
+        </div>
+
+        <!-- Contact Information Placeholder -->
+        <div class="footer-col">
+          <h3 class="footer-heading">Contact Info</h3>
+          <ul class="footer-contact-list">
+            <li>Email: hello@ruralrise.edu.in</li>
+            <li>Phone: +91 00000 00000</li>
+            <li>Address: Rural Education Hub, District Center, India</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <p>&copy; 2026 RuralRise. Academic Community Project. All rights reserved.</p>
+        <p>Built with HTML5, CSS3 &amp; Vanilla JavaScript.</p>
+      </div>
+    </footer>
+
+    <!-- =========================================================
+         LOGIN MODAL (FRONTEND DEMONSTRATION ONLY)
+         Supports Student Login, Teacher Login & Forgot Password flow
+         ========================================================= -->
+    <div
+      class="modal-backdrop"
+      id="login-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="login-modal-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="close-login-modal"
+          aria-label="Close login window"
+        >
+          &times;
+        </button>
+
+        <div class="modal-header">
+          <p class="modal-kicker">Frontend Login Demonstration</p>
+          <h2 class="modal-title" id="login-modal-title">Welcome to RuralRise</h2>
+          <p class="modal-subtitle" id="login-modal-subtitle">
+            Sign in as a student or teacher to preview your learning workspace.
+          </p>
+        </div>
+
+        <!-- Role Selector Tabs: Student Login vs Teacher Login -->
+        <div class="role-tabs" role="tablist" aria-label="Select login account type">
+          <button
+            type="button"
+            class="role-tab active"
+            id="tab-student"
+            role="tab"
+            aria-selected="true"
+            data-role="student"
+          >
+            Student Login
+          </button>
+          <button
+            type="button"
+            class="role-tab"
+            id="tab-teacher"
+            role="tab"
+            aria-selected="false"
+            data-role="teacher"
+          >
+            Teacher Login
+          </button>
+        </div>
+
+        <!-- Standard Login Form -->
+        <form class="login-form" id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email" class="form-label" id="login-email-label">
+              Student Email
+            </label>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              class="form-input"
+              placeholder="student@ruralrise.edu.in"
+              autocomplete="email"
+              required
+            />
+            <span class="field-error" id="login-email-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="login-password" class="form-label">Password</label>
+              <button
+                type="button"
+                class="text-link-btn"
+                id="forgot-password-btn"
+              >
+                Forgot password?
+              </button>
+            </div>
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                class="form-input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                id="toggle-password-btn"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+            <span class="field-error" id="login-password-error" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn btn-lime btn-full" id="login-submit-btn">
+            Login as Student
+          </button>
+
+          <p class="modal-demo-note">
+            Note: This login interface is a frontend demonstration only. No real
+            authentication or backend account is created.
+          </p>
+        </form>
+
+        <!-- Inline Forgot Password Demo View -->
+        <form class="login-form" id="forgot-form" hidden novalidate>
+          <div class="form-group">
+            <label for="reset-email" class="form-label">Registered Email Address</label>
+            <input
+              type="email"
+              id="reset-email"
+              class="form-input"
+              placeholder="name@ruralrise.edu.in"
+              required
+            />
+            <span class="field-error" id="reset-email-error" aria-live="polite"></span>
+          </div>
+
+          <div class="forgot-actions">
+            <button type="submit" class="btn btn-primary btn-full">
+              Send Demo Reset Link
+            </button>
+            <button type="button" class="btn btn-outline btn-full" id="back-to-login-btn">
+              Back to Login
+            </button>
+          </div>
+
+          <div
+            class="form-success-banner"
+            id="reset-success-msg"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+        </form>
+
+        <!-- Demo Login Success Panel -->
+        <div class="login-success-panel" id="login-success-panel" hidden>
+          <h3 class="success-panel-title" id="login-success-title"></h3>
+          <p class="success-panel-body" id="login-success-body"></p>
+          <button type="button" class="btn btn-primary btn-full" id="continue-to-hub-btn">
+            Continue to Learning Hub
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         LESSON PREVIEW MODAL
+         Opens when clicking "Read Preview" on any Learning Hub card
+         ========================================================= -->
+    <div
+      class="modal-backdrop"
+      id="lesson-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lesson-modal-title"
+      hidden
+    >
+      <div class="modal-dialog lesson-dialog">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="close-lesson-modal"
+          aria-label="Close lesson preview"
+        >
+          &times;
+        </button>
+
+        <p class="modal-kicker" id="lesson-modal-meta"></p>
+        <h2 class="modal-title" id="lesson-modal-title"></h2>
+        <p class="lesson-regional-subtitle" id="lesson-modal-regional" hidden></p>
+
+        <div class="lesson-summary-box">
+          <h3>Key Concept Overview</h3>
+          <p id="lesson-modal-summary"></p>
+          <h4>What You Will Practice</h4>
+          <ul class="lesson-points" id="lesson-modal-points"></ul>
+        </div>
+
+        <div class="lesson-modal-actions">
+          <button type="button" class="btn btn-lime" id="lesson-modal-save-btn">
+            Save Offline
+          </button>
+          <button type="button" class="btn btn-outline" id="lesson-modal-close-btn">
+            Close Preview
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RuralRise Vanilla JavaScript Files (Pure JS, no frameworks) -->
+    <script src="js/logic.js" defer></script>
+    <script src="js/script.js" defer></script>
+  </body>
+</html>

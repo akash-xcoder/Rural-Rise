@@ -1,0 +1,6 @@
+{
+  "name": "RuralRise — Digital Learning Platform",
+  "description": "Learning Today. Rising Tomorrow. A digital learning platform designed for students and teachers in rural government schools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none" role="img" aria-label="RuralRise Logo - Open book with growing plant">
+  <!-- Circular forest green emblem background -->
+  <rect width="48" height="48" rx="12" fill="#153B2D" />
+  <!-- Growing stem rising from the center of the open book -->
+  <path d="M24 27V14" stroke="#D8F5A5" stroke-width="2.4" stroke-linecap="round" />
+  <!-- Left leaf -->
+  <path d="M24 20C20 20 17 17 17 13C21 13 24 16 24 20Z" fill="#D8F5A5" />
+  <!-- Right leaf -->
+  <path d="M24 17C28 17 31 14 31 10C27 10 24 13 24 17Z" fill="#E8A83E" />
+  <!-- Open book left page -->
+  <path d="M11 25.5C15.5 24 20.5 25 24 28V35.5C20.5 33 15.5 32 11 33.5V25.5Z" fill="#FFFFFF" fill-opacity="0.95" />
+  <!-- Open book right page -->
+  <path d="M37 25.5C32.5 24 27.5 25 24 28V35.5C27.5 33 32.5 32 37 33.5V25.5Z" fill="#D8F5A5" fill-opacity="0.92" />
+</svg>
