@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Learning Hub — RuralRise Digital Learning Platform</title>
+    <meta
+      name="description"
+      content="Explore Class 6 to 10 video lessons, bilingual English & Kannada revision notes, progress tracking, and interactive chapter quizzes on RuralRise."
+    />
+    <meta property="og:title" content="Learning Hub — RuralRise Digital Learning Platform" />
+    <meta
+      property="og:description"
+      content="Explore Class 6 to 10 video lessons, bilingual English & Kannada revision notes, progress tracking, and interactive chapter quizzes on RuralRise."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/ruralrise-logo.svg" />
+    <!-- Main RuralRise Stylesheet (Pure CSS3, no frameworks) -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="page-learning-hub">
+    <!-- Skip link for keyboard and screen-reader accessibility -->
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- =========================================================
+         NAVIGATION BAR (SHARED ACROSS RURALRISE PAGES)
+         ========================================================= -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <!-- Zone 1: RuralRise Logo & Brand Name -->
+        <a href="index.html" class="brand-logo" aria-label="RuralRise Home">
+          <svg
+            class="brand-icon"
+            viewBox="0 0 48 48"
+            width="38"
+            height="38"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="48" height="48" rx="12" fill="#153B2D" />
+            <path
+              d="M24 27V14"
+              stroke="#D8F5A5"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M24 20C20 20 17 17 17 13C21 13 24 16 24 20Z"
+              fill="#D8F5A5"
+            />
+            <path
+              d="M24 17C28 17 31 14 31 10C27 10 24 13 24 17Z"
+              fill="#E8A83E"
+            />
+            <path
+              d="M11 25.5C15.5 24 20.5 25 24 28V35.5C20.5 33 15.5 32 11 33.5V25.5Z"
+              fill="#FFFFFF"
+            />
+            <path
+              d="M37 25.5C32.5 24 27.5 25 24 28V35.5C27.5 33 32.5 32 37 33.5V25.5Z"
+              fill="#D8F5A5"
+            />
+          </svg>
+          <span class="brand-name">RuralRise</span>
+        </a>
+
+        <!-- Zone 2: Desktop Navigation Links -->
+        <nav class="primary-nav" aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a href="index.html" class="nav-link">Home</a></li>
+            <li><a href="index.html#about" class="nav-link">About</a></li>
+            <li><a href="index.html#features" class="nav-link">Features</a></li>
+            <li>
+              <a href="learning-hub.html" class="nav-link active" aria-current="page">
+                Learning Hub
+              </a>
+            </li>
+            <li><a href="index.html#contact" class="nav-link">Contact</a></li>
+          </ul>
+        </nav>
+
+        <!-- Zone 3: Login Button & Mobile Menu Toggle -->
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn btn-primary header-login-btn"
+            id="open-login-btn"
+            data-open-login="student"
+          >
+            Login
+          </button>
+
+          <button
+            type="button"
+            class="mobile-menu-toggle"
+            id="mobile-menu-toggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Mobile Navigation Menu -->
+      <nav
+        class="mobile-nav"
+        id="mobile-nav-drawer"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <div class="container mobile-nav-inner">
+          <a href="index.html" class="mobile-nav-link">Home</a>
+          <a href="index.html#about" class="mobile-nav-link">About</a>
+          <a href="index.html#features" class="mobile-nav-link">Features</a>
+          <a href="learning-hub.html" class="mobile-nav-link active" aria-current="page">
+            Learning Hub
+          </a>
+          <a href="index.html#contact" class="mobile-nav-link">Contact</a>
+          <button
+            type="button"
+            class="btn btn-lime mobile-login-btn"
+            data-open-login="student"
+          >
+            Login to RuralRise
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Active Demo Session Notice Bar (Hidden until user completes Demo Login) -->
+    <div class="demo-session-bar" id="demo-session-bar" hidden>
+      <div class="container demo-session-inner">
+        <p class="demo-session-text" id="demo-session-text"></p>
+        <button
+          type="button"
+          class="demo-signout-btn"
+          id="demo-signout-btn"
+        >
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <!-- =========================================================
+           DEDICATED INTERACTIVE LEARNING HUB PAGE
+           1. Bilingual Toggle (English <-> Kannada)
+           2. Step 1: Select Class (Class 6 to Class 10)
+           3. Step 2: Select Subject (Math, Science, Social Studies, English, Kannada)
+           4. Step 3: Live Progress Bar, Embedded 16:9 YouTube Player & Video Lessons
+           5. Lightweight Revision Notes & 5-Question Chapter Quiz
+           ========================================================= -->
+      <section class="section hub-page-section" id="learning-hub">
+        <div class="container">
+          <!-- Breadcrumb Navigation Back to Landing Page -->
+          <nav class="hub-breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html" class="breadcrumb-link" id="hub-breadcrumb-home">Home</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="breadcrumb-current" id="hub-breadcrumb-current">Learning Hub</span>
+          </nav>
+
+          <!-- Hub Page Header + English / Kannada Language Toggle Pill -->
+          <div class="hub-top-bar">
+            <div class="hub-intro">
+              <p class="section-kicker" id="hub-kicker">Interactive Learning Hub</p>
+              <h1 class="hub-page-title" id="hub-title">
+                Choose Your Class, Subject &amp; Start Learning
+              </h1>
+              <p class="section-lead" id="hub-subtitle">
+                Watch structured chapter video lessons, track your completion
+                progress, read lightweight revision notes, and test yourself
+                with a 5-question chapter quiz.
+              </p>
+            </div>
+
+            <!-- Bilingual Language Switcher Pill (English | ಕನ್ನಡ) -->
+            <div class="language-switcher" role="group" aria-label="Choose Learning Hub language">
+              <span class="control-label" id="hub-lang-label">Language</span>
+              <div class="lang-toggle-pill">
+                <button
+                  type="button"
+                  class="lang-pill-btn active"
+                  data-lang="en"
+                  aria-pressed="true"
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  class="lang-pill-btn"
+                  data-lang="kn"
+                  aria-pressed="false"
+                >
+                  ಕನ್ನಡ
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 1 & STEP 2: Guided Class & Subject Selector -->
+          <div class="hub-selector-panel">
+            <!-- Step 1: Select Class (Class 6 to Class 10) -->
+            <div class="selector-step">
+              <div class="selector-step-head">
+                <span class="step-index" aria-hidden="true">01</span>
+                <h2 class="selector-step-title" id="hub-step1-label">Step 1: Select Your Class</h2>
+              </div>
+              <div
+                class="class-selector-grid"
+                id="class-selector"
+                role="group"
+                aria-label="Select class grade"
+              >
+                <button type="button" class="class-card-btn active" data-class="6" aria-pressed="true">
+                  <span class="class-card-title" data-class-label="6">Class 6</span>
+                  <span class="class-card-meta" data-class-meta="6">Foundations</span>
+                </button>
+                <button type="button" class="class-card-btn" data-class="7" aria-pressed="false">
+                  <span class="class-card-title" data-class-label="7">Class 7</span>
+                  <span class="class-card-meta" data-class-meta="7">Core Concepts</span>
+                </button>
+                <button type="button" class="class-card-btn" data-class="8" aria-pressed="false">
+                  <span class="class-card-title" data-class-label="8">Class 8</span>
+                  <span class="class-card-meta" data-class-meta="8">Applied Skills</span>
+                </button>
+                <button type="button" class="class-card-btn" data-class="9" aria-pressed="false">
+                  <span class="class-card-title" data-class-label="9">Class 9</span>
+                  <span class="class-card-meta" data-class-meta="9">Pre-Board Prep</span>
+                </button>
+                <button type="button" class="class-card-btn" data-class="10" aria-pressed="false">
+                  <span class="class-card-title" data-class-label="10">Class 10</span>
+                  <span class="class-card-meta" data-class-meta="10">SSLC Board Focus</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 2: Select Subject -->
+            <div class="selector-step selector-step-subjects" id="subject-step-panel">
+              <div class="selector-step-head">
+                <span class="step-index" aria-hidden="true">02</span>
+                <h2 class="selector-step-title" id="hub-step2-label">Step 2: Select Subject</h2>
+              </div>
+              <div
+                class="subject-pill-bar"
+                id="subject-selector"
+                role="group"
+                aria-label="Select subject"
+              >
+                <button type="button" class="subject-pill-btn active" data-subject="Mathematics" aria-pressed="true">
+                  Mathematics
+                </button>
+                <button type="button" class="subject-pill-btn" data-subject="Science" aria-pressed="false">
+                  Science
+                </button>
+                <button type="button" class="subject-pill-btn" data-subject="Social Studies" aria-pressed="false">
+                  Social Studies
+                </button>
+                <button type="button" class="subject-pill-btn" data-subject="English" aria-pressed="false">
+                  English
+                </button>
+                <button type="button" class="subject-pill-btn" data-subject="Kannada" aria-pressed="false">
+                  Kannada
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Subject Progress Bar, Embedded Video Player & Lessons -->
+          <div class="hub-step3-wrapper" id="hub-lessons-workspace">
+            <!-- Subject Progress Bar Card + Take Chapter Quiz CTA -->
+            <div class="progress-summary-card">
+              <div class="progress-summary-top">
+                <div>
+                  <p class="progress-step-kicker" id="hub-step3-label">Step 3: Video Lessons &amp; Progress</p>
+                  <h2 class="progress-subject-heading" id="active-subject-heading">
+                    Class 6 &middot; Mathematics
+                  </h2>
+                </div>
+
+                <div class="progress-header-actions">
+                  <button
+                    type="button"
+                    class="btn btn-lime"
+                    id="open-chapter-quiz-btn"
+                  >
+                    Take Chapter Quiz
+                  </button>
+                </div>
+              </div>
+
+              <div class="progress-meter-wrap">
+                <div class="progress-meta-row">
+                  <span class="progress-status-text" id="progress-status-text" aria-live="polite">
+                    0 of 4 Lessons Completed (0%)
+                  </span>
+                  <span class="progress-saved-hint" id="progress-saved-hint">
+                    Saved automatically on this device
+                  </span>
+                </div>
+
+                <div
+                  class="progress-track"
+                  id="subject-progress-bar"
+                  role="progressbar"
+                  aria-label="Subject lesson completion progress"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                >
+                  <div class="progress-fill" id="subject-progress-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Two-Column Workspace: Embedded 16:9 YouTube Player (Left) + Lesson List (Right) -->
+            <div class="video-learning-grid">
+              <!-- Left Column: Embedded Responsive 16:9 YouTube Player -->
+              <div class="video-stage-card">
+                <div class="video-player-frame" id="video-player-frame">
+                  <div class="video-placeholder" id="video-placeholder">
+                    <img
+                      src="assets/images/learning-hub-study.jpg"
+                      alt="Rural student studying lessons on a digital tablet"
+                      class="video-placeholder-img"
+                      referrerpolicy="no-referrer"
+                    />
+                    <div class="video-placeholder-overlay">
+                      <p class="video-placeholder-kicker" id="player-ready-kicker">Ready to Watch</p>
+                      <h3 class="video-placeholder-title" id="player-ready-title">
+                        Select any chapter lesson to play inside RuralRise
+                      </h3>
+                      <button type="button" class="btn btn-lime" id="play-first-lesson-btn">
+                        Watch First Lesson
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Responsive 16:9 YouTube Iframe Container (shown when Watch Lesson is clicked) -->
+                  <div class="video-iframe-wrap" id="video-iframe-wrap" hidden>
+                    <iframe
+                      id="lesson-youtube-iframe"
+                      title="RuralRise Video Lesson Player"
+                      src=""
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allowfullscreen
+                    ></iframe>
+                  </div>
+                </div>
+
+                <div class="video-stage-details">
+                  <p class="video-stage-meta" id="active-video-meta">Chapter 1 &middot; Video Lesson</p>
+                  <h3 class="video-stage-title" id="active-video-title">
+                    Select a lesson from the list to begin watching
+                  </h3>
+                  <p class="video-stage-desc" id="active-video-desc">
+                    All video lessons open right inside this page with lazy loading so the rest of the Learning Hub stays fast.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right Column: Chapter Video Lesson List with Checkboxes -->
+              <div class="lesson-list-column">
+                <div class="lesson-list-header">
+                  <h3 class="lesson-list-heading" id="lesson-list-heading">Chapter Video Lessons</h3>
+                  <span class="lesson-list-count" id="lesson-list-count">4 Lessons</span>
+                </div>
+
+                <ul class="lesson-list" id="video-lesson-list" aria-live="polite">
+                  <!-- Populated dynamically by js/script.js -->
+                </ul>
+              </div>
+            </div>
+
+            <!-- Lightweight Revision Notes & Formula Cards (Low-Bandwidth Friendly) -->
+            <div class="revision-notes-block">
+              <div class="revision-notes-header">
+                <div>
+                  <p class="section-kicker" id="notes-kicker">Low-Bandwidth Friendly</p>
+                  <h2 class="revision-section-title" id="notes-section-title">
+                    Lightweight Revision Notes &amp; Formula Cards
+                  </h2>
+                  <p class="revision-section-desc" id="notes-section-desc">
+                    Text-first study summaries designed to load quickly even on slow rural mobile networks.
+                  </p>
+                </div>
+                <span class="bandwidth-note" id="bandwidth-note">Text-first &middot; ~12 KB per card</span>
+              </div>
+
+              <div class="revision-notes-grid" id="revision-notes-grid" aria-live="polite">
+                <!-- Populated dynamically by js/script.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         FOOTER
+         ========================================================= -->
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-logo footer-logo" aria-label="RuralRise Home">
+            <svg
+              class="brand-icon"
+              viewBox="0 0 48 48"
+              width="36"
+              height="36"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect width="48" height="48" rx="12" fill="#25352E" />
+              <path d="M24 27V14" stroke="#D8F5A5" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M24 20C20 20 17 17 17 13C21 13 24 16 24 20Z" fill="#D8F5A5" />
+              <path d="M24 17C28 17 31 14 31 10C27 10 24 13 24 17Z" fill="#E8A83E" />
+              <path d="M11 25.5C15.5 24 20.5 25 24 28V35.5C20.5 33 15.5 32 11 33.5V25.5Z" fill="#FFFFFF" />
+              <path d="M37 25.5C32.5 24 27.5 25 24 28V35.5C27.5 33 32.5 32 37 33.5V25.5Z" fill="#D8F5A5" />
+            </svg>
+            <span class="brand-name brand-name-light">RuralRise</span>
+          </a>
+          <p class="footer-desc">
+            Learning Today. Rising Tomorrow. Making accessible digital study
+            resources and interactive practice simple for rural government
+            schools.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#about">About RuralRise</a></li>
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="learning-hub.html">Learning Hub</a></li>
+            <li><a href="index.html#how-it-works">How It Works</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Student Resources</h3>
+          <ul class="footer-links">
+            <li><a href="learning-hub.html?subject=Mathematics" data-jump-subject="Mathematics">Mathematics Lessons</a></li>
+            <li><a href="learning-hub.html?subject=Science" data-jump-subject="Science">Science Lessons</a></li>
+            <li><a href="learning-hub.html?subject=Social%20Studies" data-jump-subject="Social Studies">Social Studies Lessons</a></li>
+            <li><a href="learning-hub.html?subject=English" data-jump-subject="English">English Lessons</a></li>
+            <li><a href="learning-hub.html?subject=Kannada" data-jump-subject="Kannada">Kannada Lessons</a></li>
+            <li><button type="button" class="footer-link-btn" data-open-login="teacher">Teacher Portal (Demo)</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Contact Info</h3>
+          <ul class="footer-contact-list">
+            <li>Email: hello@ruralrise.edu.in</li>
+            <li>Phone: +91 00000 00000</li>
+            <li>Address: Rural Education Hub, District Center, India</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <p>&copy; 2026 RuralRise. Academic Community Project. All rights reserved.</p>
+        <p>Built with HTML5, CSS3 &amp; Vanilla JavaScript.</p>
+      </div>
+    </footer>
+
+    <!-- =========================================================
+         LOGIN MODAL (FRONTEND DEMONSTRATION ONLY)
+         ========================================================= -->
+    <div
+      class="modal-backdrop"
+      id="login-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="login-modal-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="close-login-modal"
+          aria-label="Close login window"
+        >
+          &times;
+        </button>
+
+        <div class="modal-header">
+          <p class="modal-kicker">Frontend Login Demonstration</p>
+          <h2 class="modal-title" id="login-modal-title">Welcome to RuralRise</h2>
+          <p class="modal-subtitle" id="login-modal-subtitle">
+            Sign in as a student or teacher to preview your learning workspace.
+          </p>
+        </div>
+
+        <div class="role-tabs" role="tablist" aria-label="Select login account type">
+          <button
+            type="button"
+            class="role-tab active"
+            id="tab-student"
+            role="tab"
+            aria-selected="true"
+            data-role="student"
+          >
+            Student Login
+          </button>
+          <button
+            type="button"
+            class="role-tab"
+            id="tab-teacher"
+            role="tab"
+            aria-selected="false"
+            data-role="teacher"
+          >
+            Teacher Login
+          </button>
+        </div>
+
+        <form class="login-form" id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email" class="form-label" id="login-email-label">
+              Student Email
+            </label>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              class="form-input"
+              placeholder="student@ruralrise.edu.in"
+              autocomplete="email"
+              required
+            />
+            <span class="field-error" id="login-email-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="login-password" class="form-label">Password</label>
+              <button
+                type="button"
+                class="text-link-btn"
+                id="forgot-password-btn"
+              >
+                Forgot password?
+              </button>
+            </div>
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                class="form-input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                id="toggle-password-btn"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+            <span class="field-error" id="login-password-error" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn btn-lime btn-full" id="login-submit-btn">
+            Login as Student
+          </button>
+
+          <p class="modal-demo-note">
+            Note: This login interface is a frontend demonstration only. No real
+            authentication or backend account is created.
+          </p>
+        </form>
+
+        <form class="login-form" id="forgot-form" hidden novalidate>
+          <div class="form-group">
+            <label for="reset-email" class="form-label">Registered Email Address</label>
+            <input
+              type="email"
+              id="reset-email"
+              class="form-input"
+              placeholder="name@ruralrise.edu.in"
+              required
+            />
+            <span class="field-error" id="reset-email-error" aria-live="polite"></span>
+          </div>
+
+          <div class="forgot-actions">
+            <button type="submit" class="btn btn-primary btn-full">
+              Send Demo Reset Link
+            </button>
+            <button type="button" class="btn btn-outline btn-full" id="back-to-login-btn">
+              Back to Login
+            </button>
+          </div>
+
+          <div
+            class="form-success-banner"
+            id="reset-success-msg"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+        </form>
+
+        <div class="login-success-panel" id="login-success-panel" hidden>
+          <h3 class="success-panel-title" id="login-success-title"></h3>
+          <p class="success-panel-body" id="login-success-body"></p>
+          <button type="button" class="btn btn-primary btn-full" id="continue-to-hub-btn">
+            Continue to Learning Hub
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         QUICK REVISION NOTES MODAL (BILINGUAL ENGLISH + KANNADA)
+         ========================================================= -->
+    <div
+      class="modal-backdrop"
+      id="notes-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notes-modal-title"
+      hidden
+    >
+      <div class="modal-dialog notes-dialog">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="close-notes-modal"
+          aria-label="Close revision notes"
+        >
+          &times;
+        </button>
+
+        <p class="modal-kicker" id="notes-modal-meta"></p>
+        <h2 class="modal-title" id="notes-modal-title"></h2>
+        <p class="notes-kannada-heading" id="notes-modal-kn-title"></p>
+
+        <div class="bilingual-notes-stack">
+          <div class="notes-lang-panel">
+            <h3 class="notes-lang-label">English Summary &amp; Key Points</h3>
+            <p class="notes-panel-summary" id="notes-modal-en-summary"></p>
+            <ul class="lesson-points" id="notes-modal-en-points"></ul>
+            <div class="formula-callout" id="notes-modal-en-formula"></div>
+          </div>
+
+          <div class="notes-lang-panel">
+            <h3 class="notes-lang-label">ಕನ್ನಡ ಸಾರಾಂಶ ಮತ್ತು ಪ್ರಮುಖ ಅಂಶಗಳು</h3>
+            <p class="notes-panel-summary" id="notes-modal-kn-summary"></p>
+            <ul class="lesson-points" id="notes-modal-kn-points"></ul>
+            <div class="formula-callout" id="notes-modal-kn-formula"></div>
+          </div>
+        </div>
+
+        <div class="lesson-modal-actions">
+          <button type="button" class="btn btn-primary" id="notes-modal-close-btn">
+            Close Notes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         INTERACTIVE 5-QUESTION CHAPTER QUIZ MODAL
+         ========================================================= -->
+    <div
+      class="modal-backdrop"
+      id="quiz-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quiz-modal-title"
+      hidden
+    >
+      <div class="modal-dialog quiz-dialog">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="close-quiz-modal"
+          aria-label="Close chapter quiz"
+        >
+          &times;
+        </button>
+
+        <div class="quiz-modal-head">
+          <p class="modal-kicker" id="quiz-modal-meta">Chapter Practice Quiz &middot; 5 Questions</p>
+          <h2 class="modal-title" id="quiz-modal-title">Class 6 Mathematics Quiz</h2>
+          <p class="modal-subtitle" id="quiz-modal-subtitle">
+            Choose one answer for each question, then click Submit Quiz to check your score and explanations.
+          </p>
+        </div>
+
+        <div
+          class="quiz-result-banner"
+          id="quiz-result-banner"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+          <strong class="quiz-result-score" id="quiz-result-score"></strong>
+          <p class="quiz-result-message" id="quiz-result-message"></p>
+        </div>
+
+        <div
+          class="quiz-validation-alert"
+          id="quiz-validation-alert"
+          role="alert"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <form id="chapter-quiz-form" novalidate>
+          <ol class="chapter-quiz-list" id="chapter-quiz-list">
+            <!-- Populated dynamically by js/script.js -->
+          </ol>
+
+          <div class="quiz-modal-actions">
+            <button type="submit" class="btn btn-lime" id="submit-quiz-btn">
+              Submit Quiz
+            </button>
+            <button type="button" class="btn btn-outline" id="retry-quiz-btn" hidden>
+              Retry Quiz
+            </button>
+            <button type="button" class="btn btn-outline" id="quiz-modal-close-btn">
+              Close
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- RuralRise Pure Vanilla JavaScript (no frameworks) -->
+    <script src="js/script.js" defer></script>
+  </body>
+</html>

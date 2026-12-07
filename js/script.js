@@ -1,1001 +1,3046 @@
 /* ==========================================================================
-   RuralRise — Frontend Interactive Script (Vanilla JavaScript)
-   Handles:
-   1. Responsive mobile navigation menu
-   2. Active section highlighting on scroll
-   3. Learning Hub subject filters, regional language preview & offline saving
-   4. Interactive 3-question Practice Quiz
-   5. Lesson Preview modal
-   6. Student & Teacher Login modal (Frontend Demonstration)
-   7. Contact form validation & feedback
+   RuralRise — Complete Frontend JavaScript (Pure Vanilla JS)
+   Beginner-friendly, cleanly structured into two parts:
+   PART 1: Pure helper functions (validation, progress math, quiz grading)
+   PART 2: Interactive UI logic (Navigation, Learning Hub, Video Player,
+           Bilingual English/Kannada Toggle, Revision Notes, 5-Question Quiz,
+           Demo Login Modal, and Contact Form)
    ========================================================================== */
 
-document.addEventListener('DOMContentLoaded', function () {
+(function (globalScope) {
   'use strict';
 
-  var Logic = window.RuralRiseLogic;
-  var OFFLINE_STORAGE_KEY = 'ruralrise_saved_resources_v1';
-
   /* ========================================================================
-     SAMPLE LEARNING HUB DATA (Bilingual Titles + Offline-Friendly Sizes)
+     PART 1: PURE HELPER FUNCTIONS
+     These functions do not touch the DOM, making them easy to read & test.
      ======================================================================== */
-  var STUDY_RESOURCES = [
-    {
-      id: 'math-fractions',
-      subject: 'Mathematics',
-      grade: 'Grade 7',
-      format: 'PDF Notes',
-      size: '1.1\u00A0MB',
-      title: 'Fractions, Decimals & Everyday Ratios',
-      regional: {
-        hi: 'भिन्न, दशमलव और दैनिक अनुपात',
-        mr: 'अपूर्णांक, दशांश आणि दैनंदिन गुणोत्तर',
-        ta: 'பின்னங்கள், தசமங்கள் மற்றும் விகிதங்கள்',
-      },
-      description:
-        'Step-by-step visual examples connecting fractions to village market weights, farming plots, and measurements.',
-      summary:
-        'Learn how fractions and decimals describe parts of a whole using practical rural examples like measuring grain in kilograms and dividing irrigation schedules.',
-      points: [
-        'Converting simple fractions into decimals cleanly',
-        'Comparing ratios using visual bar models',
-        '10 solved practice problems with answer keys',
-      ],
-    },
-    {
-      id: 'science-photosynthesis',
-      subject: 'Science',
-      grade: 'Grade 8',
-      format: 'Visual Guide',
-      size: '1.4\u00A0MB',
-      title: 'How Plants Make Food: Photosynthesis',
-      regional: {
-        hi: 'पौधे भोजन कैसे बनाते हैं: प्रकाश संश्लेषण',
-        mr: 'वनस्पती अन्न कसे तयार करतात: प्रकाशसंश्लेषण',
-        ta: 'தாவரங்கள் உணவு தயாரிக்கும் முறை: ஒளிச்சேர்க்கை',
-      },
-      description:
-        'Clear leaf diagrams explaining sunlight, chlorophyll, water transport, and oxygen release in simple language.',
-      summary:
-        'Understand how green leaves use sunlight, carbon dioxide from air, and water from roots to produce glucose and release fresh oxygen into the atmosphere.',
-      points: [
-        'Labeled diagram of leaf stomata and chlorophyll',
-        'Simple sunlight and starch classroom experiment',
-        'Quick recap table for school exam revision',
-      ],
-    },
-    {
-      id: 'english-grammar',
-      subject: 'English',
-      grade: 'Grade 6',
-      format: 'Worksheet',
-      size: '820\u00A0KB',
-      title: 'Everyday English Sentences & Tenses',
-      regional: {
-        hi: 'दैनिक अंग्रेज़ी वाक्य और काल',
-        mr: 'दैनंदिन इंग्रजी वाक्ये आणि काळ',
-        ta: 'அன்றாட ஆங்கில வாக்கியங்கள் மற்றும் காலங்கள்',
-      },
-      description:
-        'Beginner-friendly sentence building for speaking and writing confidently in school and everyday life.',
-      summary:
-        'Build confidence with present, past, and future tense verbs through short village-school conversations and fill-in-the-blank exercises.',
-      points: [
-        'Using simple present and past tenses naturally',
-        '25 high-frequency classroom vocabulary words',
-        'Short reading passage with comprehension questions',
-      ],
-    },
-    {
-      id: 'social-water',
-      subject: 'Social Studies',
-      grade: 'Grade 8',
-      format: 'Study Pack',
-      size: '1.2\u00A0MB',
-      title: 'Water Resources & Community Conservation',
-      regional: {
-        hi: 'जल संसाधन और सामुदायिक संरक्षण',
-        mr: 'जलसंपत्ती आणि सामुदायिक संवर्धन',
-        ta: 'நீர் வளங்கள் மற்றும் சமூக பாதுகாப்பு',
-      },
-      description:
-        'Explore rivers, rainwater harvesting, and local Gram Panchayat water management across rural India.',
-      summary:
-        'Discover why freshwater conservation matters for agriculture and drinking supply, and study proven rainwater harvesting methods used in Indian villages.',
-      points: [
-        'Major river basins and seasonal monsoon cycles',
-        'How check dams and recharge pits restore groundwater',
-        'Map-reading activity with key geography terms',
-      ],
-    },
-    {
-      id: 'math-geometry',
-      subject: 'Mathematics',
-      grade: 'Grade 9',
-      format: 'Formula Sheet',
-      size: '950\u00A0KB',
-      title: 'Triangles, Angles & Land Area Basics',
-      regional: {
-        hi: 'त्रिभुज, कोण और भूमि क्षेत्रफल के मूल सिद्धांत',
-        mr: 'त्रिकोण, कोन आणि जमीन क्षेत्रफळ मूलतत्त्वे',
-        ta: 'முக்கோணங்கள், கோணங்கள் மற்றும் பரப்பளவு அடிப்படைகள்',
-      },
-      description:
-        'Master triangle properties, Pythagoras theorem, and calculating area for real-world shapes.',
-      summary:
-        'Connect classroom geometry formulas directly to measuring fields, rooftops, and school playgrounds with clear step-by-step diagrams.',
-      points: [
-        'Angle sum property and types of triangles',
-        'Visual proof of the Pythagoras theorem',
-        'Area calculation practice for rectangles and triangles',
-      ],
-    },
-    {
-      id: 'science-electricity',
-      subject: 'Science',
-      grade: 'Grade 10',
-      format: 'Notes',
-      size: '1.3\u00A0MB',
-      title: 'Electric Circuits & Solar Energy Basics',
-      regional: {
-        hi: 'विद्युत परिपथ और सौर ऊर्जा के मूल सिद्धांत',
-        mr: 'विद्युत परिपथ आणि सौर ऊर्जा मूलतत्त्वे',
-        ta: 'மின்சுற்றுகள் மற்றும் சூரிய ஆற்றல் அடிப்படைகள்',
-      },
-      description:
-        'Learn current, voltage, series vs. parallel circuits, and how rural solar lamps convert sunlight into electricity.',
-      summary:
-        'Understand Ohm’s law, safe household circuit connections, and how photovoltaic solar panels power rural streetlights and school computers.',
-      points: [
-        'Circuit symbols and reading simple wiring diagrams',
-        'Difference between series and parallel connections',
-        'How solar energy supports clean rural electrification',
-      ],
-    },
-  ];
 
-  /* ========================================================================
-     INTERACTIVE PRACTICE QUIZ DATA
-     ======================================================================== */
-  var QUIZ_QUESTIONS = [
-    {
-      question: 'Which gas do green plants take in from the air during photosynthesis?',
-      options: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Hydrogen'],
-      correctIndex: 1,
-      explanation:
-        'Plants absorb carbon dioxide through tiny leaf pores called stomata and release oxygen.',
-    },
-    {
-      question: 'If a village library has 40 books and 1/4 of them are Science books, how many Science books are there?',
-      options: ['8 books', '10 books', '12 books', '16 books'],
-      correctIndex: 1,
-      explanation:
-        'One-fourth of 40 is 40 divided by 4, which equals 10 Science books.',
-    },
-    {
-      question: 'Which method helps recharge village groundwater during the monsoon season?',
-      options: [
-        'Rainwater harvesting',
-        'Cutting roadside trees',
-        'Leaving taps open',
-        'Burning crop stubble',
-      ],
-      correctIndex: 0,
-      explanation:
-        'Rainwater harvesting collects rooftop and surface rainwater so it can soak safely into underground aquifers.',
-    },
-  ];
+  /**
+   * Checks whether an email address has a valid basic format.
+   * @param {string} email
+   * @returns {boolean}
+   */
+  function isValidEmail(email) {
+    if (typeof email !== 'string') {
+      return false;
+    }
+    var trimmed = email.trim();
+    var pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return pattern.test(trimmed);
+  }
 
-  /* ========================================================================
-     APPLICATION UI STATE
-     ======================================================================== */
-  var state = {
-    activeSubject: 'all',
-    activeLanguage: 'en',
-    savedOnly: false,
-    savedIds: loadSavedResources(),
-    quizIndex: 0,
-    quizScore: 0,
-    quizAnswered: false,
-    loginRole: 'student',
-    lastFocusedElement: null,
+  /**
+   * Validates Student / Teacher Demo Login form fields.
+   * @param {{ email: string, password: string }} values
+   */
+  function validateLoginForm(values) {
+    var errors = { email: '', password: '' };
+    var email = (values && values.email ? values.email : '').trim();
+    var password = values && values.password ? values.password : '';
+
+    if (!email) {
+      errors.email = 'Please enter your email address.';
+    } else if (!isValidEmail(email)) {
+      errors.email = 'Please enter a valid email address (for example, name@school.edu.in).';
+    }
+
+    if (!password) {
+      errors.password = 'Please enter your password.';
+    } else if (password.length < 6) {
+      errors.password = 'Password must be at least 6 characters long.';
+    }
+
+    return {
+      valid: !errors.email && !errors.password,
+      errors: errors,
+    };
+  }
+
+  /**
+   * Validates Contact Us inquiry form fields.
+   * @param {{ name: string, email: string, message: string }} values
+   */
+  function validateContactForm(values) {
+    var errors = { name: '', email: '', message: '' };
+    var name = (values && values.name ? values.name : '').trim();
+    var email = (values && values.email ? values.email : '').trim();
+    var message = (values && values.message ? values.message : '').trim();
+
+    if (name.length < 2) {
+      errors.name = 'Please enter your full name.';
+    }
+
+    if (!email) {
+      errors.email = 'Please enter your email address.';
+    } else if (!isValidEmail(email)) {
+      errors.email = 'Please enter a valid email address.';
+    }
+
+    if (message.length < 10) {
+      errors.message = 'Please write at least 10 characters so we know how to help.';
+    }
+
+    return {
+      valid: !errors.name && !errors.email && !errors.message,
+      errors: errors,
+    };
+  }
+
+  /**
+   * Calculates how many lessons in the selected subject are completed.
+   * @param {Array<{ id: string }>} lessons
+   * @param {Array<string>} completedIds
+   * @returns {{ completed: number, total: number, percent: number }}
+   */
+  function calculateSubjectProgress(lessons, completedIds) {
+    var safeLessons = Array.isArray(lessons) ? lessons : [];
+    var safeCompleted = Array.isArray(completedIds) ? completedIds : [];
+    var total = safeLessons.length;
+
+    if (total === 0) {
+      return { completed: 0, total: 0, percent: 0 };
+    }
+
+    var completed = 0;
+    safeLessons.forEach(function (lesson) {
+      if (safeCompleted.indexOf(lesson.id) !== -1) {
+        completed += 1;
+      }
+    });
+
+    var percent = Math.round((completed / total) * 100);
+    return { completed: completed, total: total, percent: percent };
+  }
+
+  /**
+   * Adds or removes a lesson ID in the completed list without mutating the input.
+   * @param {Array<string>} completedIds
+   * @param {string} lessonId
+   * @param {boolean} isCompleted
+   * @returns {Array<string>}
+   */
+  function toggleCompletedLesson(completedIds, lessonId, isCompleted) {
+    var nextList = Array.isArray(completedIds) ? completedIds.slice() : [];
+    var index = nextList.indexOf(lessonId);
+
+    if (isCompleted && index === -1) {
+      nextList.push(lessonId);
+    } else if (!isCompleted && index !== -1) {
+      nextList.splice(index, 1);
+    }
+
+    return nextList;
+  }
+
+  /**
+   * Grades a 5-question chapter quiz against selected option indexes.
+   * @param {Array<{ correctIndex: number }>} questions
+   * @param {Object<number, number>} selectedAnswers - map of question index -> chosen option index
+   * @returns {{ complete: boolean, unansweredCount: number, score: number, total: number, percent: number, details: Array }}
+   */
+  function gradeChapterQuiz(questions, selectedAnswers) {
+    var safeQuestions = Array.isArray(questions) ? questions : [];
+    var answers = selectedAnswers || {};
+    var total = safeQuestions.length;
+    var score = 0;
+    var unansweredCount = 0;
+
+    var details = safeQuestions.map(function (q, index) {
+      var chosen = typeof answers[index] === 'number' ? answers[index] : -1;
+      if (chosen === -1) {
+        unansweredCount += 1;
+      }
+      var isCorrect = chosen === q.correctIndex;
+      if (isCorrect) {
+        score += 1;
+      }
+      return {
+        questionIndex: index,
+        selectedIndex: chosen,
+        correctIndex: q.correctIndex,
+        isCorrect: isCorrect,
+      };
+    });
+
+    return {
+      complete: unansweredCount === 0,
+      unansweredCount: unansweredCount,
+      score: score,
+      total: total,
+      percent: total > 0 ? Math.round((score / total) * 100) : 0,
+      details: details,
+    };
+  }
+
+  /**
+   * Parses ?class= and ?subject= query parameters for learning-hub.html safely.
+   * @param {string} searchString - e.g. "?class=8&subject=Science"
+   * @returns {{ selectedClass: string, selectedSubject: string }}
+   */
+  function parseHubQueryParams(searchString) {
+    var validClasses = ['6', '7', '8', '9', '10'];
+    var validSubjects = ['Mathematics', 'Science', 'Social Studies', 'English', 'Kannada'];
+    var result = { selectedClass: '6', selectedSubject: 'Mathematics' };
+
+    if (!searchString || typeof URLSearchParams === 'undefined') {
+      return result;
+    }
+
+    var params = new URLSearchParams(searchString);
+    var rawClass = (params.get('class') || '').trim();
+    var rawSubject = (params.get('subject') || '').trim();
+
+    if (validClasses.indexOf(rawClass) !== -1) {
+      result.selectedClass = rawClass;
+    }
+
+    validSubjects.forEach(function (subj) {
+      if (subj.toLowerCase() === rawSubject.toLowerCase()) {
+        result.selectedSubject = subj;
+      }
+    });
+
+    return result;
+  }
+
+  var RuralRiseLogic = {
+    isValidEmail: isValidEmail,
+    validateLoginForm: validateLoginForm,
+    validateContactForm: validateContactForm,
+    calculateSubjectProgress: calculateSubjectProgress,
+    toggleCompletedLesson: toggleCompletedLesson,
+    gradeChapterQuiz: gradeChapterQuiz,
+    parseHubQueryParams: parseHubQueryParams,
   };
 
-  /**
-   * Loads saved offline resource IDs from localStorage safely.
-   */
-  function loadSavedResources() {
-    try {
-      var raw = window.localStorage.getItem(OFFLINE_STORAGE_KEY);
-      if (!raw) {
+  /* Expose pure helpers for Node.js unit tests and browser scripts */
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = RuralRiseLogic;
+  }
+  globalScope.RuralRiseLogic = RuralRiseLogic;
+
+  /* Stop here if running inside Node.js (no DOM available) */
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  /* ========================================================================
+     PART 2: LEARNING HUB DATA & INTERACTIVE DOM BEHAVIOR
+     ======================================================================== */
+  document.addEventListener('DOMContentLoaded', function () {
+    var COMPLETED_STORAGE_KEY = 'ruralrise_completed_lessons_v1';
+
+    /* ----------------------------------------------------------------------
+       1. BILINGUAL DICTIONARY (English <-> Kannada)
+       Simple object translating all Learning Hub UI text dynamically
+       ---------------------------------------------------------------------- */
+    var HUB_TRANSLATIONS = {
+      en: {
+        breadcrumbHome: 'Home',
+        breadcrumbCurrent: 'Learning Hub',
+        kicker: 'Interactive Learning Hub',
+        title: 'Choose Your Class, Subject & Start Learning',
+        subtitle:
+          'Watch structured chapter video lessons, track your completion progress, read lightweight revision notes, and test yourself with a 5-question chapter quiz.',
+        langLabel: 'Language',
+        step1Label: 'Step 1: Select Your Class',
+        step2Label: 'Step 2: Select Subject',
+        step3Label: 'Step 3: Video Lessons & Progress',
+        classPrefix: 'Class',
+        classMeta: {
+          '6': 'Foundations',
+          '7': 'Core Concepts',
+          '8': 'Applied Skills',
+          '9': 'Pre-Board Prep',
+          '10': 'SSLC Board Focus',
+        },
+        subjects: {
+          Mathematics: 'Mathematics',
+          Science: 'Science',
+          'Social Studies': 'Social Studies',
+          English: 'English',
+          Kannada: 'Kannada',
+        },
+        takeQuizBtn: 'Take Chapter Quiz',
+        progressSavedHint: 'Saved automatically on this device',
+        formatProgress: function (done, total, percent) {
+          return done + ' of ' + total + ' Lessons Completed (' + percent + '%)';
+        },
+        playerReadyKicker: 'Ready to Watch',
+        playerReadyTitle: 'Select any chapter lesson to play inside RuralRise',
+        watchFirstLesson: 'Watch First Lesson',
+        lessonListHeading: 'Chapter Video Lessons',
+        lessonsCountSuffix: 'Lessons',
+        chapterPrefix: 'Chapter',
+        watchLesson: 'Watch Lesson',
+        nowPlaying: 'Now Playing',
+        markCompleted: 'Mark as Completed',
+        completedLabel: 'Completed',
+        notesKicker: 'Low-Bandwidth Friendly',
+        notesTitle: 'Lightweight Revision Notes & Formula Cards',
+        notesDesc:
+          'Text-first study summaries designed to load quickly even on slow rural mobile networks.',
+        bandwidthNote: 'Text-first \u00B7 ~12 KB per card',
+        readQuickNotes: 'Read Quick Notes',
+        closeNotes: 'Close Notes',
+        quizModalMeta: 'Chapter Practice Quiz \u00B7 5 Questions',
+        quizSubtitle:
+          'Choose one answer for each question, then click Submit Quiz to check your score and explanations.',
+        submitQuiz: 'Submit Quiz',
+        retryQuiz: 'Retry Quiz',
+        closeBtn: 'Close',
+        correctTag: 'Correct',
+        wrongTag: 'Incorrect',
+        unansweredAlert: function (count) {
+          return (
+            'Please answer all 5 questions before submitting (' +
+            count +
+            ' remaining).'
+          );
+        },
+        quizScoreTitle: function (score, total, percent) {
+          return 'Your Score: ' + score + ' / ' + total + ' (' + percent + '%)';
+        },
+        quizGreatMsg: 'Well done! Review the explanations below or try another subject.',
+        quizKeepGoingMsg: 'Good effort! Check the green answers and explanations below, then click Retry Quiz.',
+      },
+      kn: {
+        breadcrumbHome: 'ಮುಖಪುಟ',
+        breadcrumbCurrent: 'ಕಲಿಕಾ ಕೇಂದ್ರ',
+        kicker: 'ಸಂವಾದಾತ್ಮಕ ಕಲಿಕಾ ಕೇಂದ್ರ',
+        title: 'ನಿಮ್ಮ ತರಗತಿ ಮತ್ತು ವಿಷಯ ಆಯ್ಕೆಮಾಡಿ ಕಲಿಕೆ ಪ್ರಾರಂಭಿಸಿ',
+        subtitle:
+          'ಅಧ್ಯಾಯದ ವೀಡಿಯೊ ಪಾಠಗಳನ್ನು ವೀಕ್ಷಿಸಿ, ನಿಮ್ಮ ಪ್ರಗತಿಯನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ, ಹಗುರವಾದ ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳನ್ನು ಓದಿ ಮತ್ತು 5-ಪ್ರಶ್ನೆಗಳ ರಸಪ್ರಶ್ನೆ ಪ್ರಯತ್ನಿಸಿ.',
+        langLabel: 'ಭಾಷೆ',
+        step1Label: 'ಹಂತ 1: ನಿಮ್ಮ ತರಗತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+        step2Label: 'ಹಂತ 2: ವಿಷಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+        step3Label: 'ಹಂತ 3: ವೀಡಿಯೊ ಪಾಠಗಳು ಮತ್ತು ಪ್ರಗತಿ',
+        classPrefix: 'ತರಗತಿ',
+        classMeta: {
+          '6': 'ಮೂಲಭೂತ ಕಲಿಕೆ',
+          '7': 'ಮುಖ್ಯ ಪರಿಕಲ್ಪನೆಗಳು',
+          '8': 'ಪ್ರಾಯೋಗಿಕ ಕೌಶಲ್ಯ',
+          '9': 'ಪೂರ್ವ-ಬೋರ್ಡ್ ಸಿದ್ಧತೆ',
+          '10': 'SSLC ಪರೀಕ್ಷಾ ಸಿದ್ಧತೆ',
+        },
+        subjects: {
+          Mathematics: 'ಗಣಿತ',
+          Science: 'ವಿಜ್ಞಾನ',
+          'Social Studies': 'ಸಮಾಜ ವಿಜ್ಞಾನ',
+          English: 'ಇಂಗ್ಲಿಷ್',
+          Kannada: 'ಕನ್ನಡ',
+        },
+        takeQuizBtn: 'ಅಧ್ಯಾಯ ರಸಪ್ರಶ್ನೆ ತೆಗೆದುಕೊಳ್ಳಿ',
+        progressSavedHint: 'ಈ ಸಾಧನದಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲಾಗಿದೆ',
+        formatProgress: function (done, total, percent) {
+          return total + ' ಪಾಠಗಳಲ್ಲಿ ' + done + ' ಪೂರ್ಣಗೊಂಡಿವೆ (' + percent + '%)';
+        },
+        playerReadyKicker: 'ವೀಕ್ಷಿಸಲು ಸಿದ್ಧವಾಗಿದೆ',
+        playerReadyTitle: 'RuralRise ಒಳಗೆ ಪ್ಲೇ ಮಾಡಲು ಯಾವುದೇ ಅಧ್ಯಾಯ ಪಾಠವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+        watchFirstLesson: 'ಮೊದಲ ಪಾಠ ವೀಕ್ಷಿಸಿ',
+        lessonListHeading: 'ಅಧ್ಯಾಯ ವೀಡಿಯೊ ಪಾಠಗಳು',
+        lessonsCountSuffix: 'ಪಾಠಗಳು',
+        chapterPrefix: 'ಅಧ್ಯಾಯ',
+        watchLesson: 'ಪಾಠ ವೀಕ್ಷಿಸಿ',
+        nowPlaying: 'ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿದೆ',
+        markCompleted: 'ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಿ',
+        completedLabel: 'ಪೂರ್ಣಗೊಂಡಿದೆ',
+        notesKicker: 'ಕಡಿಮೆ ಇಂಟರ್ನೆಟ್‌ಗೆ ಸೂಕ್ತ',
+        notesTitle: 'ಹಗುರವಾದ ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಸೂತ್ರ ಕಾರ್ಡ್‌ಗಳು',
+        notesDesc:
+          'ನಿಧಾನಗತಿಯ ಗ್ರಾಮೀಣ ಮೊಬೈಲ್ ನೆಟ್‌ವರ್ಕ್‌ಗಳಲ್ಲಿಯೂ ವೇಗವಾಗಿ ಲೋಡ್ ಆಗುವ ಸರಳ ಪಠ್ಯ ಸಾರಾಂಶಗಳು.',
+        bandwidthNote: 'ಪಠ್ಯ-ಆಧಾರಿತ \u00B7 ~12 KB',
+        readQuickNotes: 'ತ್ವರಿತ ಟಿಪ್ಪಣಿಗಳನ್ನು ಓದಿ',
+        closeNotes: 'ಟಿಪ್ಪಣಿ ಮುಚ್ಚಿ',
+        quizModalMeta: 'ಅಧ್ಯಾಯ ಅಭ್ಯಾಸ ರಸಪ್ರಶ್ನೆ \u00B7 5 ಪ್ರಶ್ನೆಗಳು',
+        quizSubtitle:
+          'ಪ್ರತಿ ಪ್ರಶ್ನೆಗೆ ಒಂದು ಉತ್ತರವನ್ನು ಆಯ್ಕೆಮಾಡಿ, ನಂತರ ನಿಮ್ಮ ಅಂಕ ಮತ್ತು ವಿವರಣೆ ನೋಡಲು ಸಲ್ಲಿಸಿ.',
+        submitQuiz: 'ರಸಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಿ',
+        retryQuiz: 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
+        closeBtn: 'ಮುಚ್ಚಿ',
+        correctTag: 'ಸರಿ',
+        wrongTag: 'ತಪ್ಪು',
+        unansweredAlert: function (count) {
+          return 'ಸಲ್ಲಿಸುವ ಮೊದಲು ಎಲ್ಲಾ 5 ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ (' + count + ' ಬಾಕಿ ಇವೆ).';
+        },
+        quizScoreTitle: function (score, total, percent) {
+          return 'ನಿಮ್ಮ ಅಂಕ: ' + score + ' / ' + total + ' (' + percent + '%)';
+        },
+        quizGreatMsg: 'ಅತ್ಯುತ್ತಮ! ಕೆಳಗಿನ ವಿವರಣೆಗಳನ್ನು ಓದಿ ಅಥವಾ ಇನ್ನೊಂದು ವಿಷಯವನ್ನು ಪ್ರಯತ್ನಿಸಿ.',
+        quizKeepGoingMsg: 'ಉತ್ತಮ ಪ್ರಯತ್ನ! ಕೆಳಗಿನ ಸರಿ ಉತ್ತರ ಮತ್ತು ವಿವರಣೆಗಳನ್ನು ನೋಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+      },
+    };
+
+    /* ----------------------------------------------------------------------
+       2. CURRICULUM VIDEO LESSON CATALOG (Classes 6-10 x 5 Subjects)
+       Uses real educational YouTube embed URLs loaded lazily inside the page
+       ---------------------------------------------------------------------- */
+    var CLASS_TOPICS = {
+      '6': {
+        Mathematics: [
+          {
+            enTitle: 'Whole Numbers & Place Value Foundations',
+            knTitle: 'ಪೂರ್ಣ ಸಂಖ್ಯೆಗಳು ಮತ್ತು ಸ್ಥಾನಬೆಲೆ ಮೂಲಭೂತಗಳು',
+            enDesc: 'Understand Indian & international place value systems with easy everyday examples.',
+            knDesc: 'ದೈನಂದಿನ ಉದಾಹರಣೆಗಳೊಂದಿಗೆ ಭಾರತೀಯ ಮತ್ತು ಅಂತರರಾಷ್ಟ್ರೀಯ ಸ್ಥಾನಬೆಲೆ ಪದ್ಧತಿಯನ್ನು ಕಲಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/NybHckSEQBI?rel=0',
+          },
+          {
+            enTitle: 'Fractions & Decimals in Daily Life',
+            knTitle: 'ದೈನಂದಿನ ಜೀವನದಲ್ಲಿ ಭಿನ್ನರಾಶಿಗಳು ಮತ್ತು ದಶಮಾಂಶಗಳು',
+            enDesc: 'Visualize halves, quarters, and tenths using market weights and measuring cups.',
+            knDesc: 'ಮಾರುಕಟ್ಟೆ ತೂಕ ಮತ್ತು ಅಳತೆಗಳ ಮೂಲಕ ಭಿನ್ನರಾಶಿಗಳನ್ನು ಸುಲಭವಾಗಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/52ZlXsFJULI?rel=0',
+          },
+          {
+            enTitle: 'Basic Geometrical Ideas: Lines & Angles',
+            knTitle: 'ಮೂಲಭೂತ ರೇಖಾಗಣಿತ: ರೇಖೆಗಳು ಮತ್ತು ಕೋನಗಳು',
+            enDesc: 'Identify points, line segments, rays, and acute, right, and obtuse angles.',
+            knDesc: 'ಬಿಂದುಗಳು, ರೇಖಾಖಂಡಗಳು, ಕಿರಣಗಳು ಮತ್ತು ವಿವಿಧ ಕೋನಗಳನ್ನು ಗುರುತಿಸಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/302eJ3TzJQU?rel=0',
+          },
+          {
+            enTitle: 'Ratio & Proportion Made Simple',
+            knTitle: 'ಅನುಪಾತ ಮತ್ತು ಸಮಾನುಪಾತ ಸರಳ ವಿವರಣೆ',
+            enDesc: 'Compare quantities cleanly and solve unitary method word problems.',
+            knDesc: 'ಪ್ರಮಾಣಗಳನ್ನು ಹೋಲಿಸಿ ಏಕಮಾನ ವಿಧಾನದ ಲೆಕ್ಕಗಳನ್ನು ಸುಲಭವಾಗಿ ಬಿಡಿಸಿ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/kpCJyQ2usJ4?rel=0',
+          },
+        ],
+        Science: [
+          {
+            enTitle: 'Food Components & Balanced Nutrition',
+            knTitle: 'ಆಹಾರದ ಘಟಕಗಳು ಮತ್ತು ಸಮತೋಲಿತ ಪೋಷಣೆ',
+            enDesc: 'Learn how carbohydrates, proteins, vitamins, and minerals keep rural learners healthy.',
+            knDesc: 'ಕಾರ್ಬೋಹೈಡ್ರೇಟ್, ಪ್ರೋಟೀನ್ ಮತ್ತು ವಿಟಮಿನ್‌ಗಳು ದೇಹಕ್ಕೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡುತ್ತವೆ ಎಂದು ತಿಳಿಯಿರಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/UPBMG5EYydo?rel=0',
+          },
+          {
+            enTitle: 'Getting to Know Plants: Roots & Leaves',
+            knTitle: 'ಸಸ್ಯಗಳ ಪರಿಚಯ: ಬೇರುಗಳು ಮತ್ತು ಎಲೆಗಳು',
+            enDesc: 'Explore taproots, fibrous roots, leaf venation, and how plants make food.',
+            knDesc: 'ತಾಯಿಬೇರು, ತಂತುಬೇರು ಮತ್ತು ಎಲೆಗಳ ರಚನೆಯನ್ನು ಚಿತ್ರಗಳೊಂದಿಗೆ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/URUJD5NEXC8?rel=0',
+          },
+          {
+            enTitle: 'Electricity & Simple Bulb Circuits',
+            knTitle: 'ವಿದ್ಯುತ್ ಮತ್ತು ಸರಳ ವಿದ್ಯುತ್ ಮಂಡಲಗಳು',
+            enDesc: 'Discover how cells, switches, conductors, and insulators complete a circuit.',
+            knDesc: 'ವಿದ್ಯುತ್ ಕೋಶ, ಸ್ವಿಚ್, ವಾಹಕ ಮತ್ತು ಅವಾಹಕಗಳ ಕಾರ್ಯವನ್ನು ಕಲಿಯಿರಿ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/mc979OhitAg?rel=0',
+          },
+          {
+            enTitle: 'Water Cycle & Saving Rainwater',
+            knTitle: 'ಜಲಚಕ್ರ ಮತ್ತು ಮಳೆನೀರು ಕೊಯ್ಲು',
+            enDesc: 'Follow evaporation, condensation, clouds, and groundwater recharge.',
+            knDesc: 'ಆವೀಕರಣ, ಸಾಂದ್ರೀಕರಣ ಮತ್ತು ಅಂತರ್ಜಲ ಮರುಪೂರಣದ ಹಂತಗಳನ್ನು ತಿಳಿಯಿರಿ.',
+            duration: '8 min',
+            videoUrl: 'https://www.youtube.com/embed/bN7E6FCuMbY?rel=0',
+          },
+        ],
+        'Social Studies': [
+          {
+            enTitle: 'The Earth in Our Solar System',
+            knTitle: 'ಸೌರವ್ಯೂಹದಲ್ಲಿ ನಮ್ಮ ಭೂಮಿ',
+            enDesc: 'Explore planets, moons, orbits, and why Earth supports life.',
+            knDesc: 'ಗ್ರಹಗಳು, ಉಪಗ್ರಹಗಳು ಮತ್ತು ಭೂಮಿಯಲ್ಲಿ ಜೀವನ ಸಾಧ್ಯವಾಗಿರುವ ಕಾರಣಗಳನ್ನು ತಿಳಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+          {
+            enTitle: 'Indus Valley & Earliest Indian Cities',
+            knTitle: 'ಸಿಂಧೂ ಕಣಿವೆ ಮತ್ತು ಪ್ರಾಚೀನ ನಗರಗಳು',
+            enDesc: 'Study planned streets, drainage systems, and trade in Harappa and Mohenjo-daro.',
+            knDesc: 'ಹರಪ್ಪ ಮತ್ತು ಮೊಹೆಂಜೊದಾರೊ ನಗರ ಯೋಜನೆ ಮತ್ತು ವ್ಯಾಪಾರವನ್ನು ಅಧ್ಯಯನ ಮಾಡಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'Understanding Village Gram Panchayat',
+            knTitle: 'ಗ್ರಾಮ ಪಂಚಾಯತ್ ವ್ಯವಸ್ಥೆಯ ಪರಿಚಯ',
+            enDesc: 'See how Gram Sabha meetings plan clean water, roads, and rural schools.',
+            knDesc: 'ಗ್ರಾಮ ಸಭೆ ಮತ್ತು ಪಂಚಾಯತ್ ಗ್ರಾಮೀಣ ಅಭಿವೃದ್ಧಿಯನ್ನು ಹೇಗೆ ನಡೆಸುತ್ತವೆ ಎಂದು ಕಲಿಯಿರಿ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Reading Maps, Directions & Symbols',
+            knTitle: 'ನಕ್ಷೆಗಳು, ದಿಕ್ಕುಗಳು ಮತ್ತು ಚಿಹ್ನೆಗಳನ್ನು ಓದುವುದು',
+            enDesc: 'Master scale, compass directions, and physical vs. political maps.',
+            knDesc: 'ನಕ್ಷೆಯ ಅಳತೆ, ದಿಕ್ಕುಗಳು ಮತ್ತು ಭೌಗೋಳಿಕ ಚಿಹ್ನೆಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+        ],
+        English: [
+          {
+            enTitle: 'Nouns, Pronouns & Everyday Sentences',
+            knTitle: 'ನಾಮಪದಗಳು, ಸರ್ವನಾಮಗಳು ಮತ್ತು ದೈನಂದಿನ ವಾಕ್ಯಗಳು',
+            enDesc: 'Build clear, confident sentences using people, places, and action words.',
+            knDesc: 'ಸರಳ ಇಂಗ್ಲಿಷ್ ವಾಕ್ಯಗಳನ್ನು ಆತ್ಮವಿಶ್ವಾಸದಿಂದ ರಚಿಸುವುದನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Simple Present & Past Tense Verbs',
+            knTitle: 'ವರ್ತಮಾನ ಮತ್ತು ಭೂತಕಾಲದ ಕ್ರಿಯಾಪದಗಳು',
+            enDesc: 'Talk about daily school routines and yesterday’s stories without confusion.',
+            knDesc: 'ದೈನಂದಿನ ಚಟುವಟಿಕೆಗಳು ಮತ್ತು ಹಿಂದಿನ ಘಟನೆಗಳನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳುವುದು ಹೇಗೆ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Reading Comprehension & New Vocabulary',
+            knTitle: 'ಓದುವ ಗ್ರಹಿಕೆ ಮತ್ತು ಹೊಸ ಶಬ್ದಕೋಶ',
+            enDesc: 'Practice finding main ideas and context clues in short stories.',
+            knDesc: 'ಸಣ್ಣ ಕಥೆಗಳಿಂದ ಮುಖ್ಯ ಅಂಶಗಳನ್ನು ಮತ್ತು ಹೊಸ ಪದಗಳ ಅರ್ಥವನ್ನು ಕಂಡುಹಿಡಿಯಿರಿ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Writing Short Paragraphs & School Letters',
+            knTitle: 'ಸಣ್ಣ ಪ್ಯಾರಾಗ್ರಾಫ್ ಮತ್ತು ಶಾಲಾ ಪತ್ರ ಲೇಖನ',
+            enDesc: 'Write neat leave applications and five-sentence descriptive paragraphs.',
+            knDesc: 'ರಜಾ ಅರ್ಜಿ ಮತ್ತು ಸರಳ ಇಂಗ್ಲಿಷ್ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯುವ ಕ್ರಮವನ್ನು ಕಲಿಯಿರಿ.',
+            duration: '8 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+        ],
+        Kannada: [
+          {
+            enTitle: 'Kannada Varnamale: Swaragalu & Vyanjanagalu',
+            knTitle: 'ಕನ್ನಡ ವರ್ಣಮಾಲೆ: ಸ್ವರಗಳು ಮತ್ತು ವ್ಯಂಜನಗಳು',
+            enDesc: 'Review Kannada vowels, consonants, and clear pronunciation for reading fluency.',
+            knDesc: 'ಸ್ವರಗಳು, ವ್ಯಂಜನಗಳು ಮತ್ತು ಶುದ್ಧ ಉಚ್ಚಾರಣೆಯ ಮೂಲಭೂತ ಅಭ್ಯಾಸ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'Ottakshara & Kagunita Word Building',
+            knTitle: 'ಒತ್ತಕ್ಷರ ಮತ್ತು ಕಾಗುಣಿತ ಪದ ರಚನೆ',
+            enDesc: 'Practice combining letters accurately for mistake-free Kannada writing.',
+            knDesc: 'ತಪ್ಪಿಲ್ಲದೆ ಕನ್ನಡ ಬರೆಯಲು ಒತ್ತಕ್ಷರ ಮತ್ತು ಕಾಗುಣಿತಗಳ ಸರಳ ವಿಧಾನ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Naamapada & Kriyapada (Grammar Basics)',
+            knTitle: 'ನಾಮಪದ ಮತ್ತು ಕ್ರಿಯಾಪದ (ವ್ಯಾಕರಣ ಮೂಲಭೂತಗಳು)',
+            enDesc: 'Identify naming words and action words in textbook stories and poems.',
+            knDesc: 'ಪಠ್ಯದ ಕಥೆ ಮತ್ತು ಪದ್ಯಗಳಲ್ಲಿ ನಾಮಪದ ಹಾಗೂ ಕ್ರಿಯಾಪದಗಳನ್ನು ಗುರುತಿಸಿ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Simple Story Summary & Letter Writing',
+            knTitle: 'ಕಥಾ ಸಾರಾಂಶ ಮತ್ತು ಸರಳ ಪತ್ರ ಲೇಖನ',
+            enDesc: 'Summarize rural folk tales and write formal letters in Kannada.',
+            knDesc: 'ಜನಪದ ಕಥೆಗಳ ಸಾರಾಂಶ ಮತ್ತು ಔಪಚಾರಿಕ ಕನ್ನಡ ಪತ್ರ ಬರೆಯುವುದನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+        ],
+      },
+      '7': {
+        Mathematics: [
+          {
+            enTitle: 'Integers & Number Line Operations',
+            knTitle: 'ಪೂರ್ಣಾಂಕಗಳು ಮತ್ತು ಸಂಖ್ಯಾರೇಖೆಯ ಲೆಕ್ಕಗಳು',
+            enDesc: 'Add, subtract, and multiply positive and negative numbers with confidence.',
+            knDesc: 'ಧನ ಮತ್ತು ಋಣ ಸಂಖ್ಯೆಗಳ ಸಂಕಲನ, ವ್ಯವಕಲನ ಮತ್ತು ಗುಣಾಕಾರ ಕಲಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/NybHckSEQBI?rel=0',
+          },
+          {
+            enTitle: 'Simple Linear Equations',
+            knTitle: 'ಸರಳ ರೇಖೀಯ ಸಮೀಕರಣಗಳು',
+            enDesc: 'Balance equations step by step to find unknown values in puzzles.',
+            knDesc: 'ಅಜ್ಞಾತ ಮೌಲ್ಯವನ್ನು ಕಂಡುಹಿಡಿಯಲು ಸರಳ ಸಮೀಕರಣಗಳನ್ನು ಬಿಡಿಸಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/kpCJyQ2usJ4?rel=0',
+          },
+          {
+            enTitle: 'Triangles & Angle Sum Property',
+            knTitle: 'ತ್ರಿಭುಜಗಳು ಮತ್ತು ಕೋನಗಳ ಮೊತ್ತದ ಗುಣಲಕ್ಷಣ',
+            enDesc: 'Prove why angles in every triangle add up to 180 degrees.',
+            knDesc: 'ತ್ರಿಭುಜದ ಒಳಕೋನಗಳ ಮೊತ್ತ 180 ಡಿಗ್ರಿ ಹೇಗೆ ಆಗುತ್ತದೆ ಎಂಬುದನ್ನು ತಿಳಿಯಿರಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/302eJ3TzJQU?rel=0',
+          },
+          {
+            enTitle: 'Percentages, Profit & Simple Interest',
+            knTitle: 'ಶೇಕಡಾವಾರು, ಲಾಭ ಮತ್ತು ಸರಳ ಬಡ್ಡಿ',
+            enDesc: 'Apply percentages to everyday savings, discounts, and crop sales.',
+            knDesc: 'ಉಳಿತಾಯ, ರಿಯಾಯಿತಿ ಮತ್ತು ವ್ಯಾಪಾರದಲ್ಲಿ ಶೇಕಡಾವಾರು ಲೆಕ್ಕಾಚಾರ ಕಲಿಯಿರಿ.',
+            duration: '13 min',
+            videoUrl: 'https://www.youtube.com/embed/52ZlXsFJULI?rel=0',
+          },
+        ],
+        Science: [
+          {
+            enTitle: 'Nutrition in Plants & Photosynthesis',
+            knTitle: 'ಸಸ್ಯಗಳಲ್ಲಿ ಪೋಷಣೆ ಮತ್ತು ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ',
+            enDesc: 'See how chlorophyll captures sunlight to produce food and oxygen.',
+            knDesc: 'ಪತ್ರಹರಿತ್ತು ಸೂರ್ಯನ ಬೆಳಕನ್ನು ಬಳಸಿ ಆಹಾರ ತಯಾರಿಸುವ ವಿಧಾನ ತಿಳಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/UPBMG5EYydo?rel=0',
+          },
+          {
+            enTitle: 'Heat Transfer: Conduction & Convection',
+            knTitle: 'ಉಷ್ಣ ವರ್ಗಾವಣೆ: ವಹನ ಮತ್ತು ಸಂವಹನ',
+            enDesc: 'Understand sea breeze, land breeze, and why cooking pans have wooden handles.',
+            knDesc: 'ಸಮುದ್ರದ ಗಾಳಿ, ಭೂಗಾಳಿ ಮತ್ತು ಉಷ್ಣ ವಾಹಕಗಳ ಉದಾಹರಣೆಗಳನ್ನು ಕಲಿಯಿರಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/kKKM8Y-u7ds?rel=0',
+          },
+          {
+            enTitle: 'Acids, Bases & Natural Indicators',
+            knTitle: 'ಆಮ್ಲಗಳು, ಪ್ರತ್ಯಾಮ್ಲಗಳು ಮತ್ತು ನೈಸರ್ಗಿಕ ಸೂಚಕಗಳು',
+            enDesc: 'Test lemon juice and soap water using turmeric and litmus indicators.',
+            knDesc: 'ಅರಿಶಿನ ಮತ್ತು ಲಿಟ್ಮಸ್ ಬಳಸಿ ಆಮ್ಲ ಮತ್ತು ಪ್ರತ್ಯಾಮ್ಲಗಳನ್ನು ಗುರುತಿಸಿ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/URUJD5NEXC8?rel=0',
+          },
+          {
+            enTitle: 'Electric Current & Its Magnetic Effect',
+            knTitle: 'ವಿದ್ಯುತ್ ಪ್ರವಾಹ ಮತ್ತು ಅದರ ಕಾಂತೀಯ ಪರಿಣಾಮ',
+            enDesc: 'Explore electromagnets, fuses, and how an electric bell rings.',
+            knDesc: 'ವಿದ್ಯುತ್ ಕಾಂತ, ಫ್ಯೂಸ್ ಮತ್ತು ವಿದ್ಯುತ್ ಗಂಟೆಯ ಕಾರ್ಯವಿಧಾನ ಕಲಿಯಿರಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/mc979OhitAg?rel=0',
+          },
+        ],
+        'Social Studies': [
+          {
+            enTitle: 'Our Environment & Ecosystems',
+            knTitle: 'ನಮ್ಮ ಪರಿಸರ ಮತ್ತು ಪರಿಸರ ವ್ಯವಸ್ಥೆ',
+            enDesc: 'Understand lithosphere, hydrosphere, atmosphere, and human interdependence.',
+            knDesc: 'ಶಿಲಾಗೋಳ, ಜಲಗೋಳ ಮತ್ತು ವಾಯುಗೋಳದ ಪರಸ್ಪರ ಸಂಬಂಧವನ್ನು ತಿಳಿಯಿರಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/bN7E6FCuMbY?rel=0',
+          },
+          {
+            enTitle: 'Medieval Indian Kingdoms & Architecture',
+            knTitle: 'ಮಧ್ಯಕಾಲೀನ ಭಾರತೀಯ ಸಾಮ್ರಾಜ್ಯಗಳು ಮತ್ತು ವಾಸ್ತುಶಿಲ್ಪ',
+            enDesc: 'Discover the Chalukyas, Vijayanagara Empire, and Hampi heritage.',
+            knDesc: 'ಚಾಲುಕ್ಯರು, ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯ ಮತ್ತು ಹಂಪಿಯ ಇತಿಹಾಸವನ್ನು ಅಧ್ಯಯನ ಮಾಡಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'How State Government Works',
+            knTitle: 'ರಾಜ್ಯ ಸರ್ಕಾರ ಹೇಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ',
+            enDesc: 'Learn the roles of MLAs, Chief Minister, and public healthcare services.',
+            knDesc: 'ಶಾಸಕರು, ಮುಖ್ಯಮಂತ್ರಿ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಸೇವೆಗಳ ಪಾತ್ರವನ್ನು ತಿಳಿಯಿರಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Inside Our Earth: Rocks & Minerals',
+            knTitle: 'ಭೂಮಿಯ ಒಳಭಾಗ: ಶಿಲೆಗಳು ಮತ್ತು ಖನಿಜಗಳು',
+            enDesc: 'Compare igneous, sedimentary, and metamorphic rocks with local examples.',
+            knDesc: 'ಅಗ್ನಿಶಿಲೆ, ಪದರಶಿಲೆ ಮತ್ತು ರೂಪಾಂತರ ಶಿಲೆಗಳ ವ್ಯತ್ಯಾಸವನ್ನು ಕಲಿಯಿರಿ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+        ],
+        English: [
+          {
+            enTitle: 'Adjectives, Adverbs & Better Descriptions',
+            knTitle: 'ಗುಣವಾಚಕಗಳು ಮತ್ತು ಕ್ರಿಯಾವಿಶೇಷಣಗಳು',
+            enDesc: 'Make stories vivid using comparative adjectives and clear adverbs.',
+            knDesc: 'ಕಥೆ ಮತ್ತು ವಾಕ್ಯಗಳನ್ನು ಆಕರ್ಷಕವಾಗಿ ಬರೆಯಲು ಗುಣವಾಚಕಗಳನ್ನು ಬಳಸಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Active & Passive Voice Basics',
+            knTitle: 'ಕರ್ತರಿ ಮತ್ತು ಕರ್ಮಣಿ ಪ್ರಯೋಗದ ಮೂಲಭೂತಗಳು',
+            enDesc: 'Transform everyday English sentences smoothly between active and passive voice.',
+            knDesc: 'ಸರಳ ವಾಕ್ಯಗಳನ್ನು Active ನಿಂದ Passive voice ಗೆ ಬದಲಿಸುವ ವಿಧಾನ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Prepositions & Conjunctions in Practice',
+            knTitle: 'ಉಪಸರ್ಗಗಳು ಮತ್ತು ಸಂಯೋಜಕ ಪದಗಳು',
+            enDesc: 'Connect ideas using in, on, at, because, although, and while.',
+            knDesc: 'ವಾಕ್ಯಗಳನ್ನು ಜೋಡಿಸುವ ಮುಖ್ಯ ಇಂಗ್ಲಿಷ್ ಪದಗಳ ಸರಿಯಾದ ಬಳಕೆ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Dialogue Writing & Spoken Confidence',
+            knTitle: 'ಸಂಭಾಷಣೆ ಬರವಣಿಗೆ ಮತ್ತು ಮಾತಿನ ಆತ್ಮವಿಶ್ವಾಸ',
+            enDesc: 'Practice polite school, library, and travel conversations in English.',
+            knDesc: 'ಶಾಲೆ ಮತ್ತು ದೈನಂದಿನ ಸಂಭಾಷಣೆಗಳನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಅಭ್ಯಾಸ ಮಾಡಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+        ],
+        Kannada: [
+          {
+            enTitle: 'Kannada Sandhi Basics (Lopa & Agama)',
+            knTitle: 'ಕನ್ನಡ ಸಂಧಿಗಳು (ಲೋಪ ಮತ್ತು ಆಗಮ ಸಂಧಿ)',
+            enDesc: 'Learn how two Kannada words join naturally with clear textbook examples.',
+            knDesc: 'ಲೋಪ ಸಂಧಿ ಮತ್ತು ಆಗಮ ಸಂಧಿಗಳನ್ನು ಉದಾಹರಣೆಗಳೊಂದಿಗೆ ಸುಲಭವಾಗಿ ಕಲಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'Vachana Sahitya & Simple Moral Lessons',
+            knTitle: 'ವಚನ ಸಾಹಿತ್ಯ ಮತ್ತು ನೀತಿ ಪಾಠಗಳು',
+            enDesc: 'Understand the timeless social values in Basavanna and Akka Mahadevi vachanas.',
+            knDesc: 'ಬಸವಣ್ಣ ಮತ್ತು ಅಕ್ಕಮಹಾದೇವಿ ಅವರ ವಚನಗಳ ಸರಳ ಅರ್ಥವನ್ನು ತಿಳಿಯಿರಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Tatsama & Tadbhava Word Pairs',
+            knTitle: 'ತತ್ಸಮ ಮತ್ತು ತದ್ಭವ ಪದಗಳು',
+            enDesc: 'Remember the most frequently tested word pairs for school exams.',
+            knDesc: 'ಶಾಲಾ ಪರೀಕ್ಷೆಗಳಲ್ಲಿ ಹೆಚ್ಚು ಕೇಳುವ ತತ್ಸಮ-ತದ್ಭವ ಪದಗಳ ಅಭ್ಯಾಸ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Essay Writing: Nature & Village Life',
+            knTitle: 'ಪ್ರಬಂಧ ಲೇಖನ: ಪರಿಸರ ಮತ್ತು ಗ್ರಾಮೀಣ ಜೀವನ',
+            enDesc: 'Organize introduction, main points, and conclusion clearly in Kannada.',
+            knDesc: 'ಪೀಠಿಕೆ, ವಿಷಯ ವಿವರಣೆ ಮತ್ತು ಉಪಸಂಹಾರದೊಂದಿಗೆ ಉತ್ತಮ ಪ್ರಬಂಧ ಬರೆಯಿರಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+        ],
+      },
+      '8': {
+        Mathematics: [
+          {
+            enTitle: 'Rational Numbers & Properties',
+            knTitle: 'ಭಾಗಲಬ್ಧ ಸಂಖ್ಯೆಗಳು ಮತ್ತು ಗುಣಲಕ್ಷಣಗಳು',
+            enDesc: 'Master closure, commutative, and distributive laws with fractions.',
+            knDesc: 'ಭಾಗಲಬ್ಧ ಸಂಖ್ಯೆಗಳ ಆವೃತ ಮತ್ತು ಪರಿವರ್ತನೀಯ ನಿಯಮಗಳನ್ನು ಕಲಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/52ZlXsFJULI?rel=0',
+          },
+          {
+            enTitle: 'Algebraic Expressions & Identities',
+            knTitle: 'ಬೀಜಗಣಿತೀಯ ಪದಗಳು ಮತ್ತು ನಿತ್ಯಸಮೀಕರಣಗಳು',
+            enDesc: 'Expand (a + b)² and (a - b)² quickly with visual area models.',
+            knDesc: '(a + b)² ಮತ್ತು (a - b)² ಸೂತ್ರಗಳನ್ನು ಚಿತ್ರಗಳ ಮೂಲಕ ಸುಲಭವಾಗಿ ನೆನಪಿಡಿ.',
+            duration: '13 min',
+            videoUrl: 'https://www.youtube.com/embed/NybHckSEQBI?rel=0',
+          },
+          {
+            enTitle: 'Mensuration: Area of Polygons & Cylinders',
+            knTitle: 'ಕ್ಷೇತ್ರಗಣಿತ: ಬಹುಭುಜಾಕೃತಿ ಮತ್ತು ಸಿಲಿಂಡರ್ ವಿಸ್ತೀರ್ಣ',
+            enDesc: 'Compute surface area and volume for water tanks and classroom boxes.',
+            knDesc: 'ನೀರಿನ ಟ್ಯಾಂಕ್ ಮತ್ತು ಪೆಟ್ಟಿಗೆಗಳ ವಿಸ್ತೀರ್ಣ ಹಾಗೂ ಘನಫಲ ಕಂಡುಹಿಡಿಯಿರಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/302eJ3TzJQU?rel=0',
+          },
+          {
+            enTitle: 'Squares, Square Roots & Pythagoras',
+            knTitle: 'ವರ್ಗಗಳು, ವರ್ಗಮೂಲಗಳು ಮತ್ತು ಪೈಥಾಗೊರಸ್',
+            enDesc: 'Find square roots by prime factorization and division methods.',
+            knDesc: 'ಅವಿಭಾಜ್ಯ ಅಪವರ್ತನ ವಿಧಾನದಿಂದ ವರ್ಗಮೂಲ ಕಂಡುಹಿಡಿಯುವುದನ್ನು ಕಲಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/AA6RfgP-AHU?rel=0',
+          },
+        ],
+        Science: [
+          {
+            enTitle: 'Cell Structure & Organelles',
+            knTitle: 'ಜೀವಕೋಶದ ರಚನೆ ಮತ್ತು ಅಂಗಾಂಶಗಳು',
+            enDesc: 'Compare plant and animal cells, nucleus, mitochondria, and chloroplasts.',
+            knDesc: 'ಸಸ್ಯ ಮತ್ತು ಪ್ರಾಣಿ ಜೀವಕೋಶಗಳ ನಡುವಿನ ವ್ಯತ್ಯಾಸಗಳನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಕಲಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/URUJD5NEXC8?rel=0',
+          },
+          {
+            enTitle: 'Force, Friction & Atmospheric Pressure',
+            knTitle: 'ಬಲ, ಘರ್ಷಣೆ ಮತ್ತು ವಾಯುಮಂಡಲದ ಒತ್ತಡ',
+            enDesc: 'See how pushes, pulls, and friction work in cycling and farming tools.',
+            knDesc: 'ಸೈಕಲ್ ಮತ್ತು ಕೃಷಿ ಉಪಕರಣಗಳಲ್ಲಿ ಬಲ ಹಾಗೂ ಘರ್ಷಣೆ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/kKKM8Y-u7ds?rel=0',
+          },
+          {
+            enTitle: 'Crop Production & Soil Management',
+            knTitle: 'ಬೆಳೆ ಉತ್ಪಾದನೆ ಮತ್ತು ಮಣ್ಣಿನ ನಿರ್ವಹಣೆ',
+            enDesc: 'Study kharif vs. rabi crops, drip irrigation, and organic manure.',
+            knDesc: 'ಖಾರಿಫ್ ಮತ್ತು ರಬಿ ಬೆಳೆಗಳು, ಹನಿ ನೀರಾವರಿ ಮತ್ತು ಸಾವಯವ ಗೊಬ್ಬರದ ಮಹತ್ವ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/UPBMG5EYydo?rel=0',
+          },
+          {
+            enTitle: 'Chemical Effects of Electric Current',
+            knTitle: 'ವಿದ್ಯುತ್ ಪ್ರವಾಹದ ರಾಸಾಯನಿಕ ಪರಿಣಾಮಗಳು',
+            enDesc: 'Learn electroplating and why salt water conducts electricity safely in labs.',
+            knDesc: 'ವಿದ್ಯುತ್ ಲೇಪನ ಮತ್ತು ದ್ರಾವಣಗಳಲ್ಲಿ ವಿದ್ಯುತ್ ವಹನವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/mc979OhitAg?rel=0',
+          },
+        ],
+        'Social Studies': [
+          {
+            enTitle: 'Natural Resources: Land, Soil & Water',
+            knTitle: 'ನೈಸರ್ಗಿಕ ಸಂಪನ್ಮೂಲಗಳು: ಭೂಮಿ, ಮಣ್ಣು ಮತ್ತು ನೀರು',
+            enDesc: 'Explore soil conservation, terrace farming, and sustainable water harvesting.',
+            knDesc: 'ಮಣ್ಣಿನ ಸಂರಕ್ಷಣೆ ಮತ್ತು ಸುಸ್ಥಿರ ನೀರಿನ ಬಳಕೆಯ ವಿಧಾನಗಳನ್ನು ಕಲಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/bN7E6FCuMbY?rel=0',
+          },
+          {
+            enTitle: 'The Indian Constitution & Fundamental Rights',
+            knTitle: 'ಭಾರತದ ಸಂವಿಧಾನ ಮತ್ತು ಮೂಲಭೂತ ಹಕ್ಕುಗಳು',
+            enDesc: 'Understand equality, right to education, and democratic values.',
+            knDesc: 'ಸಮಾನತೆ, ಶಿಕ್ಷಣದ ಹಕ್ಕು ಮತ್ತು ಪ್ರಜಾಪ್ರಭುತ್ವದ ಮೌಲ್ಯಗಳನ್ನು ತಿಳಿಯಿರಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Indian Freedom Movement Highlights',
+            knTitle: 'ಭಾರತದ ಸ್ವಾತಂತ್ರ್ಯ ಚಳವಳಿಯ ಪ್ರಮುಖ ಘಟ್ಟಗಳು',
+            enDesc: 'Trace key events from 1857 to 1947 including Karnataka’s freedom fighters.',
+            knDesc: '1857 ರಿಂದ 1947 ರವರೆಗಿನ ಸ್ವಾತಂತ್ರ್ಯ ಹೋರಾಟ ಮತ್ತು ಕರ್ನಾಟಕದ ಕೊಡುಗೆ.',
+            duration: '13 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'Agriculture & Rural Industries in India',
+            knTitle: 'ಭಾರತದಲ್ಲಿ ಕೃಷಿ ಮತ್ತು ಗ್ರಾಮೀಣ ಕೈಗಾರಿಕೆಗಳು',
+            enDesc: 'Compare food crops, cash crops, and cottage industries.',
+            knDesc: 'ಆಹಾರ ಬೆಳೆಗಳು, ವಾಣಿಜ್ಯ ಬೆಳೆಗಳು ಮತ್ತು ಗುಡಿ ಕೈಗಾರಿಕೆಗಳ ಪರಿಚಯ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+        ],
+        English: [
+          {
+            enTitle: 'Direct & Indirect Speech Made Easy',
+            knTitle: 'ಪ್ರತ್ಯಕ್ಷ ಮತ್ತು ಪರೋಕ್ಷ ಕಥನ ಸರಳ ವಿಧಾನ',
+            enDesc: 'Convert quoted conversations into reported speech accurately.',
+            knDesc: 'Direct speech ವಾಕ್ಯಗಳನ್ನು Indirect speech ಆಗಿ ಬದಲಿಸುವ ನಿಯಮಗಳು.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Modals: Can, Should, Must & Might',
+            knTitle: 'ಸಹಾಯಕ ಕ್ರಿಯಾಪದಗಳು (Modals) ಬಳಕೆ',
+            enDesc: 'Express ability, polite requests, and advice naturally.',
+            knDesc: 'ವಿನಂತಿ, ಸಲಹೆ ಮತ್ತು ಸಾಮರ್ಥ್ಯವನ್ನು ಸೂಚಿಸುವ ಇಂಗ್ಲಿಷ್ ಪದಗಳ ಅಭ್ಯಾಸ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Clauses & Complex Sentence Building',
+            knTitle: 'ಉಪವಾಕ್ಯಗಳು ಮತ್ತು ಸಂಕೀರ್ಣ ವಾಕ್ಯ ರಚನೆ',
+            enDesc: 'Combine short sentences cleanly for stronger exam essays.',
+            knDesc: 'ಪರೀಕ್ಷಾ ಪ್ರಬಂಧಗಳಿಗೆ ಉತ್ತಮ ವಾಕ್ಯಗಳನ್ನು ಜೋಡಿಸುವ ಕಲೆ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Notice & Formal Letter Writing Format',
+            knTitle: 'ಸೂಚನಾ ಪತ್ರ ಮತ್ತು ಔಪಚಾರಿಕ ಪತ್ರ ಲೇಖನ',
+            enDesc: 'Follow exact school-exam layouts for full marks in writing tasks.',
+            knDesc: 'ಶಾಲಾ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಪೂರ್ಣ ಅಂಕ ಪಡೆಯಲು ಪತ್ರ ಲೇಖನದ ಸರಿಯಾದ ಕ್ರಮ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+        ],
+        Kannada: [
+          {
+            enTitle: 'Samasa Types (Tatpurusha & Karmadharaya)',
+            knTitle: 'ಸಮಾಸಗಳ ವಿಧಗಳು (ತತ್ಪುರುಷ ಮತ್ತು ಕರ್ಮಧಾರಯ)',
+            enDesc: 'Break compound Kannada words cleanly and identify samasa types.',
+            knDesc: 'ವಿಗ್ರಹವಾಕ್ಯ ರಚಿಸಿ ಸಮಾಸದ ವಿಧಗಳನ್ನು ಸುಲಭವಾಗಿ ಗುರುತಿಸುವುದು.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'Vibhakti Pratyayagalu (Case Endings)',
+            knTitle: 'ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯಗಳ ಸರಳ ಕೋಷ್ಟಕ',
+            enDesc: 'Master all seven Kannada vibhaktis with easy memory cues.',
+            knDesc: 'ಏಳು ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯಗಳನ್ನು ಉದಾಹರಣೆಗಳೊಂದಿಗೆ ಸುಲಭವಾಗಿ ನೆನಪಿಡಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Kannada Prose & Poetry Appreciation',
+            knTitle: 'ಕನ್ನಡ ಗದ್ಯ ಮತ್ತು ಪದ್ಯ ಭಾವಾರ್ಥ',
+            enDesc: 'Write clear context explanations (ಸಂದರ್ಭ ಸಹಿತ ಸ್ವಾರಸ್ಯ) for exams.',
+            knDesc: 'ಪರೀಕ್ಷೆಯಲ್ಲಿ ಸಂದರ್ಭ ಸಹಿತ ಸ್ವಾರಸ್ಯ ಬರೆಯುವ ಸರಳ ವಿಧಾನ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Proverbs (Gadematugalu) Expansion',
+            knTitle: 'ಗಾದೆಮಾತುಗಳ ವಿಸ್ತರಣೆ',
+            enDesc: 'Explain popular Kannada proverbs with real-life rural examples.',
+            knDesc: 'ಜನಪ್ರಿಯ ಕನ್ನಡ ಗಾದೆಮಾತುಗಳನ್ನು ಉದಾಹರಣೆ ಸಹಿತ ವಿವರಿಸುವುದು.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+        ],
+      },
+      '9': {
+        Mathematics: [
+          {
+            enTitle: 'Number Systems: Irrational & Real Numbers',
+            knTitle: 'ಸಂಖ್ಯಾ ಪದ್ಧತಿ: ಅಭಾಗಲಬ್ಧ ಮತ್ತು ವಾಸ್ತವ ಸಂಖ್ಯೆಗಳು',
+            enDesc: 'Locate √2 on the number line and simplify laws of exponents.',
+            knDesc: 'ಸಂಖ್ಯಾರೇಖೆಯಲ್ಲಿ √2 ಗುರುತಿಸುವುದು ಮತ್ತು ಘಾತಾಂಕ ನಿಯಮಗಳ ಅಭ್ಯಾಸ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/NybHckSEQBI?rel=0',
+          },
+          {
+            enTitle: 'Polynomials & Remainder Theorem',
+            knTitle: 'ಬಹುಪದೋಕ್ತಿಗಳು ಮತ್ತು ಶೇಷ ಪ್ರಮೇಯ',
+            enDesc: 'Factorize quadratic polynomials and verify zeros step by step.',
+            knDesc: 'ವರ್ಗ ಬಹುಪದೋಕ್ತಿಗಳ ಅಪವರ್ತನ ಮತ್ತು ಶೂನ್ಯತೆಗಳನ್ನು ಕಂಡುಹಿಡಿಯಿರಿ.',
+            duration: '13 min',
+            videoUrl: 'https://www.youtube.com/embed/kpCJyQ2usJ4?rel=0',
+          },
+          {
+            enTitle: 'Coordinate Geometry & Plotting Graphs',
+            knTitle: 'ನಿರ್ದೇಶಾಂಕ ರೇಖಾಗಣಿತ ಮತ್ತು ನಕ್ಷೆ ರಚನೆ',
+            enDesc: 'Read quadrants, x-axis, y-axis, and plot ordered pairs accurately.',
+            knDesc: 'ಚತುರ್ಥಕಗಳು ಮತ್ತು (x, y) ಬಿಂದುಗಳನ್ನು ಗ್ರಾಫ್‌ನಲ್ಲಿ ಗುರುತಿಸುವುದು.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/fNk_zzaMoSs?rel=0',
+          },
+          {
+            enTitle: 'Triangles Congruence & Heron’s Formula',
+            knTitle: 'ತ್ರಿಭುಜಗಳ ಸರ್ವಸಮತೆ ಮತ್ತು ಹೆರಾನ್ ಸೂತ್ರ',
+            enDesc: 'Apply SSS, SAS, ASA criteria and calculate triangle area from 3 sides.',
+            knDesc: 'ತ್ರಿಭುಜದ ಮೂರು ಬಾಹುಗಳಿಂದ ವಿಸ್ತೀರ್ಣ ಕಂಡುಹಿಡಿಯುವ ಹೆರಾನ್ ಸೂತ್ರ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/302eJ3TzJQU?rel=0',
+          },
+        ],
+        Science: [
+          {
+            enTitle: 'Laws of Motion & Inertia',
+            knTitle: 'ಚಲನೆಯ ನಿಯಮಗಳು ಮತ್ತು ಜಡತ್ವ',
+            enDesc: 'Master Newton’s three laws and momentum with clear visual experiments.',
+            knDesc: 'ನ್ಯೂಟನ್‌ನ ಮೂರು ಚಲನೆಯ ನಿಯಮಗಳನ್ನು ಉದಾಹರಣೆಗಳೊಂದಿಗೆ ಕಲಿಯಿರಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/kKKM8Y-u7ds?rel=0',
+          },
+          {
+            enTitle: 'The Fundamental Unit of Life: Cells',
+            knTitle: 'ಜೀವದ ಮೂಲ ಘಟಕ: ಜೀವಕೋಶ',
+            enDesc: 'Study plasma membrane, osmosis, Golgi apparatus, and cell division.',
+            knDesc: 'ಕೋಶಪೊರೆ, ಅಭಿಸರಣೆ ಮತ್ತು ಜೀವಕೋಶದ ಅಂಗಗಳ ಕಾರ್ಯವನ್ನು ತಿಳಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/URUJD5NEXC8?rel=0',
+          },
+          {
+            enTitle: 'Work, Energy & Conservation Principle',
+            knTitle: 'ಕೆಲಸ, ಶಕ್ತಿ ಮತ್ತು ಶಕ್ತಿ ಸಂರಕ್ಷಣಾ ನಿಯಮ',
+            enDesc: 'Distinguish kinetic and potential energy and solve formula numericals.',
+            knDesc: 'ಚಲನ ಶಕ್ತಿ ಮತ್ತು ಪ್ರಚ್ಛನ್ನ ಶಕ್ತಿಯ ಸೂತ್ರಗಳು ಹಾಗೂ ಲೆಕ್ಕಗಳು.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/mc979OhitAg?rel=0',
+          },
+          {
+            enTitle: 'Natural Biogeochemical Cycles',
+            knTitle: 'ನೈಸರ್ಗಿಕ ಜೈವಿಕ-ಭೂರಾಸಾಯನಿಕ ಚಕ್ರಗಳು',
+            enDesc: 'Follow water, carbon, nitrogen, and oxygen cycles in nature.',
+            knDesc: 'ಪ್ರಕೃತಿಯಲ್ಲಿ ಜಲ, ಕಾರ್ಬನ್ ಮತ್ತು ಆಮ್ಲಜನಕ ಚಕ್ರಗಳ ಮಹತ್ವ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/bN7E6FCuMbY?rel=0',
+          },
+        ],
+        'Social Studies': [
+          {
+            enTitle: 'Physical Features of India & Karnataka',
+            knTitle: 'ಭಾರತ ಮತ್ತು ಕರ್ನಾಟಕದ ಭೌಗೋಳಿಕ ಲಕ್ಷಣಗಳು',
+            enDesc: 'Study Western Ghats, Deccan Plateau, coastal plains, and major rivers.',
+            knDesc: 'ಪಶ್ಚಿಮ ಘಟ್ಟಗಳು, ದಖನ್ ಪ್ರಸ್ಥಭೂಮಿ ಮತ್ತು ಪ್ರಮುಖ ನದಿಗಳ ಅಧ್ಯಯನ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+          {
+            enTitle: 'Democracy, Elections & Citizen Rights',
+            knTitle: 'ಪ್ರಜಾಪ್ರಭುತ್ವ, ಚುನಾವಣೆ ಮತ್ತು ನಾಗರಿಕ ಹಕ್ಕುಗಳು',
+            enDesc: 'Understand free elections, Election Commission, and parliamentary democracy.',
+            knDesc: 'ಚುನಾವಣಾ ಆಯೋಗ ಮತ್ತು ಸಂಸದೀಯ ಪ್ರಜಾಪ್ರಭುತ್ವದ ಕಾರ್ಯವಿಧಾನ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Modern World Revolutions & Ideas',
+            knTitle: 'ಆಧುನಿಕ ಜಗತ್ತಿನ ಕ್ರಾಂತಿಗಳು ಮತ್ತು ವಿಚಾರಗಳು',
+            enDesc: 'See how liberty, equality, and fraternity shaped modern constitutions.',
+            knDesc: 'ಸ್ವಾತಂತ್ರ್ಯ, ಸಮಾನತೆ ಮತ್ತು ಭ್ರಾತೃತ್ವದ ವಿಚಾರಗಳು ಸಂವಿಧಾನಗಳಿಗೆ ನೀಡಿದ ಸ್ಫೂರ್ತಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'Rural Economy, Farming & Self-Help Groups',
+            knTitle: 'ಗ್ರಾಮೀಣ ಆರ್ಥಿಕತೆ ಮತ್ತು ಸ್ವಸಹಾಯ ಸಂಘಗಳು',
+            enDesc: 'Explore sectors of the economy, credit, and rural livelihoods.',
+            knDesc: 'ಕೃಷಿ, ಸಾಲ ವ್ಯವಸ್ಥೆ ಮತ್ತು ಗ್ರಾಮೀಣ ಜೀವನೋಪಾಯದ ಪರಿಚಯ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/bN7E6FCuMbY?rel=0',
+          },
+        ],
+        English: [
+          {
+            enTitle: 'Tenses Mastery for High School Exams',
+            knTitle: 'ಪ್ರೌಢಶಾಲಾ ಪರೀಕ್ಷೆಗಳಿಗೆ ಕಾಲಗಳ (Tenses) ಪೂರ್ಣ ಅಭ್ಯಾಸ',
+            enDesc: 'Use perfect and continuous tenses accurately in grammar exercises.',
+            knDesc: 'ವ್ಯಾಕರಣ ಪ್ರಶ್ನೆಗಳಲ್ಲಿ ಎಲ್ಲಾ ಕಾಲಗಳನ್ನು ಸರಿಯಾಗಿ ಬಳಸುವ ವಿಧಾನ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Reading Unseen Passages Effectively',
+            knTitle: 'ಅಪರಿಚಿತ ಗದ್ಯಭಾಗದ ಪ್ರಶ್ನೋತ್ತರ ತಂತ್ರಗಳು',
+            enDesc: 'Skim, scan, and answer inference questions quickly in exams.',
+            knDesc: 'ಪರೀಕ್ಷೆಯಲ್ಲಿ ಗದ್ಯಭಾಗವನ್ನು ವೇಗವಾಗಿ ಓದಿ ಸರಿ ಉತ್ತರ ಬರೆಯುವ ಕಲೆ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Figures of Speech in Poetry',
+            knTitle: 'ಕವಿತೆಗಳಲ್ಲಿ ಅಲಂಕಾರಗಳು (Figures of Speech)',
+            enDesc: 'Recognize simile, metaphor, personification, and alliteration.',
+            knDesc: 'ಉಪಮೆ, ರೂಪಕ ಮತ್ತು ಅನುಪ್ರಾಸಗಳನ್ನು ಇಂಗ್ಲಿಷ್ ಪದ್ಯಗಳಲ್ಲಿ ಗುರುತಿಸಿ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Essay & Profile Writing Skills',
+            knTitle: 'ಪ್ರಬಂಧ ಮತ್ತು ವ್ಯಕ್ತಿಚಿತ್ರಣ ಬರವಣಿಗೆ',
+            enDesc: 'Turn short biographical hints into a fluent English paragraph.',
+            knDesc: 'ಕೊಟ್ಟಿರುವ ಸುಳಿವುಗಳಿಂದ ಸುಂದರ ವ್ಯಕ್ತಿಚಿತ್ರಣ ಬರೆಯುವ ಅಭ್ಯಾಸ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+        ],
+        Kannada: [
+          {
+            enTitle: 'Alankara: Upama & Rupaka Basics',
+            knTitle: 'ಅಲಂಕಾರಗಳು: ಉಪಮಾಲಂಕಾರ ಮತ್ತು ರೂಪಕಾಲಂಕಾರ',
+            enDesc: 'Identify lakshana, upameya, and upamana clearly for board prep.',
+            knDesc: 'ಉಪಮೇಯ, ಉಪಮಾನ ಮತ್ತು ಲಕ್ಷಣಗಳೊಂದಿಗೆ ಅಲಂಕಾರ ವಿವರಣೆ ಕಲಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'Chandassu: Prastara & Gana Division',
+            knTitle: 'ಛಂದಸ್ಸು: ಪ್ರಸ್ತಾರ ಮತ್ತು ಗಣ ವಿಭಾಗ',
+            enDesc: 'Mark laghu and guru syllables accurately in Kannada poetry lines.',
+            knDesc: 'ಲಘು ಮತ್ತು ಗುರು ಚಿಹ್ನೆಗಳನ್ನು ಹಾಕಿ ಗಣ ವಿಭಾಗ ಮಾಡುವ ಸರಳ ಕ್ರಮ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Sanskrit & Kannada Sandhi Revision',
+            knTitle: 'ಸಂಸ್ಕೃತ ಮತ್ತು ಕನ್ನಡ ಸಂಧಿಗಳ ಪುನರಾವರ್ತನೆ',
+            enDesc: 'Compare Savarna Deergha, Guna, and Kannada sandhis side by side.',
+            knDesc: 'ಸವರ್ಣದೀರ್ಘ, ಗುಣ ಮತ್ತು ಕನ್ನಡ ಸಂಧಿಗಳ ವ್ಯತ್ಯಾಸವನ್ನು ನೆನಪಿಡಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Formal Applications & Report Writing',
+            knTitle: 'ವ್ಯವಹಾರಿಕ ಪತ್ರ ಮತ್ತು ವರದಿ ಲೇಖನ',
+            enDesc: 'Draft neat letters to Gram Panchayat officers and school principals.',
+            knDesc: 'ಅಧಿಕಾರಿಗಳಿಗೆ ಮತ್ತು ಮುಖ್ಯೋಪಾಧ್ಯಾಯರಿಗೆ ಶುದ್ಧ ಕನ್ನಡದಲ್ಲಿ ಪತ್ರ ಬರೆಯಿರಿ.',
+            duration: '9 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+        ],
+      },
+      '10': {
+        Mathematics: [
+          {
+            enTitle: 'Quadratic Equations & Formula Method',
+            knTitle: 'ವರ್ಗ ಸಮೀಕರಣಗಳು ಮತ್ತು ಸೂತ್ರ ವಿಧಾನ',
+            enDesc: 'Solve board-exam quadratic equations using factorization and quadratic formula.',
+            knDesc: 'ಅಪವರ್ತನ ಮತ್ತು ವರ್ಗ ಸೂತ್ರ ಬಳಸಿ SSLC ವರ್ಗ ಸಮೀಕರಣಗಳನ್ನು ಬಿಡಿಸಿ.',
+            duration: '13 min',
+            videoUrl: 'https://www.youtube.com/embed/NybHckSEQBI?rel=0',
+          },
+          {
+            enTitle: 'Triangles & Pythagoras Theorem Proof',
+            knTitle: 'ತ್ರಿಭುಜಗಳು ಮತ್ತು ಪೈಥಾಗೊರಸ್ ಪ್ರಮೇಯ ಸಾಧನೆ',
+            enDesc: 'Master the 4-mark SSLC theorem proof with clean diagram steps.',
+            knDesc: 'SSLC ಪರೀಕ್ಷೆಯ ಪ್ರಮುಖ 4 ಅಂಕದ ಪ್ರಮೇಯವನ್ನು ಹಂತ ಹಂತವಾಗಿ ಕಲಿಯಿರಿ.',
+            duration: '14 min',
+            videoUrl: 'https://www.youtube.com/embed/AA6RfgP-AHU?rel=0',
+          },
+          {
+            enTitle: 'Introduction to Trigonometry Ratios',
+            knTitle: 'ತ್ರಿಕೋನಮಿತಿ ಪ್ರಸ್ತಾವನೆ ಮತ್ತು ಅನುಪಾತಗಳು',
+            enDesc: 'Remember sin, cos, tan values for 0°, 30°, 45°, 60°, and 90° effortlessly.',
+            knDesc: 'sin, cos, tan ಕೋಷ್ಟಕ ಮತ್ತು ತ್ರಿಕೋನಮಿತಿ ನಿತ್ಯಸಮೀಕರಣಗಳ ಸರಳ ತಂತ್ರ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/302eJ3TzJQU?rel=0',
+          },
+          {
+            enTitle: 'Statistics: Mean, Median & Mode',
+            knTitle: 'ಸಂಖ್ಯಾಶಾಸ್ತ್ರ: ಸರಾಸರಿ, ಮಧ್ಯಾಂಕ ಮತ್ತು ಬಹುಲಕ',
+            enDesc: 'Calculate grouped data mean and median accurately for guaranteed marks.',
+            knDesc: 'ವರ್ಗೀಕೃತ ದತ್ತಾಂಶಗಳ ಸರಾಸರಿ ಮತ್ತು ಮಧ್ಯಾಂಕವನ್ನು ಸುಲಭವಾಗಿ ಲೆಕ್ಕಹಾಕಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/fNk_zzaMoSs?rel=0',
+          },
+        ],
+        Science: [
+          {
+            enTitle: 'Electricity: Ohm’s Law & Resistors',
+            knTitle: 'ವಿದ್ಯುಚ್ಛಕ್ತಿ: ಓಮನ ನಿಯಮ ಮತ್ತು ರೋಧಕಗಳು',
+            enDesc: 'Solve series & parallel resistance problems and electric power formulas.',
+            knDesc: 'ಸರಣಿ ಮತ್ತು ಸಮಾಂತರ ಜೋಡಣೆ ಹಾಗೂ ಓಮನ ನಿಯಮದ ಲೆಕ್ಕಗಳನ್ನು ಬಿಡಿಸಿ.',
+            duration: '13 min',
+            videoUrl: 'https://www.youtube.com/embed/mc979OhitAg?rel=0',
+          },
+          {
+            enTitle: 'Life Processes: Photosynthesis & Respiration',
+            knTitle: 'ಜೀವ ಕ್ರಿಯೆಗಳು: ಪೋಷಣೆ ಮತ್ತು ಉಸಿರಾಟ',
+            enDesc: 'Revise human digestive system, heart circulation, and nephron diagrams.',
+            knDesc: 'ಮಾನವ ಜೀರ್ಣಾಂಗ, ಹೃದಯ ಮತ್ತು ನೆಫ್ರಾನ್ ಚಿತ್ರಗಳ ಪರೀಕ್ಷಾ ಪುನರಾವರ್ತನೆ.',
+            duration: '14 min',
+            videoUrl: 'https://www.youtube.com/embed/UPBMG5EYydo?rel=0',
+          },
+          {
+            enTitle: 'Chemical Reactions & Balancing Equations',
+            knTitle: 'ರಾಸಾಯನಿಕ ಕ್ರಿಯೆಗಳು ಮತ್ತು ಸಮೀಕರಣ ಸರಿದೂಗಿಸುವಿಕೆ',
+            enDesc: 'Identify combination, decomposition, displacement, and redox reactions.',
+            knDesc: 'ಸಂಯೋಗ, ವಿಭಜನೆ ಮತ್ತು ಸ್ಥಾನಪಲ್ಲಟ ರಾಸಾಯನಿಕ ಕ್ರಿಯೆಗಳನ್ನು ಗುರುತಿಸಿ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/URUJD5NEXC8?rel=0',
+          },
+          {
+            enTitle: 'Sources of Energy: Solar & Wind Power',
+            knTitle: 'ಶಕ್ತಿಯ ಆಕರಗಳು: ಸೌರಶಕ್ತಿ ಮತ್ತು ಪವನಶಕ್ತಿ',
+            enDesc: 'Compare renewable and non-renewable energy sources for rural India.',
+            knDesc: 'ನವೀಕರಿಸಬಹುದಾದ ಸೌರಶಕ್ತಿ ಮತ್ತು ಜೈವಿಕ ಅನಿಲದ ಉಪಯೋಗಗಳನ್ನು ತಿಳಿಯಿರಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/bN7E6FCuMbY?rel=0',
+          },
+        ],
+        'Social Studies': [
+          {
+            enTitle: 'Freedom Struggle & Gandhian Era',
+            knTitle: 'ಸ್ವಾತಂತ್ರ್ಯ ಹೋರಾಟ ಮತ್ತು ಗಾಂಧಿಯುಗ',
+            enDesc: 'Revise Non-Cooperation, Civil Disobedience, and Quit India movements.',
+            knDesc: 'ಅಸಹಕಾರ, ದಂಡಿ ಸತ್ಯಾಗ್ರಹ ಮತ್ತು ಕ್ವಿಟ್ ಇಂಡಿಯಾ ಚಳವಳಿಗಳ ಸಾರಾಂಶ.',
+            duration: '13 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'Indian Water Resources & Multi-Purpose Projects',
+            knTitle: 'ಭಾರತದ ಜಲಸಂಪನ್ಮೂಲಗಳು ಮತ್ತು ವಿವಿಧೋದ್ದೇಶ ಯೋಜನೆಗಳು',
+            enDesc: 'Locate Kaveri, Krishna, Tungabhadra, and Bhakra Nangal on India’s map.',
+            knDesc: 'ಕಾವೇರಿ, ಕೃಷ್ಣಾ ಮತ್ತು ತುಂಗಭದ್ರಾ ಯೋಜನೆಗಳನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ಗುರುತಿಸಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/bN7E6FCuMbY?rel=0',
+          },
+          {
+            enTitle: 'Rural Development & Panchayat Raj',
+            knTitle: 'ಗ್ರಾಮೀಣ ಅಭಿವೃದ್ಧಿ ಮತ್ತು ಪಂಚಾಯತ್ ರಾಜ್',
+            enDesc: 'Understand decentralization, women’s self-help groups, and rural welfare.',
+            knDesc: 'ಅಧಿಕಾರ ವಿಕೇಂದ್ರೀಕರಣ ಮತ್ತು ಗ್ರಾಮೀಣ ಅಭಿವೃದ್ಧಿಯಲ್ಲಿ ಪಂಚಾಯತ್ ಪಾತ್ರ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Map Practice: Key Places in India',
+            knTitle: 'ನಕ್ಷೆ ಅಭ್ಯಾಸ: ಭಾರತದ ಪ್ರಮುಖ ಸ್ಥಳಗಳು',
+            enDesc: 'Score full 5 marks on SSLC map questions with quick landmark memory tips.',
+            knDesc: 'SSLC ನಕ್ಷೆ ಪ್ರಶ್ನೆಯಲ್ಲಿ ಪೂರ್ಣ 5 ಅಂಕ ಪಡೆಯಲು ಸುಲಭ ಗುರುತು ತಂತ್ರಗಳು.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+        ],
+        English: [
+          {
+            enTitle: 'SSLC Grammar: Question Tags & If-Clauses',
+            knTitle: 'SSLC ವ್ಯಾಕರಣ: Question Tags ಮತ್ತು If-Clauses',
+            enDesc: 'Avoid common mistakes on high-scoring 1-mark SSLC grammar items.',
+            knDesc: 'ಪರೀಕ್ಷೆಯಲ್ಲಿ ಸುಲಭವಾಗಿ ಅಂಕ ತರುವ Question Tags ನಿಯಮಗಳನ್ನು ಕಲಿಯಿರಿ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Degrees of Comparison Made Simple',
+            knTitle: 'ಹೋಲಿಕೆಯ ಹಂತಗಳು (Degrees of Comparison)',
+            enDesc: 'Rewrite positive, comparative, and superlative sentences cleanly.',
+            knDesc: 'Positive, Comparative ಮತ್ತು Superlative ವಾಕ್ಯ ಪರಿವರ್ತನೆ ಅಭ್ಯಾಸ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Editing, Punctuation & Reported Speech',
+            knTitle: 'ತಿದ್ದುಪಡಿ, ವಿರಾಮ ಚಿಹ್ನೆಗಳು ಮತ್ತು ವರದಿ ಭಾಷೆ',
+            enDesc: 'Spot spelling, tense, and article errors in short exam paragraphs.',
+            knDesc: 'ಪರೀಕ್ಷಾ ಗದ್ಯಭಾಗದಲ್ಲಿ ವ್ಯಾಕರಣ ತಪ್ಪುಗಳನ್ನು ಗುರುತಿಸಿ ಸರಿಪಡಿಸುವುದು.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Formal Letters & Exam Essay Structure',
+            knTitle: 'ಔಪಚಾರಿಕ ಪತ್ರ ಮತ್ತು ಪರೀಕ್ಷಾ ಪ್ರಬಂಧ ರಚನೆ',
+            enDesc: 'Write clear essays on digital literacy, environment, and rural health.',
+            knDesc: 'ಪರಿಸರ, ಶಿಕ್ಷಣ ಮತ್ತು ಗ್ರಾಮೀಣ ಆರೋಗ್ಯ ಕುರಿತು ಉತ್ತಮ ಇಂಗ್ಲಿಷ್ ಪ್ರಬಂಧ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+        ],
+        Kannada: [
+          {
+            enTitle: 'SSLC Kannada Grammar Complete Sprint',
+            knTitle: 'SSLC ಕನ್ನಡ ವ್ಯಾಕರಣ ಸಂಪೂರ್ಣ ಪುನರಾವರ್ತನೆ',
+            enDesc: 'Quick recap of sandhi, samasa, alankara, and chandassu rules.',
+            knDesc: 'ಸಂಧಿ, ಸಮಾಸ, ಅಲಂಕಾರ ಮತ್ತು ಛಂದಸ್ಸುಗಳ ಪರೀಕ್ಷಾ ಪೂರ್ವ ಪುನರಾವರ್ತನೆ.',
+            duration: '13 min',
+            videoUrl: 'https://www.youtube.com/embed/1o8oIELbNxE?rel=0',
+          },
+          {
+            enTitle: 'Shatpadi & Halegannada Poem Meanings',
+            knTitle: 'ಷಟ್ಪದಿ ಮತ್ತು ಹಳೆಗನ್ನಡ ಪದ್ಯಗಳ ಸರಳ ಭಾವಾರ್ಥ',
+            enDesc: 'Decode classical Kannada verses easily into modern simple sentences.',
+            knDesc: 'ಹಳೆಗನ್ನಡ ಪದ್ಯಗಳನ್ನು ಸುಲಭ ಹೊಸಗನ್ನಡದಲ್ಲಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವ ವಿಧಾನ.',
+            duration: '12 min',
+            videoUrl: 'https://www.youtube.com/embed/Yocja_N5s1I?rel=0',
+          },
+          {
+            enTitle: 'Scoring Full Marks in Sandarbha & Essays',
+            knTitle: 'ಸಂದರ್ಭ ಸಹಿತ ಸ್ವಾರಸ್ಯ ಮತ್ತು ಪ್ರಬಂಧ ತಂತ್ರಗಳು',
+            enDesc: 'Structure 3-mark and 4-mark descriptive answers neatly.',
+            knDesc: '3 ಮತ್ತು 4 ಅಂಕಗಳ ಪ್ರಶ್ನೆಗಳಿಗೆ ಸ್ಪಷ್ಟ ಹಾಗೂ ಸುಂದರ ಉತ್ತರ ಬರೆಯುವ ಕ್ರಮ.',
+            duration: '11 min',
+            videoUrl: 'https://www.youtube.com/embed/8Gv0H-vPoDc?rel=0',
+          },
+          {
+            enTitle: 'Proverbs, Idioms & Official Letters',
+            knTitle: 'ಗಾದೆಗಳು, ನುಡಿಗಟ್ಟುಗಳು ಮತ್ತು ಅಧಿಕೃತ ಪತ್ರಗಳು',
+            enDesc: 'Master high-frequency SSLC proverbs and formal letter layout.',
+            knDesc: 'SSLC ಪರೀಕ್ಷೆಯ ಪ್ರಮುಖ ಗಾದೆಗಳು ಮತ್ತು ಪತ್ರ ಲೇಖನ ಮಾದರಿ.',
+            duration: '10 min',
+            videoUrl: 'https://www.youtube.com/embed/0fKBhvDjuy0?rel=0',
+          },
+        ],
+      },
+    };
+
+    /**
+     * Helper that returns the 4 chapter lessons with stable unique IDs for a Class + Subject.
+     */
+    function getLessonsForSelection(classNum, subjectName) {
+      var classObj = CLASS_TOPICS[String(classNum)] || CLASS_TOPICS['6'];
+      var rawLessons = classObj[subjectName] || classObj.Mathematics;
+      var subjectKey = subjectName.toLowerCase().replace(/\s+/g, '-');
+
+      return rawLessons.map(function (item, idx) {
+        return {
+          id: 'c' + classNum + '-' + subjectKey + '-' + (idx + 1),
+          chapterNum: idx + 1,
+          enTitle: item.enTitle,
+          knTitle: item.knTitle,
+          enDesc: item.enDesc,
+          knDesc: item.knDesc,
+          duration: item.duration,
+          videoUrl: item.videoUrl,
+        };
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       3. LIGHTWEIGHT REVISION NOTES & FORMULA CARDS (Bilingual EN + KN)
+       ---------------------------------------------------------------------- */
+    var REVISION_NOTES_BY_SUBJECT = {
+      Mathematics: [
+        {
+          enTitle: 'Core Algebra & Number Formulas',
+          knTitle: 'ಬೀಜಗಣಿತ ಮತ್ತು ಸಂಖ್ಯಾ ಸೂತ್ರಗಳು',
+          enSummary: 'Quick identities and percentage rules for fast mental checks and exams.',
+          knSummary: 'ತ್ವರಿತ ಲೆಕ್ಕಾಚಾರ ಮತ್ತು ಪರೀಕ್ಷಾ ಪುನರಾವರ್ತನೆಗೆ ಮುಖ್ಯ ಬೀಜಗಣಿತ ಸೂತ್ರಗಳು.',
+          enFormula: '(a + b)² = a² + 2ab + b²  |  Simple Interest = (P × R × T) / 100',
+          knFormula: '(a + b)² = a² + 2ab + b²  |  ಸರಳ ಬಡ್ಡಿ = (P × R × T) / 100',
+          enPoints: [
+            'Always apply BODMAS order: Brackets, Orders, Division, Multiplication, Addition, Subtraction.',
+            'Adding or subtracting fractions requires a common denominator first.',
+            'Ratio a : b can be written as fraction a / b for easy cross-multiplication.',
+          ],
+          knPoints: [
+            'ಲೆಕ್ಕ ಬಿಡಿಸುವಾಗ ಯಾವಾಗಲೂ BODMAS ಕ್ರಮವನ್ನು ಅನುಸರಿಸಿ.',
+            'ಭಿನ್ನರಾಶಿಗಳನ್ನು ಕೂಡಿಸುವಾಗ ಮೊದಲು ಸಮಾನ ಛೇದ (common denominator) ಮಾಡಿ.',
+            'ಅನುಪಾತ a : b ಅನ್ನು a / b ಭಿನ್ನರಾಶಿಯಾಗಿ ಬರೆದು ಸುಲಭವಾಗಿ ಬಿಡಿಸಬಹುದು.',
+          ],
+        },
+        {
+          enTitle: 'Geometry, Triangles & Area Sheet',
+          knTitle: 'ರೇಖಾಗಣಿತ, ತ್ರಿಭುಜ ಮತ್ತು ವಿಸ್ತೀರ್ಣ ಕಾರ್ಡ್',
+          enSummary: 'Essential angle sums, Pythagoras theorem, and perimeter/area formulas.',
+          knSummary: 'ಕೋನಗಳ ಮೊತ್ತ, ಪೈಥಾಗೊರಸ್ ಪ್ರಮೇಯ ಮತ್ತು ವಿಸ್ತೀರ್ಣದ ಪ್ರಮುಖ ಸೂತ್ರಗಳು.',
+          enFormula: 'Triangle Area = ½ × base × height  |  a² + b² = c²',
+          knFormula: 'ತ್ರಿಭುಜದ ವಿಸ್ತೀರ್ಣ = ½ × ಪಾದ × ಎತ್ತರ  |  a² + b² = c²',
+          enPoints: [
+            'Sum of interior angles of any triangle is always 180°.',
+            'In a right-angled triangle, the side opposite 90° is the hypotenuse (longest side).',
+            'Circle area = πr² and circumference = 2πr (use π ≈ 22/7 or 3.14).',
+          ],
+          knPoints: [
+            'ಯಾವುದೇ ತ್ರಿಭುಜದ ಮೂರು ಒಳಕೋನಗಳ ಮೊತ್ತ ಯಾವಾಗಲೂ 180° ಆಗಿರುತ್ತದೆ.',
+            'ಲಂಬಕೋನ ತ್ರಿಭುಜದಲ್ಲಿ 90° ಎದುರಿನ ಬಾಹುವೇ ಅತಿ ಉದ್ದದ ವಿಕರ್ಣ (hypotenuse).',
+            'ವೃತ್ತದ ವಿಸ್ತೀರ್ಣ = πr² ಮತ್ತು ಪರಿಧಿ = 2πr (π ≈ 22/7).',
+          ],
+        },
+        {
+          enTitle: 'Statistics & Data Handling Quick Guide',
+          knTitle: 'ಸಂಖ್ಯಾಶಾಸ್ತ್ರ ಮತ್ತು ದತ್ತಾಂಶ ತ್ವರಿತ ಮಾರ್ಗದರ್ಶಿ',
+          enSummary: 'Mean, median, and mode definitions to avoid mix-ups in exam problems.',
+          knSummary: 'ಪರೀಕ್ಷೆಯಲ್ಲಿ ಗೊಂದಲವಿಲ್ಲದೆ ಸರಾಸರಿ, ಮಧ್ಯಾಂಕ ಮತ್ತು ಬಹುಲಕ ಕಂಡುಹಿಡಿಯಿರಿ.',
+          enFormula: 'Mean = (Sum of all observations) / (Total number of observations)',
+          knFormula: 'ಸರಾಸರಿ = (ಎಲ್ಲಾ ದತ್ತಾಂಶಗಳ ಮೊತ್ತ) / (ಒಟ್ಟು ದತ್ತಾಂಶಗಳ ಸಂಖ್ಯೆ)',
+          enPoints: [
+            'Mean is the arithmetic average of all numbers in the dataset.',
+            'Median is the exact middle value after arranging numbers in ascending order.',
+            'Mode is the observation that occurs most frequently.',
+          ],
+          knPoints: [
+            'ಸರಾಸರಿ (Mean) ಎಂದರೆ ಎಲ್ಲಾ ಸಂಖ್ಯೆಗಳ ಮೊತ್ತವನ್ನು ಅವುಗಳ ಸಂಖ್ಯೆಯಿಂದ ಭಾಗಿಸುವುದು.',
+            'ಮಧ್ಯಾಂಕ (Median) ಕಂಡುಹಿಡಿಯಲು ಮೊದಲು ಸಂಖ್ಯೆಗಳನ್ನು ಏರಿಕೆ ಕ್ರಮದಲ್ಲಿ ಬರೆಯಿರಿ.',
+            'ಬಹುಲಕ (Mode) ಎಂದರೆ ಅತಿ ಹೆಚ್ಚು ಬಾರಿ ಪುನರಾವರ್ತನೆಯಾಗುವ ಸಂಖ್ಯೆ.',
+          ],
+        },
+      ],
+      Science: [
+        {
+          enTitle: 'Photosynthesis & Cell Biology Notes',
+          knTitle: 'ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ ಮತ್ತು ಜೀವಕೋಶ ಟಿಪ್ಪಣಿಗಳು',
+          enSummary: 'Balanced photosynthesis equation and key cell organelles in one glance.',
+          knSummary: 'ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ ಸಮೀಕರಣ ಮತ್ತು ಜೀವಕೋಶದ ಮುಖ್ಯ ಭಾಗಗಳ ಸಂಕ್ಷಿಪ್ತ ಮಾಹಿತಿ.',
+          enFormula: '6CO₂ + 6H₂O + Sunlight → C₆H₁₂O₆ (Glucose) + 6O₂',
+          knFormula: '6CO₂ + 6H₂O + ಸೂರ್ಯನ ಬೆಳಕು → C₆H₁₂O₆ (ಗ್ಲೂಕೋಸ್) + 6O₂',
+          enPoints: [
+            'Chlorophyll in green leaves absorbs sunlight; stomata let in carbon dioxide.',
+            'Mitochondria is called the powerhouse of the cell because it releases energy.',
+            'Plant cells have a rigid cell wall and chloroplasts; animal cells do not.',
+          ],
+          knPoints: [
+            'ಹಸಿರು ಎಲೆಗಳ ಪತ್ರಹರಿತ್ತು ಸೂರ್ಯನ ಬೆಳಕನ್ನು ಹೀರಿ ಆಹಾರ ತಯಾರಿಸುತ್ತದೆ.',
+            'ಮೈಟೋಕಾಂಡ್ರಿಯಾ ಶಕ್ತಿಯನ್ನು ಬಿಡುಗಡೆ ಮಾಡುವುದರಿಂದ ಅದನ್ನು ಶಕ್ತಿಕೇಂದ್ರ ಎನ್ನುತ್ತಾರೆ.',
+            'ಸಸ್ಯ ಜೀವಕೋಶಗಳಿಗೆ ಕೋಶಭಿತ್ತಿ ಇರುತ್ತದೆ; ಪ್ರಾಣಿ ಜೀವಕೋಶಗಳಿಗೆ ಇರುವುದಿಲ್ಲ.',
+          ],
+        },
+        {
+          enTitle: 'Force, Motion & Electricity Formulas',
+          knTitle: 'ಬಲ, ಚಲನೆ ಮತ್ತು ವಿದ್ಯುತ್ ಸೂತ್ರಗಳು',
+          enSummary: 'Newton’s second law, speed formula, and Ohm’s law ready for numericals.',
+          knSummary: 'ನ್ಯೂಟನ್ ನಿಯಮ, ವೇಗ ಮತ್ತು ಓಮನ ನಿಯಮದ ಪ್ರಮುಖ ಸೂತ್ರಗಳು.',
+          enFormula: 'F = m × a  |  Speed = Distance / Time  |  V = I × R',
+          knFormula: 'F = m × a  |  ವೇಗ = ದೂರ / ಕಾಲ  |  V = I × R',
+          enPoints: [
+            'SI unit of Force is Newton (N); SI unit of Electric Current is Ampere (A).',
+            'In series circuits, total resistance R = R₁ + R₂; current stays the same.',
+            'In parallel circuits, voltage stays identical across each branch.',
+          ],
+          knPoints: [
+            'ಬಲದ SI ಏಕಮಾನ ನ್ಯೂಟನ್ (N); ವಿದ್ಯುತ್ ಪ್ರವಾಹದ ಏಕಮಾನ ಆಂಪಿಯರ್ (A).',
+            'ಸರಣಿ ಜೋಡಣೆಯಲ್ಲಿ ಒಟ್ಟು ರೋಧ R = R₁ + R₂ ಆಗಿರುತ್ತದೆ.',
+            'ಸಮಾಂತರ ಜೋಡಣೆಯಲ್ಲಿ ಪ್ರತಿ ಶಾಖೆಯಲ್ಲೂ ವಿಭವಾಂತರ (Voltage) ಒಂದೇ ಇರುತ್ತದೆ.',
+          ],
+        },
+        {
+          enTitle: 'Acids, Bases & Water Conservation',
+          knTitle: 'ಆಮ್ಲಗಳು, ಪ್ರತ್ಯಾಮ್ಲಗಳು ಮತ್ತು ಜಲ ಸಂರಕ್ಷಣೆ',
+          enSummary: 'pH scale rules, natural indicators, and rainwater recharge points.',
+          knSummary: 'pH ಮಾಪಕ, ನೈಸರ್ಗಿಕ ಸೂಚಕಗಳು ಮತ್ತು ಮಳೆನೀರು ಸಂರಕ್ಷಣೆಯ ಮುಖ್ಯಾಂಶಗಳು.',
+          enFormula: 'Acid + Base → Salt + Water  |  Neutral pH = 7',
+          knFormula: 'ಆಮ್ಲ + ಪ್ರತ್ಯಾಮ್ಲ → ಲವಣ + ನೀರು  |  ತಟಸ್ಥ pH = 7',
+          enPoints: [
+            'Acids turn blue litmus red (pH < 7); bases turn red litmus blue (pH > 7).',
+            'Turmeric stays yellow in acid/water and turns reddish-brown in soap (base).',
+            'Rooftop rainwater harvesting and check dams raise village groundwater levels.',
+          ],
+          knPoints: [
+            'ಆಮ್ಲಗಳು ನೀಲಿ ಲಿಟ್ಮಸ್ ಅನ್ನು ಕೆಂಪು ಮಾಡುತ್ತವೆ (pH < 7); ಪ್ರತ್ಯಾಮ್ಲಗಳು ಕೆಂಪನ್ನು ನೀಲಿ ಮಾಡುತ್ತವೆ (pH > 7).',
+            'ಅರಿಶಿನವು ಸಾಬೂನು ನೀರಿನಂತಹ ಪ್ರತ್ಯಾಮ್ಲದಲ್ಲಿ ಕೆಂಪು-ಕಂದು ಬಣ್ಣಕ್ಕೆ ತಿರುಗುತ್ತದೆ.',
+            'ಮಳೆನೀರು ಕೊಯ್ಲು ಮತ್ತು ಚೆಕ್ ಡ್ಯಾಮ್‌ಗಳು ಗ್ರಾಮದ ಅಂತರ್ಜಲ ಮಟ್ಟವನ್ನು ಹೆಚ್ಚಿಸುತ್ತವೆ.',
+          ],
+        },
+      ],
+      'Social Studies': [
+        {
+          enTitle: 'Indian Constitution & Civics Essentials',
+          knTitle: 'ಭಾರತದ ಸಂವಿಧಾನ ಮತ್ತು ನಾಗರಿಕಶಾಸ್ತ್ರ ಮುಖ್ಯಾಂಶಗಳು',
+          enSummary: 'Key dates, Fundamental Rights, and 3-tier Panchayat Raj structure.',
+          knSummary: 'ಪ್ರಮುಖ ದಿನಾಂಕಗಳು, ಮೂಲಭೂತ ಹಕ್ಕುಗಳು ಮತ್ತು ಪಂಚಾಯತ್ ರಾಜ್ ವ್ಯವಸ್ಥೆ.',
+          enFormula: 'Constitution Adopted: 26 Nov 1949  |  Came into Force: 26 Jan 1950',
+          knFormula: 'ಸಂವಿಧಾನ ಅಂಗೀಕಾರ: 26 ನವೆಂಬರ್ 1949  |  ಜಾರಿ: 26 ಜನವರಿ 1950',
+          enPoints: [
+            'Dr. B. R. Ambedkar chaired the Drafting Committee of the Indian Constitution.',
+            'Article 21A guarantees free and compulsory education for children aged 6–14.',
+            'Panchayat Raj has 3 tiers: Gram Panchayat, Taluk Panchayat, and Zilla Panchayat.',
+          ],
+          knPoints: [
+            'ಡಾ. ಬಿ. ಆರ್. ಅಂಬೇಡ್ಕರ್ ಅವರು ಸಂವಿಧಾನ ಕರಡು ಸಮಿತಿಯ ಅಧ್ಯಕ್ಷರಾಗಿದ್ದರು.',
+            'ವಿಧಿ 21A ಅಡಿ 6 ರಿಂದ 14 ವರ್ಷದ ಮಕ್ಕಳಿಗೆ ಉಚಿತ ಮತ್ತು ಕಡ್ಡಾಯ ಶಿಕ್ಷಣದ ಹಕ್ಕಿದೆ.',
+            'ಪಂಚಾಯತ್ ರಾಜ್ 3 ಹಂತಗಳನ್ನು ಹೊಂದಿದೆ: ಗ್ರಾಮ, ತಾಲ್ಲೂಕು ಮತ್ತು ಜಿಲ್ಲಾ ಪಂಚಾಯತ್.',
+          ],
+        },
+        {
+          enTitle: 'India & Karnataka Geography Quick Facts',
+          knTitle: 'ಭಾರತ ಮತ್ತು ಕರ್ನಾಟಕ ಭೂಗೋಳ ತ್ವರಿತ ಮಾಹಿತಿ',
+          enSummary: 'Major rivers, monsoon seasons, and soil types for quick map revision.',
+          knSummary: 'ಪ್ರಮುಖ ನದಿಗಳು, ಮುಂಗಾರು ಋತುಗಳು ಮತ್ತು ಮಣ್ಣಿನ ವಿಧಗಳ ಸಂಕ್ಷಿಪ್ತ ಟಿಪ್ಪಣಿ.',
+          enFormula: 'Kharif: June–Oct (Monsoon)  |  Rabi: Nov–March (Winter)',
+          knFormula: 'ಖಾರಿಫ್: ಜೂನ್–ಅಕ್ಟೋಬರ್ (ಮುಂಗಾರು)  |  ರಬಿ: ನವೆಂಬರ್–ಮಾರ್ಚ್ (ಹಿಂಗಾರು)',
+          enPoints: [
+            'Western Ghats (Sahyadri) are the birthplace of rivers like Kaveri and Tungabhadra.',
+            'Black cotton soil (Regur) holds moisture well and suits cotton and jowar.',
+            'South-West Monsoon brings the majority of India’s annual rainfall.',
+          ],
+          knPoints: [
+            'ಪಶ್ಚಿಮ ಘಟ್ಟಗಳಲ್ಲಿ (ಸಹ್ಯಾದ್ರಿ) ಕಾವೇರಿ ಮತ್ತು ತುಂಗಭದ್ರಾ ನದಿಗಳು ಹುಟ್ಟುತ್ತವೆ.',
+            'ಕಪ್ಪು ಮಣ್ಣು ತೇವಾಂಶವನ್ನು ಹಿಡಿದಿಟ್ಟುಕೊಳ್ಳುತ್ತದೆ; ಹತ್ತಿ ಮತ್ತು ಜೋಳಕ್ಕೆ ಸೂಕ್ತವಾಗಿದೆ.',
+            'ನೈಋತ್ಯ ಮುಂಗಾರು ಮಾರುತಗಳು ಭಾರತಕ್ಕೆ ಅತಿ ಹೆಚ್ಚು ಮಳೆಯನ್ನು ತರುತ್ತವೆ.',
+          ],
+        },
+        {
+          enTitle: 'History Timeline: Ancient to Freedom Era',
+          knTitle: 'ಇತಿಹಾಸ ಕಾಲಾನುಕ್ರಮ: ಪ್ರಾಚೀನದಿಂದ ಸ್ವಾತಂತ್ರ್ಯದವರೆಗೆ',
+          enSummary: 'High-priority milestones to remember clearly for short-answer questions.',
+          knSummary: 'ಪರೀಕ್ಷೆಯ ಸಣ್ಣ ಉತ್ತರಗಳಿಗೆ ನೆನಪಿಡಬೇಕಾದ ಪ್ರಮುಖ ಐತಿಹಾಸಿಕ ಘಟನೆಗಳು.',
+          enFormula: '1857 Revolt → 1930 Dandi March → 1942 Quit India → 15 Aug 1947',
+          knFormula: '1857 ಕ್ರಾಂತಿ → 1930 ದಂಡಿ ಸತ್ಯಾಗ್ರಹ → 1942 ಕ್ವಿಟ್ ಇಂಡಿಯಾ → 15 ಆಗಸ್ಟ್ 1947',
+          enPoints: [
+            'Indus Valley cities were famous for brick-lined drains and Great Bath.',
+            'Vijayanagara Empire (1336) flourished under Krishnadevaraya with Hampi as capital.',
+            'Kittur Rani Chennamma and Sangolli Rayanna led brave early resistance in Karnataka.',
+          ],
+          knPoints: [
+            'ಸಿಂಧೂ ಕಣಿವೆ ನಗರಗಳು ಒಳಚರಂಡಿ ವ್ಯವಸ್ಥೆ ಮತ್ತು ನಗರ ಯೋಜನೆಗೆ ಹೆಸರುವಾಸಿಯಾಗಿದ್ದವು.',
+            'ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯ (1336) ಕೃಷ್ಣದೇವರಾಯರ ಕಾಲದಲ್ಲಿ ಉತ್ತುಂಗಕ್ಕೇರಿತು.',
+            'ಕಿತ್ತೂರು ರಾಣಿ ಚೆನ್ನಮ್ಮ ಮತ್ತು ಸಂಗೊಳ್ಳಿ ರಾಯಣ್ಣ ಕರ್ನಾಟಕದ ವೀರ ಹೋರಾಟಗಾರರು.',
+          ],
+        },
+      ],
+      English: [
+        {
+          enTitle: '12 Tenses & Verb Structure Formula Card',
+          knTitle: 'ಇಂಗ್ಲಿಷ್ ಕಾಲಗಳು (Tenses) ಸೂತ್ರ ಕಾರ್ಡ್',
+          enSummary: 'Simple verb formulas for Present, Past, and Future sentences.',
+          knSummary: 'ವರ್ತಮಾನ, ಭೂತ ಮತ್ತು ಭವಿಷ್ಯತ್ ಕಾಲದ ವಾಕ್ಯ ರಚನಾ ಸೂತ್ರಗಳು.',
+          enFormula: 'Present: S + V1(s/es)  |  Past: S + V2  |  Future: S + will + V1',
+          knFormula: 'ವರ್ತಮಾನ: S + V1(s/es)  |  ಭೂತ: S + V2  |  ಭವಿಷ್ಯತ್: S + will + V1',
+          enPoints: [
+            'Add -s or -es to the verb in Simple Present for he, she, it (e.g., She reads).',
+            'Continuous tense always uses be-verb (is/am/are/was/were) + Verb-ing.',
+            'Perfect tense uses has/have/had + V3 (past participle, e.g., has written).',
+          ],
+          knPoints: [
+            'Simple Present ನಲ್ಲಿ he, she, it ಬಂದಾಗ ಕ್ರಿಯಾಪದಕ್ಕೆ -s ಅಥವಾ -es ಸೇರಿಸಿ.',
+            'Continuous tense ನಲ್ಲಿ ಯಾವಾಗಲೂ is/am/are/was/were + Verb-ing ಬಳಸಿ.',
+            'Perfect tense ನಲ್ಲಿ has/have/had + V3 ರೂಪವನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.',
+          ],
+        },
+        {
+          enTitle: 'Active-Passive & Question Tags Rules',
+          knTitle: 'Active-Passive ಮತ್ತು Question Tags ನಿಯಮಗಳು',
+          enSummary: 'Quick grammar formulas tested frequently in Classes 7–10 exams.',
+          knSummary: '7 ರಿಂದ 10ನೇ ತರಗತಿ ಪರೀಕ್ಷೆಗಳಲ್ಲಿ ಹೆಚ್ಚು ಕೇಳುವ ವ್ಯಾಕರಣ ನಿಯಮಗಳು.',
+          enFormula: 'Positive statement → Negative tag  |  Negative statement → Positive tag',
+          knFormula: 'ಧನಾತ್ಮಕ ವಾಕ್ಯ → ಋಣಾತ್ಮಕ ಟ್ಯಾಗ್  |  ಋಣಾತ್ಮಕ ವಾಕ್ಯ → ಧನಾತ್ಮಕ ಟ್ಯಾಗ್',
+          enPoints: [
+            'Example: "She speaks Kannada well, doesn’t she?"',
+            'Passive voice always needs a form of "be" + V3 (e.g., A letter is written by Ravi).',
+            'Keep the original tense unchanged when switching from Active to Passive.',
+          ],
+          knPoints: [
+            'ಉದಾಹರಣೆ: "She speaks Kannada well, doesn’t she?"',
+            'Passive voice ನಲ್ಲಿ ಯಾವಾಗಲೂ be-ಕ್ರಿಯಾಪದ + V3 ರೂಪ ಇರುತ್ತದೆ.',
+            'Active ನಿಂದ Passive ಮಾಡುವಾಗ ವಾಕ್ಯದ ಕಾಲವನ್ನು (Tense) ಬದಲಿಸಬಾರದು.',
+          ],
+        },
+        {
+          enTitle: 'Formal Letter & Paragraph Checklist',
+          knTitle: 'ಔಪಚಾರಿಕ ಪತ್ರ ಮತ್ತು ಪ್ಯಾರಾಗ್ರಾಫ್ ಪರಿಶೀಲನಾ ಪಟ್ಟಿ',
+          enSummary: 'Clean 5-part structure for neat, high-scoring writing answers.',
+          knSummary: 'ಪರೀಕ್ಷೆಯಲ್ಲಿ ಉತ್ತಮ ಅಂಕ ಪಡೆಯಲು ಪತ್ರ ಬರವಣಿಗೆಯ 5 ಹಂತಗಳು.',
+          enFormula: 'From → Date → To → Subject & Salutation → Body & Sign-off',
+          knFormula: 'ಇಂದ → ದಿನಾಂಕ → ಇವರಿಗೆ → ವಿಷಯ ಮತ್ತು ಸಂಬೋಧನೆ → ವಿವರಣೆ ಮತ್ತು ಸಹಿ',
+          enPoints: [
+            'Write a clear 1-line Subject stating the exact purpose of the letter.',
+            'Divide the body into 2 short paragraphs: reason first, polite request second.',
+            'End formal letters with "Yours faithfully" or "Yours obediently" (to Headmaster).',
+          ],
+          knPoints: [
+            'ಪತ್ರದ ಉದ್ದೇಶವನ್ನು ಒಂದು ಸಾಲಿನ ವಿಷಯದಲ್ಲಿ (Subject) ಸ್ಪಷ್ಟವಾಗಿ ಬರೆಯಿರಿ.',
+            'ಪತ್ರದ ವಿವರಣೆಯನ್ನು ಎರಡು ಚಿಕ್ಕ ಭಾಗಗಳಾಗಿ ಬರೆದು ವಿನಮ್ರವಾಗಿ ವಿನಂತಿಸಿ.',
+            'ಮುಖ್ಯೋಪಾಧ್ಯಾಯರಿಗೆ ಬರೆಯುವಾಗ "Yours obediently" ಎಂದು ಮುಕ್ತಾಯಗೊಳಿಸಿ.',
+          ],
+        },
+      ],
+      Kannada: [
+        {
+          enTitle: 'Kannada Sandhi & Samasa Quick Table',
+          knTitle: 'ಕನ್ನಡ ಸಂಧಿ ಮತ್ತು ಸಮಾಸ ತ್ವರಿತ ಕೋಷ್ಟಕ',
+          enSummary: 'Fast rules to spot Lopa, Agama, Adesha, and major Samasa types.',
+          knSummary: 'ಲೋಪ, ಆಗಮ, ಆದೇಶ ಸಂಧಿ ಮತ್ತು ಪ್ರಮುಖ ಸಮಾಸಗಳನ್ನು ಗುರುತಿಸುವ ಸರಳ ಸೂತ್ರ.',
+          enFormula: 'ಲೋಪ: ಮಾತು + ಇಲ್ಲ = ಮಾತಿಲ್ಲ  |  ಆಗಮ: ಮನೆ + ಅನ್ನು = ಮನೆಯನ್ನು',
+          knFormula: 'ಲೋಪ: ಮಾತು + ಇಲ್ಲ = ಮಾತಿಲ್ಲ  |  ಆಗಮ: ಮನೆ + ಅನ್ನು = ಮನೆಯನ್ನು',
+          enPoints: [
+            'Lopa Sandhi: When two vowels meet, the first vowel disappears (e.g., ಊರು + ಊರು = ಊರೂರು).',
+            'Agama Sandhi: A new letter (ಯ್ or ವ್) enters between two vowels (e.g., ಮಗು + ಇಗೆ = ಮಗುವಿಗೆ).',
+            'Tatpurusha Samasa: The second word (uttara pada) carries the primary meaning.',
+          ],
+          knPoints: [
+            'ಲೋಪ ಸಂಧಿ: ಸ್ವರದ ಮುಂದೆ ಸ್ವರ ಬಂದು ಪೂರ್ವಪದದ ಸ್ವರ ಲೋಪವಾಗುತ್ತದೆ (ಊರು + ಊರು = ಊರೂರು).',
+            'ಆಗಮ ಸಂಧಿ: ಸ್ವರದ ಮುಂದೆ ಸ್ವರ ಬಂದು ಯಕಾರ ಅಥವಾ ವಕಾರ ಹೊಸದಾಗಿ ಬರುತ್ತದೆ (ಮಗು + ಇಗೆ = ಮಗುವಿಗೆ).',
+            'ತತ್ಪುರುಷ ಸಮಾಸ: ಉತ್ತರಪದದ ಅರ್ಥ ಪ್ರಧಾನವಾಗಿರುವ ಸಮಾಸ (ಮರದ + ಕಾಲು = ಮರಗಾಲು).',
+          ],
+        },
+        {
+          enTitle: 'Vibhakti Pratyayagalu Memory Chart',
+          knTitle: 'ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯಗಳ ಸ್ಮರಣ ಕೋಷ್ಟಕ',
+          enSummary: 'All seven Kannada vibhakti endings with simple examples.',
+          knSummary: 'ಏಳು ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯಗಳು ಮತ್ತು ಅವುಗಳ ಸರಳ ಉದಾಹರಣೆಗಳು.',
+          enFormula: 'ಪ್ರಥಮಾ(ಉ) · ದ್ವಿತೀಯಾ(ಅನ್ನು) · ತೃತೀಯಾ(ಇಂದ) · ಚತುರ್ಥೀ(ಗೆ/ಇಗೆ) · ಸಪ್ತಮೀ(ಅಲ್ಲಿ)',
+          knFormula: 'ಪ್ರಥಮಾ(ಉ) · ದ್ವಿತೀಯಾ(ಅನ್ನು) · ತೃತೀಯಾ(ಇಂದ) · ಚತುರ್ಥೀ(ಗೆ/ಇಗೆ) · ಸಪ್ತಮೀ(ಅಲ್ಲಿ)',
+          enPoints: [
+            'Prathama (-ಉ): ರಾಮನು  |  Dwitiya (-ಅನ್ನು): ಪಾಠವನ್ನು.',
+            'Tritiya (-ಇಂದ): ಪೆನ್ನಿನಿಂದ  |  Chaturthi (-ಗೆ / ಇಗೆ / ಕ್ಕೆ): ಶಾಲೆಗೆ.',
+            'Shashthi (-ಅ): ಶಾಲೆಯ  |  Saptami (-ಅಲ್ಲಿ): ತರಗತಿಯಲ್ಲಿ.',
+          ],
+          knPoints: [
+            'ಪ್ರಥಮಾ (ಉ): ರಾಮನು  |  ದ್ವಿತೀಯಾ (ಅನ್ನು): ಪಾಠವನ್ನು.',
+            'ತೃತೀಯಾ (ಇಂದ): ಪೆನ್ನಿನಿಂದ  |  ಚತುರ್ಥೀ (ಗೆ/ಇಗೆ/ಕ್ಕೆ): ಶಾಲೆಗೆ.',
+            'ಷಷ್ಠೀ (ಅ): ಶಾಲೆಯ  |  ಸಪ್ತಮೀ (ಅಲ್ಲಿ): ತರಗತಿಯಲ್ಲಿ.',
+          ],
+        },
+        {
+          enTitle: 'Vachana & Essay Writing Structure',
+          knTitle: 'ವಚನ ಭಾವಾರ್ಥ ಮತ್ತು ಪ್ರಬಂಧ ರಚನೆ',
+          enSummary: 'Key structure for writing clear Kannada answers and proverb expansions.',
+          knSummary: 'ಗಾದೆ ವಿಸ್ತರಣೆ ಮತ್ತು ಕನ್ನಡ ಪ್ರಬಂಧ ಬರೆಯಲು ಸರಳ ಮಾರ್ಗದರ್ಶಿ.',
+          enFormula: 'ಪೀಠಿಕೆ (Introduction) → ವಿಷಯ ವಿವರಣೆ (Main Body) → ಉಪಸಂಹಾರ (Conclusion)',
+          knFormula: 'ಪೀಠಿಕೆ (ಪರಿಚಯ) → ವಿಷಯ ವಿವರಣೆ (ಮುಖ್ಯ ಅಂಶಗಳು) → ಉಪಸಂಹಾರ (ಸಾರಾಂಶ)',
+          enPoints: [
+            'In Sandarbha answers, clearly state the lesson name, author, speaker, and context.',
+            'Begin proverb expansions by explaining the literal meaning, then the moral.',
+            'Use neat handwriting and short, grammatically clear sentences.',
+          ],
+          knPoints: [
+            'ಸಂದರ್ಭ ಸಹಿತ ಸ್ವಾರಸ್ಯದಲ್ಲಿ ಪಾಠದ ಹೆಸರು, ಲೇಖಕರು ಮತ್ತು ಸಂದರ್ಭವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಬರೆಯಿರಿ.',
+            'ಗಾದೆಮಾತು ವಿಸ್ತರಿಸುವಾಗ ಮೊದಲು ಸರಳ ಅರ್ಥ, ನಂತರ ಜೀವನದ ಉದಾಹರಣೆ ನೀಡಿ.',
+            'ಚಿಕ್ಕ ಮತ್ತು ಶುದ್ಧ ಕನ್ನಡ ವಾಕ್ಯಗಳನ್ನು ಬಳಸಿ ಉತ್ತಮ ಅಂಕ ಪಡೆಯಿರಿ.',
+          ],
+        },
+      ],
+    };
+
+    /* ----------------------------------------------------------------------
+       4. INTERACTIVE 5-QUESTION CHAPTER QUIZZES (One full 5-Q quiz per Subject)
+       ---------------------------------------------------------------------- */
+    var CHAPTER_QUIZZES = {
+      Mathematics: [
+        {
+          enQ: 'What is the sum of the three interior angles of any triangle?',
+          knQ: 'ಯಾವುದೇ ತ್ರಿಭುಜದ ಮೂರು ಒಳಕೋನಗಳ ಮೊತ್ತ ಎಷ್ಟು?',
+          enOptions: ['90°', '180°', '270°', '360°'],
+          knOptions: ['90°', '180°', '270°', '360°'],
+          correctIndex: 1,
+          enExp: 'By the angle sum property, every triangle’s interior angles always add up to 180°.',
+          knExp: 'ಕೋನಗಳ ಮೊತ್ತದ ನಿಯಮದಂತೆ, ಯಾವುದೇ ತ್ರಿಭುಜದ ಒಳಕೋನಗಳ ಮೊತ್ತ ಯಾವಾಗಲೂ 180° ಆಗಿರುತ್ತದೆ.',
+        },
+        {
+          enQ: 'If a rural school library has 60 books and 1/4 of them are Mathematics books, how many Mathematics books are there?',
+          knQ: 'ಶಾಲಾ ಗ್ರಂಥಾಲಯದಲ್ಲಿ 60 ಪುಸ್ತಕಗಳಿದ್ದು, ಅವುಗಳಲ್ಲಿ 1/4 ಭಾಗ ಗಣಿತ ಪುಸ್ತಕಗಳಾದರೆ, ಗಣಿತ ಪುಸ್ತಕಗಳು ಎಷ್ಟು?',
+          enOptions: ['10', '12', '15', '20'],
+          knOptions: ['10', '12', '15', '20'],
+          correctIndex: 2,
+          enExp: 'One-fourth of 60 is 60 ÷ 4 = 15 Mathematics books.',
+          knExp: '60 ರ ನಾಲ್ಕನೇ ಒಂದು ಭಾಗ ಎಂದರೆ 60 ÷ 4 = 15 ಗಣಿತ ಪುಸ್ತಕಗಳು.',
+        },
+        {
+          enQ: 'Which formula correctly represents the expansion of (a + b)²?',
+          knQ: '(a + b)² ನ ಸರಿಯಾದ ವಿಸ್ತೃತ ರೂಪ ಯಾವುದು?',
+          enOptions: ['a² + b²', 'a² + 2ab + b²', 'a² - 2ab + b²', '2a + 2b'],
+          knOptions: ['a² + b²', 'a² + 2ab + b²', 'a² - 2ab + b²', '2a + 2b'],
+          correctIndex: 1,
+          enExp: '(a + b)(a + b) multiplies out to a² + ab + ab + b² = a² + 2ab + b².',
+          knExp: '(a + b)(a + b) ಗುಣಿಸಿದಾಗ a² + 2ab + b² ದೊರೆಯುತ್ತದೆ.',
+        },
+        {
+          enQ: 'In a right-angled triangle with legs 3 cm and 4 cm, what is the length of the hypotenuse?',
+          knQ: '3 ಸೆಂ.ಮೀ ಮತ್ತು 4 ಸೆಂ.ಮೀ ಬಾಹುಗಳಿರುವ ಲಂಬಕೋನ ತ್ರಿಭುಜದ ವಿಕರ್ಣದ ಉದ್ದ ಎಷ್ಟು?',
+          enOptions: ['5 cm', '6 cm', '7 cm', '8 cm'],
+          knOptions: ['5 ಸೆಂ.ಮೀ', '6 ಸೆಂ.ಮೀ', '7 ಸೆಂ.ಮೀ', '8 ಸೆಂ.ಮೀ'],
+          correctIndex: 0,
+          enExp: 'By Pythagoras theorem: √(3² + 4²) = √(9 + 16) = √25 = 5 cm.',
+          knExp: 'ಪೈಥಾಗೊರಸ್ ಪ್ರಮೇಯದಂತೆ: √(3² + 4²) = √25 = 5 ಸೆಂ.ಮೀ.',
+        },
+        {
+          enQ: 'What is the mean (average) of the five quiz scores: 6, 8, 10, 8, 8?',
+          knQ: '6, 8, 10, 8, 8 ಈ ಐದು ಅಂಕಗಳ ಸರಾಸರಿ (Mean) ಎಷ್ಟು?',
+          enOptions: ['7', '8', '9', '10'],
+          knOptions: ['7', '8', '9', '10'],
+          correctIndex: 1,
+          enExp: 'Sum = 6 + 8 + 10 + 8 + 8 = 40; Mean = 40 ÷ 5 = 8.',
+          knExp: 'ಒಟ್ಟು ಮೊತ್ತ = 40; ಸರಾಸರಿ = 40 ÷ 5 = 8.',
+        },
+      ],
+      Science: [
+        {
+          enQ: 'Which gas do green plants absorb from the air during photosynthesis?',
+          knQ: 'ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆಯ ಸಮಯದಲ್ಲಿ ಹಸಿರು ಸಸ್ಯಗಳು ಗಾಳಿಯಿಂದ ಯಾವ ಅನಿಲವನ್ನು ಹೀರಿಕೊಳ್ಳುತ್ತವೆ?',
+          enOptions: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Hydrogen'],
+          knOptions: ['ಆಮ್ಲಜನಕ', 'ಕಾರ್ಬನ್ ಡೈಆಕ್ಸೈಡ್', 'ಸಾರಜನಕ', 'ಜಲಜನಕ'],
+          correctIndex: 1,
+          enExp: 'Plants take in carbon dioxide through leaf stomata and release oxygen.',
+          knExp: 'ಸಸ್ಯಗಳು ಎಲೆಗಳ ಪತ್ರರಂಧ್ರಗಳ ಮೂಲಕ ಕಾರ್ಬನ್ ಡೈಆಕ್ಸೈಡ್ ಹೀರಿಕೊಂಡು ಆಮ್ಲಜನಕ ಬಿಡುಗಡೆ ಮಾಡುತ್ತವೆ.',
+        },
+        {
+          enQ: 'Which organelle is known as the "powerhouse of the cell"?',
+          knQ: 'ಯಾವ ಜೀವಕೋಶದ ಅಂಗವನ್ನು "ಜೀವಕೋಶದ ಶಕ್ತಿಕೇಂದ್ರ" ಎಂದು ಕರೆಯುತ್ತಾರೆ?',
+          enOptions: ['Nucleus', 'Ribosome', 'Mitochondria', 'Vacuole'],
+          knOptions: ['ನ್ಯೂಕ್ಲಿಯಸ್', 'ರೈಬೋಸೋಮ್', 'ಮೈಟೋಕಾಂಡ್ರಿಯಾ', 'ರಸದಾನಿ'],
+          correctIndex: 2,
+          enExp: 'Mitochondria release usable cellular energy (ATP) during respiration.',
+          knExp: 'ಮೈಟೋಕಾಂಡ್ರಿಯಾ ಉಸಿರಾಟದ ಮೂಲಕ ಜೀವಕೋಶಕ್ಕೆ ಅಗತ್ಯವಾದ ಶಕ್ತಿಯನ್ನು (ATP) ಉತ್ಪಾದಿಸುತ್ತದೆ.',
+        },
+        {
+          enQ: 'What is the SI unit of Force?',
+          knQ: 'ಬಲದ (Force) SI ಏಕಮಾನ ಯಾವುದು?',
+          enOptions: ['Joule', 'Watt', 'Newton', 'Volt'],
+          knOptions: ['ಜೌಲ್', 'ವ್ಯಾಟ್', 'ನ್ಯೂಟನ್', 'ವೋಲ್ಟ್'],
+          correctIndex: 2,
+          enExp: 'Force is measured in Newtons (N), where F = mass × acceleration.',
+          knExp: 'ಬಲವನ್ನು ನ್ಯೂಟನ್ (N) ಏಕಮಾನದಲ್ಲಿ ಅಳೆಯಲಾಗುತ್ತದೆ (F = m × a).',
+        },
+        {
+          enQ: 'According to Ohm’s Law, how are Voltage (V), Current (I), and Resistance (R) related?',
+          knQ: 'ಓಮನ ನಿಯಮದ ಪ್ರಕಾರ ವಿಭವಾಂತರ (V), ವಿದ್ಯುತ್ ಪ್ರವಾಹ (I) ಮತ್ತು ರೋಧ (R) ನಡುವಿನ ಸಂಬಂಧ ಯಾವುದು?',
+          enOptions: ['V = I × R', 'V = I + R', 'V = R / I', 'V = I - R'],
+          knOptions: ['V = I × R', 'V = I + R', 'V = R / I', 'V = I - R'],
+          correctIndex: 0,
+          enExp: 'Ohm’s Law states that V = I × R at constant temperature.',
+          knExp: 'ಸ್ಥಿರ ತಾಪಮಾನದಲ್ಲಿ ವಿಭವಾಂತರವು ವಿದ್ಯುತ್ ಪ್ರವಾಹ ಮತ್ತು ರೋಧದ ಗುಣಲಬ್ಧಕ್ಕೆ ಸಮ (V = I × R).',
+        },
+        {
+          enQ: 'What color does blue litmus paper turn when dipped in lemon juice (an acid)?',
+          knQ: 'ನಿಂಬೆ ರಸದಂತಹ ಆಮ್ಲದಲ್ಲಿ ಅದ್ದಿದಾಗ ನೀಲಿ ಲಿಟ್ಮಸ್ ಕಾಗದ ಯಾವ ಬಣ್ಣಕ್ಕೆ ತಿರುಗುತ್ತದೆ?',
+          enOptions: ['Green', 'Red', 'Yellow', 'Black'],
+          knOptions: ['ಹಸಿರು', 'ಕೆಂಪು', 'ಹಳದಿ', 'ಕಪ್ಪು'],
+          correctIndex: 1,
+          enExp: 'Acids such as citric acid in lemon juice always turn blue litmus paper red.',
+          knExp: 'ನಿಂಬೆ ರಸದಲ್ಲಿರುವ ಸಿಟ್ರಿಕ್ ಆಮ್ಲವು ನೀಲಿ ಲಿಟ್ಮಸ್ ಕಾಗದವನ್ನು ಕೆಂಪು ಬಣ್ಣಕ್ಕೆ ತಿರುಗಿಸುತ್ತದೆ.',
+        },
+      ],
+      'Social Studies': [
+        {
+          enQ: 'On which date did the Constitution of India come into force?',
+          knQ: 'ಭಾರತದ ಸಂವಿಧಾನ ಯಾವ ದಿನಾಂಕದಂದು ಜಾರಿಗೆ ಬಂದಿತು?',
+          enOptions: ['15 August 1947', '26 January 1950', '2 October 1948', '14 November 1950'],
+          knOptions: ['15 ಆಗಸ್ಟ್ 1947', '26 ಜನವರಿ 1950', '2 ಅಕ್ಟೋಬರ್ 1948', '14 ನವೆಂಬರ್ 1950'],
+          correctIndex: 1,
+          enExp: 'India celebrates Republic Day on 26 January because the Constitution took effect on 26 January 1950.',
+          knExp: '26 ಜನವರಿ 1950 ರಂದು ಭಾರತದ ಸಂವಿಧಾನ ಜಾರಿಗೆ ಬಂದಿತು; ಇದನ್ನು ಗಣರಾಜ್ಯೋತ್ಸವವಾಗಿ ಆಚರಿಸುತ್ತೇವೆ.',
+        },
+        {
+          enQ: 'Which local body manages village roads, drinking water, and primary community needs?',
+          knQ: 'ಗ್ರಾಮದ ರಸ್ತೆಗಳು, ಕುಡಿಯುವ ನೀರು ಮತ್ತು ಮೂಲಭೂತ ಸೌಲಭ್ಯಗಳನ್ನು ಯಾವ ಸ್ಥಳೀಯ ಸಂಸ್ಥೆ ನೋಡಿಕೊಳ್ಳುತ್ತದೆ?',
+          enOptions: ['Gram Panchayat', 'High Court', 'Reserve Bank', 'Parliament'],
+          knOptions: ['ಗ್ರಾಮ ಪಂಚಾಯತ್', 'ಹೈಕೋರ್ಟ್', 'ರಿಸರ್ವ್ ಬ್ಯಾಂಕ್', 'ಸಂಸತ್ತು'],
+          correctIndex: 0,
+          enExp: 'The Gram Panchayat is the foundational village-level tier of Panchayat Raj.',
+          knExp: 'ಗ್ರಾಮ ಪಂಚಾಯತ್ ಗ್ರಾಮೀಣ ಸ್ವಯಂ ಆಡಳಿತದ ಪ್ರಮುಖ ಸ್ಥಳೀಯ ಸಂಸ್ಥೆಯಾಗಿದೆ.',
+        },
+        {
+          enQ: 'Which soil type is best suited for growing cotton because it retains moisture well?',
+          knQ: 'ತೇವಾಂಶವನ್ನು ಚೆನ್ನಾಗಿ ಹಿಡಿದಿಟ್ಟುಕೊಳ್ಳುವ ಮತ್ತು ಹತ್ತಿ ಬೆಳೆಗೆ ಅತ್ಯಂತ ಸೂಕ್ತವಾದ ಮಣ್ಣು ಯಾವುದು?',
+          enOptions: ['Sandy Soil', 'Black Soil (Regur)', 'Mountain Soil', 'Saline Soil'],
+          knOptions: ['ಮರಳು ಮಣ್ಣು', 'ಕಪ್ಪು ಮಣ್ಣು', 'ಪರ್ವತ ಮಣ್ಣು', 'ಲವಣ ಮಣ್ಣು'],
+          correctIndex: 1,
+          enExp: 'Black soil (Regur soil) is rich in clay and moisture retention, ideal for cotton.',
+          knExp: 'ಕಪ್ಪು ಮಣ್ಣು ತೇವಾಂಶವನ್ನು ದೀರ್ಘಕಾಲ ಹಿಡಿದಿಟ್ಟುಕೊಳ್ಳುವುದರಿಂದ ಹತ್ತಿ ಬೆಳೆಗೆ ಅತ್ಯುತ್ತಮವಾಗಿದೆ.',
+        },
+        {
+          enQ: 'Hampi was the historic capital city of which famous South Indian empire?',
+          knQ: 'ಹಂಪಿ ಯಾವ ಪ್ರಸಿದ್ಧ ದಕ್ಷಿಣ ಭಾರತದ ಸಾಮ್ರಾಜ್ಯದ ರಾಜಧಾನಿಯಾಗಿತ್ತು?',
+          enOptions: ['Maurya Empire', 'Vijayanagara Empire', 'Gupta Empire', 'Mughal Empire'],
+          knOptions: ['ಮೌರ್ಯ ಸಾಮ್ರಾಜ್ಯ', 'ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯ', 'ಗುಪ್ತ ಸಾಮ್ರಾಜ್ಯ', 'ಮೊಘಲ್ ಸಾಮ್ರಾಜ್ಯ'],
+          correctIndex: 1,
+          enExp: 'Hampi on the banks of the Tungabhadra river was the flourishing capital of Vijayanagara.',
+          knExp: 'ತುಂಗಭದ್ರಾ ನದಿ ತೀರದ ಹಂಪಿ ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯದ ವೈಭವಯುತ ರಾಜಧಾನಿಯಾಗಿತ್ತು.',
+        },
+        {
+          enQ: 'Which method helps recharge rural groundwater levels during the monsoon?',
+          knQ: 'ಮಳೆಗಾಲದಲ್ಲಿ ಗ್ರಾಮೀಣ ಅಂತರ್ಜಲ ಮಟ್ಟವನ್ನು ಹೆಚ್ಚಿಸಲು ಯಾವ ವಿಧಾನ ಸಹಾಯ ಮಾಡುತ್ತದೆ?',
+          enOptions: ['Rainwater Harvesting', 'Deforestation', 'Open Burning', 'Plastic Dumping'],
+          knOptions: ['ಮಳೆನೀರು ಕೊಯ್ಲು', 'ಅರಣ್ಯ ನಾಶ', 'ತೆರೆದ ಸುಡುವಿಕೆ', 'ಪ್ಲಾಸ್ಟಿಕ್ ಎಸೆಯುವುದು'],
+          correctIndex: 0,
+          enExp: 'Rainwater harvesting captures monsoon runoff and lets water percolate back into underground aquifers.',
+          knExp: 'ಮಳೆನೀರು ಕೊಯ್ಲು ಮಳೆನೀರನ್ನು ಸಂಗ್ರಹಿಸಿ ಭೂಮಿಯೊಳಗಿನ ಅಂತರ್ಜಲ ಮರುಪೂರಣಕ್ಕೆ ನೆರವಾಗುತ್ತದೆ.',
+        },
+      ],
+      English: [
+        {
+          enQ: 'Choose the correct Simple Present sentence:',
+          knQ: 'ಸರಿಯಾದ Simple Present ವಾಕ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ:',
+          enOptions: [
+            'She go to school every day.',
+            'She goes to school every day.',
+            'She going to school every day.',
+            'She gone to school every day.',
+          ],
+          knOptions: [
+            'She go to school every day.',
+            'She goes to school every day.',
+            'She going to school every day.',
+            'She gone to school every day.',
+          ],
+          correctIndex: 1,
+          enExp: 'With third-person singular subjects (he/she/it), add -es/-s in Simple Present: "She goes".',
+          knExp: 'he/she/it ಬಂದಾಗ Simple Present ನಲ್ಲಿ ಕ್ರಿಯಾಪದಕ್ಕೆ -es ಸೇರಿಸಬೇಕು ("She goes").',
+        },
+        {
+          enQ: 'Select the correct Question Tag: "Ravi studies science well, ____?"',
+          knQ: 'ಸರಿಯಾದ Question Tag ಆಯ್ಕೆಮಾಡಿ: "Ravi studies science well, ____?"',
+          enOptions: ['does he', 'doesn’t he', 'isn’t he', 'wasn’t he'],
+          knOptions: ['does he', 'doesn’t he', 'isn’t he', 'wasn’t he'],
+          correctIndex: 1,
+          enExp: 'A positive Simple Present statement takes a negative "doesn’t" tag for singular subjects.',
+          knExp: 'ಧನಾತ್ಮಕ Simple Present ವಾಕ್ಯಕ್ಕೆ ಋಣಾತ್ಮಕ "doesn’t he" ಟ್ಯಾಗ್ ಬಳಸಲಾಗುತ್ತದೆ.',
+        },
+        {
+          enQ: 'Which sentence is in the Passive Voice?',
+          knQ: 'ಈ ಕೆಳಗಿನವುಗಳಲ್ಲಿ Passive Voice ನಲ್ಲಿರುವ ವಾಕ್ಯ ಯಾವುದು?',
+          enOptions: [
+            'The teacher praised the student.',
+            'The student solved the sum.',
+            'The letter was written by Ananya.',
+            'Birds fly across the sky.',
+          ],
+          knOptions: [
+            'The teacher praised the student.',
+            'The student solved the sum.',
+            'The letter was written by Ananya.',
+            'Birds fly across the sky.',
+          ],
+          correctIndex: 2,
+          enExp: 'Passive voice uses "be + V3" ("was written") with the receiver as the subject.',
+          knExp: '"was written" ಎಂಬುದು be + V3 ರೂಪವಾಗಿದ್ದು, ಇದು Passive Voice ಆಗಿದೆ.',
+        },
+        {
+          enQ: 'Choose the right preposition: "Our village school opens ____ 9:30 AM."',
+          knQ: 'ಸರಿಯಾದ preposition ಆಯ್ಕೆಮಾಡಿ: "Our village school opens ____ 9:30 AM."',
+          enOptions: ['in', 'on', 'at', 'by'],
+          knOptions: ['in', 'on', 'at', 'by'],
+          correctIndex: 2,
+          enExp: 'Use "at" for exact clock times such as at 9:30 AM or at noon.',
+          knExp: 'ನಿಖರವಾದ ಸಮಯವನ್ನು ಸೂಚಿಸಲು ಯಾವಾಗಲೂ "at" ಬಳಸಲಾಗುತ್ತದೆ (at 9:30 AM).',
+        },
+        {
+          enQ: 'Which figure of speech is used in "Her smile is as bright as the morning sun"?',
+          knQ: '"Her smile is as bright as the morning sun" ಇದರಲ್ಲಿರುವ Figure of Speech ಯಾವುದು?',
+          enOptions: ['Simile', 'Alliteration', 'Personification', 'Irony'],
+          knOptions: ['Simile (ಉಪಮೆ)', 'Alliteration', 'Personification', 'Irony'],
+          correctIndex: 0,
+          enExp: 'A Simile compares two things directly using the words "as" or "like".',
+          knExp: '"as" ಅಥವಾ "like" ಬಳಸಿ ಎರಡು ವಸ್ತುಗಳನ್ನು ಹೋಲಿಸುವುದನ್ನು Simile ಎನ್ನುತ್ತಾರೆ.',
+        },
+      ],
+      Kannada: [
+        {
+          enQ: 'How many Swaragalu (vowels) are there in modern Kannada Varnamale?',
+          knQ: 'ಆಧುನಿಕ ಕನ್ನಡ ವರ್ಣಮಾಲೆಯಲ್ಲಿ ಎಷ್ಟು ಸ್ವರಗಳಿವೆ?',
+          enOptions: ['10', '13', '16', '25'],
+          knOptions: ['10', '13', '16', '25'],
+          correctIndex: 1,
+          enExp: 'Modern Kannada Varnamale has 13 Swaragalu (ಅ to ಔ).',
+          knExp: 'ಆಧುನಿಕ ಕನ್ನಡ ವರ್ಣಮಾಲೆಯಲ್ಲಿ ಅ ಇಂದ ಔ ವರೆಗೆ ಒಟ್ಟು 13 ಸ್ವರಗಳಿವೆ.',
+        },
+        {
+          enQ: 'Which Sandhi occurs in "ಮಾತು + ಇಲ್ಲ = ಮಾತಿಲ್ಲ"?',
+          knQ: '"ಮಾತು + ಇಲ್ಲ = ಮಾತಿಲ್ಲ" ಇದು ಯಾವ ಸಂಧಿಗೆ ಉದಾಹರಣೆಯಾಗಿದೆ?',
+          enOptions: ['Lopa Sandhi (ಲೋಪ ಸಂಧಿ)', 'Agama Sandhi (ಆಗಮ ಸಂಧಿ)', 'Adesha Sandhi (ಆದೇಶ ಸಂಧಿ)', 'Guna Sandhi (ಗುಣ ಸಂಧಿ)'],
+          knOptions: ['ಲೋಪ ಸಂಧಿ', 'ಆಗಮ ಸಂಧಿ', 'ಆದೇಶ ಸಂಧಿ', 'ಗುಣ ಸಂಧಿ'],
+          correctIndex: 0,
+          enExp: 'The ending vowel "ಉ" in ಮಾತು drops out when joining ಇಲ್ಲ, making it Lopa Sandhi.',
+          knExp: 'ಪೂರ್ವಪದದ ಕೊನೆಯ "ಉ" ಸ್ವರ ಲೋಪವಾಗಿರುವುದರಿಂದ ಇದು ಲೋಪ ಸಂಧಿಯಾಗಿದೆ.',
+        },
+        {
+          enQ: 'Identify the Vibhakti Pratyaya in the word "ಶಾಲೆಯಲ್ಲಿ" (in the school):',
+          knQ: '"ಶಾಲೆಯಲ್ಲಿ" ಎಂಬ ಪದದಲ್ಲಿರುವ ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯ ಯಾವುದು?',
+          enOptions: ['Prathama (ಪ್ರಥಮಾ)', 'Dwitiya (ದ್ವಿತೀಯಾ)', 'Chaturthi (ಚತುರ್ಥೀ)', 'Saptami (ಸಪ್ತಮೀ)'],
+          knOptions: ['ಪ್ರಥಮಾ', 'ದ್ವಿತೀಯಾ', 'ಚತುರ್ಥೀ', 'ಸಪ್ತಮೀ'],
+          correctIndex: 3,
+          enExp: 'The suffix "-ಅಲ್ಲಿ" denotes location and belongs to Saptami Vibhakti.',
+          knExp: '"ಅಲ್ಲಿ" ಪ್ರತ್ಯಯವು ಸ್ಥಳವನ್ನು ಸೂಚಿಸುವ ಸಪ್ತಮೀ ವಿಭಕ್ತಿಯಾಗಿದೆ.',
+        },
+        {
+          enQ: 'What is the Tadbhava form of the Tatsama word "ವಿದ್ಯೆ" (Vidye)?',
+          knQ: '"ವಿದ್ಯೆ" ಎಂಬ ತತ್ಸಮ ಪದದ ತದ್ಭವ ರೂಪ ಯಾವುದು?',
+          enOptions: ['ಬಿಜ್ಜೆ (Bijje)', 'ವಿದ್ಯಾರ್ಥಿ', 'ಶಾಲೆ', 'ಪುಸ್ತಕ'],
+          knOptions: ['ಬಿಜ್ಜೆ', 'ವಿದ್ಯಾರ್ಥಿ', 'ಶಾಲೆ', 'ಪುಸ್ತಕ'],
+          correctIndex: 0,
+          enExp: '"ಬಿಜ್ಜೆ" is the classic Kannada Tadbhava form derived from Tatsama "ವಿದ್ಯೆ".',
+          knExp: 'ತತ್ಸಮ "ವಿದ್ಯೆ" ಪದದ ಪ್ರಸಿದ್ಧ ತದ್ಭವ ರೂಪ "ಬಿಜ್ಜೆ" ಆಗಿದೆ.',
+        },
+        {
+          enQ: 'Which Kannada literary form was popularized by Basavanna and Akka Mahadevi?',
+          knQ: 'ಬಸವಣ್ಣ ಮತ್ತು ಅಕ್ಕಮಹಾದೇವಿ ಅವರು ಜನಪ್ರಿಯಗೊಳಿಸಿದ ಕನ್ನಡ ಸಾಹಿತ್ಯ ಪ್ರಕಾರ ಯಾವುದು?',
+          enOptions: ['Vachana Sahitya (ವಚನ ಸಾಹಿತ್ಯ)', 'Ragale', 'Sangatya', 'Champu'],
+          knOptions: ['ವಚನ ಸಾಹಿತ್ಯ', 'ರಗಳೆ', 'ಸಾಂಗತ್ಯ', 'ಚಂಪೂ'],
+          correctIndex: 0,
+          enExp: '12th-century Sharana poets composed Vachanas in simple, accessible Kannada for all people.',
+          knExp: '12ನೇ ಶತಮಾನದ ಶರಣರು ಎಲ್ಲರಿಗೂ ಅರ್ಥವಾಗುವ ಸರಳ ಕನ್ನಡದಲ್ಲಿ ವಚನ ಸಾಹಿತ್ಯವನ್ನು ರಚಿಸಿದರು.',
+        },
+      ],
+    };
+
+    /* ----------------------------------------------------------------------
+       5. APPLICATION STATE & LOCALSTORAGE HELPERS
+       ---------------------------------------------------------------------- */
+    var initialHubSelection = RuralRiseLogic.parseHubQueryParams(
+      window.location ? window.location.search : ''
+    );
+    var state = {
+      lang: 'en',
+      selectedClass: initialHubSelection.selectedClass,
+      selectedSubject: initialHubSelection.selectedSubject,
+      activeVideoLessonId: null,
+      completedLessonIds: loadCompletedLessons(),
+      currentNoteCard: null,
+      quizSubmitted: false,
+      loginRole: 'student',
+      lastFocusedElement: null,
+    };
+
+    function loadCompletedLessons() {
+      try {
+        var raw = window.localStorage.getItem(COMPLETED_STORAGE_KEY);
+        if (!raw) {
+          return [];
+        }
+        var parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
         return [];
       }
-      var parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      return [];
     }
-  }
 
-  /**
-   * Persists saved offline resource IDs into localStorage.
-   */
-  function persistSavedResources(ids) {
-    try {
-      window.localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(ids));
-    } catch (error) {
-      // Ignore storage quota errors in restricted browsing modes
-    }
-  }
-
-  /* ========================================================================
-     1. MOBILE NAVIGATION MENU
-     ======================================================================== */
-  var menuToggleBtn = document.getElementById('mobile-menu-toggle');
-  var mobileNavDrawer = document.getElementById('mobile-nav-drawer');
-
-  function setMobileMenuOpen(isOpen) {
-    if (!menuToggleBtn || !mobileNavDrawer) {
-      return;
-    }
-    menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
-    menuToggleBtn.setAttribute(
-      'aria-label',
-      isOpen ? 'Close navigation menu' : 'Open navigation menu'
-    );
-    mobileNavDrawer.hidden = !isOpen;
-  }
-
-  if (menuToggleBtn && mobileNavDrawer) {
-    menuToggleBtn.addEventListener('click', function () {
-      var currentlyOpen = menuToggleBtn.getAttribute('aria-expanded') === 'true';
-      setMobileMenuOpen(!currentlyOpen);
-    });
-
-    // Close mobile menu whenever a link inside it is clicked
-    var mobileLinks = mobileNavDrawer.querySelectorAll('a, button');
-    mobileLinks.forEach(function (link) {
-      link.addEventListener('click', function () {
-        setMobileMenuOpen(false);
-      });
-    });
-  }
-
-  /* ========================================================================
-     2. ACTIVE NAVIGATION LINK HIGHLIGHT ON SCROLL
-     ======================================================================== */
-  var navLinks = document.querySelectorAll('.primary-nav .nav-link');
-  var trackedSectionIds = ['home', 'about', 'features', 'learning-hub', 'contact'];
-
-  function updateActiveNavLink() {
-    var scrollPos = window.scrollY + 130;
-    var activeId = 'home';
-
-    trackedSectionIds.forEach(function (id) {
-      var sectionEl = document.getElementById(id);
-      if (sectionEl && sectionEl.offsetTop <= scrollPos) {
-        activeId = id;
+    function saveCompletedLessons(ids) {
+      try {
+        window.localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(ids));
+      } catch (err) {
+        // Ignore storage restrictions in private browsing modes
       }
-    });
-
-    navLinks.forEach(function (link) {
-      var hrefId = link.getAttribute('href').replace('#', '');
-      link.classList.toggle('active', hrefId === activeId);
-    });
-  }
-
-  window.addEventListener('scroll', updateActiveNavLink, { passive: true });
-  updateActiveNavLink();
-
-  /* ========================================================================
-     3. INTERACTIVE LEARNING HUB (FILTER, LANGUAGE, OFFLINE SAVE, PREVIEW)
-     ======================================================================== */
-  var resourceGrid = document.getElementById('resource-grid');
-  var emptyStateEl = document.getElementById('resources-empty-state');
-  var savedCountEl = document.getElementById('saved-count');
-  var savedOnlyBtn = document.getElementById('saved-only-toggle');
-  var resetFiltersBtn = document.getElementById('reset-filters-btn');
-  var subjectButtons = document.querySelectorAll('.filter-btn');
-  var languageButtons = document.querySelectorAll('.seg-btn');
-
-  function updateSavedCounter() {
-    if (savedCountEl) {
-      savedCountEl.textContent = String(state.savedIds.length);
-    }
-  }
-
-  function renderResources() {
-    if (!resourceGrid) {
-      return;
     }
 
-    var filtered = Logic.filterResources(
-      STUDY_RESOURCES,
-      state.activeSubject,
-      state.savedIds,
-      state.savedOnly
-    );
+    /* ----------------------------------------------------------------------
+       6. MOBILE NAVIGATION & ACTIVE SECTION HIGHLIGHTING
+       ---------------------------------------------------------------------- */
+    var menuToggleBtn = document.getElementById('mobile-menu-toggle');
+    var mobileNavDrawer = document.getElementById('mobile-nav-drawer');
 
-    resourceGrid.innerHTML = '';
-
-    if (filtered.length === 0) {
-      if (emptyStateEl) {
-        emptyStateEl.hidden = false;
+    function setMobileMenuOpen(isOpen) {
+      if (!menuToggleBtn || !mobileNavDrawer) {
+        return;
       }
-      return;
-    }
-
-    if (emptyStateEl) {
-      emptyStateEl.hidden = true;
-    }
-
-    filtered.forEach(function (item) {
-      var isSaved = state.savedIds.indexOf(item.id) !== -1;
-      var regionalTitle =
-        state.activeLanguage !== 'en' && item.regional[state.activeLanguage]
-          ? item.regional[state.activeLanguage]
-          : '';
-
-      var card = document.createElement('article');
-      card.className = 'resource-card';
-
-      var topDiv = document.createElement('div');
-
-      var meta = document.createElement('p');
-      meta.className = 'resource-meta';
-      meta.textContent = item.subject + ' \u00B7 ' + item.grade + ' \u00B7 ' + item.format + ' (' + item.size + ')';
-      topDiv.appendChild(meta);
-
-      var heading = document.createElement('h3');
-      heading.className = 'resource-title';
-      heading.textContent = item.title;
-      topDiv.appendChild(heading);
-
-      if (regionalTitle) {
-        var regionalEl = document.createElement('p');
-        regionalEl.className = 'resource-regional';
-        regionalEl.textContent = regionalTitle;
-        topDiv.appendChild(regionalEl);
-      }
-
-      var desc = document.createElement('p');
-      desc.className = 'resource-desc';
-      desc.textContent = item.description;
-      topDiv.appendChild(desc);
-
-      var actions = document.createElement('div');
-      actions.className = 'resource-actions';
-
-      var previewBtn = document.createElement('button');
-      previewBtn.type = 'button';
-      previewBtn.className = 'resource-action-btn';
-      previewBtn.textContent = 'Read Preview';
-      previewBtn.setAttribute('aria-label', 'Read preview of ' + item.title);
-      previewBtn.addEventListener('click', function () {
-        openLessonModal(item);
-      });
-
-      var saveBtn = document.createElement('button');
-      saveBtn.type = 'button';
-      saveBtn.className = 'resource-action-btn resource-save-btn' + (isSaved ? ' is-saved' : '');
-      saveBtn.textContent = isSaved ? 'Saved Offline' : 'Save Offline';
-      saveBtn.setAttribute('aria-pressed', String(isSaved));
-      saveBtn.setAttribute(
+      menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
+      menuToggleBtn.setAttribute(
         'aria-label',
-        (isSaved ? 'Remove ' : 'Save ') + item.title + ' for offline study'
+        isOpen ? 'Close navigation menu' : 'Open navigation menu'
       );
-      saveBtn.addEventListener('click', function () {
-        handleToggleOfflineSave(item.id);
+      mobileNavDrawer.hidden = !isOpen;
+    }
+
+    if (menuToggleBtn && mobileNavDrawer) {
+      menuToggleBtn.addEventListener('click', function () {
+        var isOpen = menuToggleBtn.getAttribute('aria-expanded') === 'true';
+        setMobileMenuOpen(!isOpen);
       });
 
-      actions.appendChild(previewBtn);
-      actions.appendChild(saveBtn);
-
-      card.appendChild(topDiv);
-      card.appendChild(actions);
-      resourceGrid.appendChild(card);
-    });
-  }
-
-  function handleToggleOfflineSave(resourceId) {
-    var result = Logic.toggleSavedResource(state.savedIds, resourceId);
-    state.savedIds = result.savedIds;
-    persistSavedResources(state.savedIds);
-    updateSavedCounter();
-    renderResources();
-
-    // Also keep Lesson Preview modal button in sync if currently open
-    if (currentPreviewLesson && currentPreviewLesson.id === resourceId) {
-      updateLessonModalSaveButton(resourceId);
-    }
-  }
-
-  // Subject Filter Buttons
-  subjectButtons.forEach(function (button) {
-    button.addEventListener('click', function () {
-      state.activeSubject = button.getAttribute('data-subject') || 'all';
-      subjectButtons.forEach(function (btn) {
-        btn.classList.toggle('active', btn === button);
+      mobileNavDrawer.querySelectorAll('a, button').forEach(function (el) {
+        el.addEventListener('click', function () {
+          setMobileMenuOpen(false);
+        });
       });
-      renderResources();
-    });
-  });
+    }
 
-  // Regional Language Switcher Buttons
-  languageButtons.forEach(function (button) {
-    button.addEventListener('click', function () {
-      state.activeLanguage = button.getAttribute('data-lang') || 'en';
-      languageButtons.forEach(function (btn) {
-        btn.classList.toggle('active', btn === button);
-      });
-      renderResources();
-    });
-  });
+    var navLinks = document.querySelectorAll('.primary-nav .nav-link');
+    var homeSectionEl = document.getElementById('home');
+    var trackedSectionIds = ['home', 'about', 'features', 'contact'];
 
-  // Saved Offline Toggle Button
-  if (savedOnlyBtn) {
-    savedOnlyBtn.addEventListener('click', function () {
-      state.savedOnly = !state.savedOnly;
-      savedOnlyBtn.setAttribute('aria-pressed', String(state.savedOnly));
-      renderResources();
-    });
-  }
-
-  // Reset Filters Button in Empty State
-  if (resetFiltersBtn) {
-    resetFiltersBtn.addEventListener('click', function () {
-      state.activeSubject = 'all';
-      state.savedOnly = false;
-      if (savedOnlyBtn) {
-        savedOnlyBtn.setAttribute('aria-pressed', 'false');
+    // Only run section scroll spy on the Landing Page (index.html)
+    function updateActiveNavLink() {
+      if (!homeSectionEl) {
+        return;
       }
-      subjectButtons.forEach(function (btn) {
-        btn.classList.toggle('active', btn.getAttribute('data-subject') === 'all');
-      });
-      renderResources();
-    });
-  }
+      var scrollPos = window.scrollY + 130;
+      var activeId = 'home';
 
-  // Footer quick-jump links that filter the Learning Hub subject automatically
-  var footerSubjectLinks = document.querySelectorAll('[data-jump-subject]');
-  footerSubjectLinks.forEach(function (link) {
-    link.addEventListener('click', function () {
-      var targetSubject = link.getAttribute('data-jump-subject') || 'all';
-      state.activeSubject = targetSubject;
-      state.savedOnly = false;
-      if (savedOnlyBtn) {
-        savedOnlyBtn.setAttribute('aria-pressed', 'false');
-      }
-      subjectButtons.forEach(function (btn) {
-        btn.classList.toggle('active', btn.getAttribute('data-subject') === targetSubject);
-      });
-      renderResources();
-    });
-  });
-
-  /* ========================================================================
-     4. INTERACTIVE PRACTICE QUIZ
-     ======================================================================== */
-  var quizProgressEl = document.getElementById('quiz-progress');
-  var quizQuestionEl = document.getElementById('quiz-question');
-  var quizOptionsEl = document.getElementById('quiz-options');
-  var quizFeedbackEl = document.getElementById('quiz-feedback');
-  var quizScoreEl = document.getElementById('quiz-score');
-  var quizNextBtn = document.getElementById('quiz-next-btn');
-
-  function renderQuizQuestion() {
-    if (!quizQuestionEl || !quizOptionsEl) {
-      return;
-    }
-
-    var total = QUIZ_QUESTIONS.length;
-    var current = QUIZ_QUESTIONS[state.quizIndex];
-    state.quizAnswered = false;
-
-    quizProgressEl.textContent = 'Question ' + (state.quizIndex + 1) + ' of ' + total;
-    quizQuestionEl.textContent = current.question;
-    quizScoreEl.textContent = 'Score: ' + state.quizScore + ' / ' + total;
-    quizFeedbackEl.hidden = true;
-    quizFeedbackEl.textContent = '';
-    quizNextBtn.hidden = true;
-
-    quizOptionsEl.innerHTML = '';
-
-    current.options.forEach(function (optionText, index) {
-      var optionBtn = document.createElement('button');
-      optionBtn.type = 'button';
-      optionBtn.className = 'quiz-option-btn';
-      optionBtn.textContent = optionText;
-      optionBtn.addEventListener('click', function () {
-        handleQuizOptionSelect(index);
-      });
-      quizOptionsEl.appendChild(optionBtn);
-    });
-  }
-
-  function handleQuizOptionSelect(selectedIndex) {
-    if (state.quizAnswered) {
-      return;
-    }
-    state.quizAnswered = true;
-
-    var current = QUIZ_QUESTIONS[state.quizIndex];
-    var total = QUIZ_QUESTIONS.length;
-    var evaluation = Logic.evaluateQuizAnswer(current, selectedIndex);
-
-    if (evaluation.isCorrect) {
-      state.quizScore += 1;
-    }
-
-    var optionButtons = quizOptionsEl.querySelectorAll('.quiz-option-btn');
-    optionButtons.forEach(function (btn, idx) {
-      btn.disabled = true;
-      if (idx === current.correctIndex) {
-        btn.classList.add('is-correct');
-        btn.textContent = current.options[idx] + ' \u2014 Correct';
-      } else if (idx === selectedIndex && !evaluation.isCorrect) {
-        btn.classList.add('is-wrong');
-        btn.textContent = current.options[idx] + ' \u2014 Try again next time';
-      }
-    });
-
-    quizScoreEl.textContent = 'Score: ' + state.quizScore + ' / ' + total;
-    quizFeedbackEl.textContent =
-      (evaluation.isCorrect ? 'Correct! ' : 'Not quite — ') + current.explanation;
-    quizFeedbackEl.hidden = false;
-
-    quizNextBtn.textContent =
-      state.quizIndex < total - 1 ? 'Next Question' : 'See Final Score';
-    quizNextBtn.hidden = false;
-  }
-
-  function renderQuizSummary() {
-    var total = QUIZ_QUESTIONS.length;
-    quizProgressEl.textContent = 'Practice Complete';
-    quizQuestionEl.textContent =
-      'Great work! You scored ' + state.quizScore + ' out of ' + total + '.';
-    quizOptionsEl.innerHTML = '';
-    quizFeedbackEl.textContent =
-      'Students on RuralRise can retake practice quizzes anytime to master each chapter before school exams.';
-    quizFeedbackEl.hidden = false;
-    quizNextBtn.textContent = 'Retake Quiz';
-    quizNextBtn.hidden = false;
-  }
-
-  if (quizNextBtn) {
-    quizNextBtn.addEventListener('click', function () {
-      if (state.quizIndex < QUIZ_QUESTIONS.length - 1) {
-        state.quizIndex += 1;
-        renderQuizQuestion();
-      } else if (quizNextBtn.textContent === 'See Final Score') {
-        renderQuizSummary();
-      } else {
-        // Retake Quiz
-        state.quizIndex = 0;
-        state.quizScore = 0;
-        renderQuizQuestion();
-      }
-    });
-  }
-
-  /* ========================================================================
-     5. LESSON PREVIEW MODAL
-     ======================================================================== */
-  var lessonModal = document.getElementById('lesson-modal');
-  var closeLessonModalBtn = document.getElementById('close-lesson-modal');
-  var lessonCloseFooterBtn = document.getElementById('lesson-modal-close-btn');
-  var lessonMetaEl = document.getElementById('lesson-modal-meta');
-  var lessonTitleEl = document.getElementById('lesson-modal-title');
-  var lessonRegionalEl = document.getElementById('lesson-modal-regional');
-  var lessonSummaryEl = document.getElementById('lesson-modal-summary');
-  var lessonPointsEl = document.getElementById('lesson-modal-points');
-  var lessonSaveBtn = document.getElementById('lesson-modal-save-btn');
-  var currentPreviewLesson = null;
-
-  function updateLessonModalSaveButton(resourceId) {
-    if (!lessonSaveBtn) {
-      return;
-    }
-    var isSaved = state.savedIds.indexOf(resourceId) !== -1;
-    lessonSaveBtn.textContent = isSaved ? 'Saved Offline' : 'Save Offline';
-  }
-
-  function openLessonModal(lesson) {
-    if (!lessonModal) {
-      return;
-    }
-    currentPreviewLesson = lesson;
-    state.lastFocusedElement = document.activeElement;
-
-    lessonMetaEl.textContent =
-      lesson.subject + ' \u00B7 ' + lesson.grade + ' \u00B7 ' + lesson.format + ' (' + lesson.size + ')';
-    lessonTitleEl.textContent = lesson.title;
-
-    var regionalText =
-      state.activeLanguage !== 'en' && lesson.regional[state.activeLanguage]
-        ? lesson.regional[state.activeLanguage]
-        : '';
-    if (regionalText) {
-      lessonRegionalEl.textContent = regionalText;
-      lessonRegionalEl.hidden = false;
-    } else {
-      lessonRegionalEl.hidden = true;
-    }
-
-    lessonSummaryEl.textContent = lesson.summary;
-    lessonPointsEl.innerHTML = '';
-    lesson.points.forEach(function (point) {
-      var li = document.createElement('li');
-      li.textContent = point;
-      lessonPointsEl.appendChild(li);
-    });
-
-    updateLessonModalSaveButton(lesson.id);
-    lessonModal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    closeLessonModalBtn.focus();
-  }
-
-  function closeLessonModal() {
-    if (!lessonModal || lessonModal.hidden) {
-      return;
-    }
-    lessonModal.hidden = true;
-    currentPreviewLesson = null;
-    document.body.style.overflow = '';
-    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
-      state.lastFocusedElement.focus();
-    }
-  }
-
-  if (closeLessonModalBtn) {
-    closeLessonModalBtn.addEventListener('click', closeLessonModal);
-  }
-  if (lessonCloseFooterBtn) {
-    lessonCloseFooterBtn.addEventListener('click', closeLessonModal);
-  }
-  if (lessonSaveBtn) {
-    lessonSaveBtn.addEventListener('click', function () {
-      if (currentPreviewLesson) {
-        handleToggleOfflineSave(currentPreviewLesson.id);
-      }
-    });
-  }
-  if (lessonModal) {
-    lessonModal.addEventListener('click', function (event) {
-      if (event.target === lessonModal) {
-        closeLessonModal();
-      }
-    });
-  }
-
-  /* ========================================================================
-     6. LOGIN MODAL (STUDENT & TEACHER FRONTEND DEMONSTRATION)
-     ======================================================================== */
-  var loginModal = document.getElementById('login-modal');
-  var closeLoginBtn = document.getElementById('close-login-modal');
-  var openLoginTriggers = document.querySelectorAll('[data-open-login]');
-  var roleTabButtons = document.querySelectorAll('.role-tab');
-  var loginForm = document.getElementById('login-form');
-  var loginEmailInput = document.getElementById('login-email');
-  var loginEmailLabel = document.getElementById('login-email-label');
-  var loginEmailError = document.getElementById('login-email-error');
-  var loginPasswordInput = document.getElementById('login-password');
-  var loginPasswordError = document.getElementById('login-password-error');
-  var togglePasswordBtn = document.getElementById('toggle-password-btn');
-  var loginSubmitBtn = document.getElementById('login-submit-btn');
-
-  var forgotBtn = document.getElementById('forgot-password-btn');
-  var forgotForm = document.getElementById('forgot-form');
-  var resetEmailInput = document.getElementById('reset-email');
-  var resetEmailError = document.getElementById('reset-email-error');
-  var resetSuccessMsg = document.getElementById('reset-success-msg');
-  var backToLoginBtn = document.getElementById('back-to-login-btn');
-
-  var loginSuccessPanel = document.getElementById('login-success-panel');
-  var loginSuccessTitle = document.getElementById('login-success-title');
-  var loginSuccessBody = document.getElementById('login-success-body');
-  var continueToHubBtn = document.getElementById('continue-to-hub-btn');
-
-  var demoSessionBar = document.getElementById('demo-session-bar');
-  var demoSessionText = document.getElementById('demo-session-text');
-  var demoSignoutBtn = document.getElementById('demo-signout-btn');
-  var headerLoginBtn = document.getElementById('open-login-btn');
-
-  function clearLoginErrors() {
-    loginEmailError.textContent = '';
-    loginPasswordError.textContent = '';
-    loginEmailInput.classList.remove('is-invalid');
-    loginPasswordInput.classList.remove('is-invalid');
-    resetEmailError.textContent = '';
-    resetEmailInput.classList.remove('is-invalid');
-  }
-
-  function setLoginRole(role) {
-    state.loginRole = role === 'teacher' ? 'teacher' : 'student';
-
-    roleTabButtons.forEach(function (tab) {
-      var isSelected = tab.getAttribute('data-role') === state.loginRole;
-      tab.classList.toggle('active', isSelected);
-      tab.setAttribute('aria-selected', String(isSelected));
-    });
-
-    if (state.loginRole === 'teacher') {
-      loginEmailLabel.textContent = 'Teacher Email';
-      loginEmailInput.placeholder = 'teacher@ruralrise.edu.in';
-      loginSubmitBtn.textContent = 'Login as Teacher';
-    } else {
-      loginEmailLabel.textContent = 'Student Email';
-      loginEmailInput.placeholder = 'student@ruralrise.edu.in';
-      loginSubmitBtn.textContent = 'Login as Student';
-    }
-
-    clearLoginErrors();
-  }
-
-  function showLoginView(viewName) {
-    var roleTabsContainer = document.querySelector('.role-tabs');
-    loginForm.hidden = viewName !== 'login';
-    forgotForm.hidden = viewName !== 'forgot';
-    loginSuccessPanel.hidden = viewName !== 'success';
-    if (roleTabsContainer) {
-      roleTabsContainer.hidden = viewName !== 'login';
-    }
-  }
-
-  function openLoginModal(initialRole) {
-    if (!loginModal) {
-      return;
-    }
-    state.lastFocusedElement = document.activeElement;
-    setLoginRole(initialRole || 'student');
-    showLoginView('login');
-    resetSuccessMsg.hidden = true;
-    loginModal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    loginEmailInput.focus();
-  }
-
-  function closeLoginModal() {
-    if (!loginModal || loginModal.hidden) {
-      return;
-    }
-    loginModal.hidden = true;
-    document.body.style.overflow = '';
-    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
-      state.lastFocusedElement.focus();
-    }
-  }
-
-  openLoginTriggers.forEach(function (trigger) {
-    trigger.addEventListener('click', function () {
-      var preferredRole = trigger.getAttribute('data-open-login') || 'student';
-      openLoginModal(preferredRole);
-    });
-  });
-
-  if (closeLoginBtn) {
-    closeLoginBtn.addEventListener('click', closeLoginModal);
-  }
-
-  if (loginModal) {
-    loginModal.addEventListener('click', function (event) {
-      if (event.target === loginModal) {
-        closeLoginModal();
-      }
-    });
-  }
-
-  roleTabButtons.forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      setLoginRole(tab.getAttribute('data-role'));
-    });
-  });
-
-  // Show / Hide Password Toggle
-  if (togglePasswordBtn && loginPasswordInput) {
-    togglePasswordBtn.addEventListener('click', function () {
-      var isHidden = loginPasswordInput.type === 'password';
-      loginPasswordInput.type = isHidden ? 'text' : 'password';
-      togglePasswordBtn.textContent = isHidden ? 'Hide' : 'Show';
-      togglePasswordBtn.setAttribute(
-        'aria-label',
-        isHidden ? 'Hide password' : 'Show password'
-      );
-    });
-  }
-
-  // Handle Login Form Submission (Frontend Demonstration)
-  if (loginForm) {
-    loginForm.addEventListener('submit', function (event) {
-      event.preventDefault();
-      clearLoginErrors();
-
-      var validation = Logic.validateLoginForm({
-        email: loginEmailInput.value,
-        password: loginPasswordInput.value,
-      });
-
-      if (!validation.valid) {
-        if (validation.errors.email) {
-          loginEmailError.textContent = validation.errors.email;
-          loginEmailInput.classList.add('is-invalid');
+      trackedSectionIds.forEach(function (id) {
+        var sectionEl = document.getElementById(id);
+        if (sectionEl && sectionEl.offsetTop <= scrollPos) {
+          activeId = id;
         }
-        if (validation.errors.password) {
-          loginPasswordError.textContent = validation.errors.password;
-          loginPasswordInput.classList.add('is-invalid');
+      });
+
+      navLinks.forEach(function (link) {
+        var href = link.getAttribute('href') || '';
+        var isHashLink = href.indexOf('#') === 0;
+        var hrefId = isHashLink ? href.replace('#', '') : '';
+        link.classList.toggle('active', isHashLink && hrefId === activeId);
+      });
+    }
+
+    if (homeSectionEl) {
+      window.addEventListener('scroll', updateActiveNavLink, { passive: true });
+      updateActiveNavLink();
+    }
+
+    /* ----------------------------------------------------------------------
+       7. LEARNING HUB RENDERING (LANGUAGE, CLASS, SUBJECT, PROGRESS, VIDEO, NOTES)
+       ---------------------------------------------------------------------- */
+    var langPillButtons = document.querySelectorAll('.lang-pill-btn');
+    var classCardButtons = document.querySelectorAll('.class-card-btn');
+    var subjectPillButtons = document.querySelectorAll('.subject-pill-btn');
+
+    var hubBreadcrumbHomeEl = document.getElementById('hub-breadcrumb-home');
+    var hubBreadcrumbCurrentEl = document.getElementById('hub-breadcrumb-current');
+    var hubKickerEl = document.getElementById('hub-kicker');
+    var hubTitleEl = document.getElementById('hub-title');
+    var hubSubtitleEl = document.getElementById('hub-subtitle');
+    var hubLangLabelEl = document.getElementById('hub-lang-label');
+    var hubStep1LabelEl = document.getElementById('hub-step1-label');
+    var hubStep2LabelEl = document.getElementById('hub-step2-label');
+    var hubStep3LabelEl = document.getElementById('hub-step3-label');
+
+    var activeSubjectHeadingEl = document.getElementById('active-subject-heading');
+    var openChapterQuizBtn = document.getElementById('open-chapter-quiz-btn');
+    var progressStatusTextEl = document.getElementById('progress-status-text');
+    var progressSavedHintEl = document.getElementById('progress-saved-hint');
+    var progressBarEl = document.getElementById('subject-progress-bar');
+    var progressFillEl = document.getElementById('subject-progress-fill');
+
+    var videoPlaceholderEl = document.getElementById('video-placeholder');
+    var videoIframeWrapEl = document.getElementById('video-iframe-wrap');
+    var youtubeIframeEl = document.getElementById('lesson-youtube-iframe');
+    var playerReadyKickerEl = document.getElementById('player-ready-kicker');
+    var playerReadyTitleEl = document.getElementById('player-ready-title');
+    var playFirstLessonBtn = document.getElementById('play-first-lesson-btn');
+    var activeVideoMetaEl = document.getElementById('active-video-meta');
+    var activeVideoTitleEl = document.getElementById('active-video-title');
+    var activeVideoDescEl = document.getElementById('active-video-desc');
+
+    var lessonListHeadingEl = document.getElementById('lesson-list-heading');
+    var lessonListCountEl = document.getElementById('lesson-list-count');
+    var videoLessonListEl = document.getElementById('video-lesson-list');
+
+    var notesKickerEl = document.getElementById('notes-kicker');
+    var notesSectionTitleEl = document.getElementById('notes-section-title');
+    var notesSectionDescEl = document.getElementById('notes-section-desc');
+    var bandwidthNoteEl = document.getElementById('bandwidth-note');
+    var revisionNotesGridEl = document.getElementById('revision-notes-grid');
+
+    /**
+     * Translates static headings, class cards, and subject pills using HUB_TRANSLATIONS.
+     */
+    function applyLanguageTranslations() {
+      var t = HUB_TRANSLATIONS[state.lang];
+
+      if (hubBreadcrumbHomeEl) hubBreadcrumbHomeEl.textContent = t.breadcrumbHome;
+      if (hubBreadcrumbCurrentEl) hubBreadcrumbCurrentEl.textContent = t.breadcrumbCurrent;
+      if (hubKickerEl) hubKickerEl.textContent = t.kicker;
+      if (hubTitleEl) hubTitleEl.textContent = t.title;
+      if (hubSubtitleEl) hubSubtitleEl.textContent = t.subtitle;
+      if (hubLangLabelEl) hubLangLabelEl.textContent = t.langLabel;
+      if (hubStep1LabelEl) hubStep1LabelEl.textContent = t.step1Label;
+      if (hubStep2LabelEl) hubStep2LabelEl.textContent = t.step2Label;
+      if (hubStep3LabelEl) hubStep3LabelEl.textContent = t.step3Label;
+      if (openChapterQuizBtn) openChapterQuizBtn.textContent = t.takeQuizBtn;
+      if (progressSavedHintEl) progressSavedHintEl.textContent = t.progressSavedHint;
+      if (playerReadyKickerEl) playerReadyKickerEl.textContent = t.playerReadyKicker;
+      if (playerReadyTitleEl) playerReadyTitleEl.textContent = t.playerReadyTitle;
+      if (playFirstLessonBtn) playFirstLessonBtn.textContent = t.watchFirstLesson;
+      if (lessonListHeadingEl) lessonListHeadingEl.textContent = t.lessonListHeading;
+      if (notesKickerEl) notesKickerEl.textContent = t.notesKicker;
+      if (notesSectionTitleEl) notesSectionTitleEl.textContent = t.notesTitle;
+      if (notesSectionDescEl) notesSectionDescEl.textContent = t.notesDesc;
+      if (bandwidthNoteEl) bandwidthNoteEl.textContent = t.bandwidthNote;
+
+      // Translate Class 6 - Class 10 buttons
+      classCardButtons.forEach(function (btn) {
+        var classNum = btn.getAttribute('data-class');
+        var labelEl = btn.querySelector('[data-class-label]');
+        var metaEl = btn.querySelector('[data-class-meta]');
+        if (labelEl) {
+          labelEl.textContent = t.classPrefix + ' ' + classNum;
+        }
+        if (metaEl && t.classMeta[classNum]) {
+          metaEl.textContent = t.classMeta[classNum];
+        }
+      });
+
+      // Translate Subject Pills
+      subjectPillButtons.forEach(function (btn) {
+        var subj = btn.getAttribute('data-subject');
+        if (t.subjects[subj]) {
+          btn.textContent = t.subjects[subj];
+        }
+      });
+
+      // Keep language pill active states synced
+      langPillButtons.forEach(function (btn) {
+        var isCurrent = btn.getAttribute('data-lang') === state.lang;
+        btn.classList.toggle('active', isCurrent);
+        btn.setAttribute('aria-pressed', String(isCurrent));
+      });
+    }
+
+    /**
+     * Updates the animated Subject Completion Progress Bar for the active Class + Subject.
+     */
+    function updateSubjectProgressUI(lessons) {
+      var t = HUB_TRANSLATIONS[state.lang];
+      var stats = RuralRiseLogic.calculateSubjectProgress(
+        lessons,
+        state.completedLessonIds
+      );
+
+      if (progressStatusTextEl) {
+        progressStatusTextEl.textContent = t.formatProgress(
+          stats.completed,
+          stats.total,
+          stats.percent
+        );
+      }
+      if (progressFillEl) {
+        progressFillEl.style.width = stats.percent + '%';
+      }
+      if (progressBarEl) {
+        progressBarEl.setAttribute('aria-valuenow', String(stats.percent));
+      }
+    }
+
+    /**
+     * Loads a selected chapter lesson inside the embedded 16:9 YouTube player.
+     */
+    function loadLessonInPlayer(lesson) {
+      if (!lesson) {
+        return;
+      }
+      var t = HUB_TRANSLATIONS[state.lang];
+      state.activeVideoLessonId = lesson.id;
+
+      if (videoPlaceholderEl) {
+        videoPlaceholderEl.hidden = true;
+      }
+      if (videoIframeWrapEl) {
+        videoIframeWrapEl.hidden = false;
+      }
+      if (youtubeIframeEl) {
+        youtubeIframeEl.setAttribute('src', lesson.videoUrl);
+        youtubeIframeEl.setAttribute(
+          'title',
+          (state.lang === 'kn' ? lesson.knTitle : lesson.enTitle) + ' — RuralRise'
+        );
+      }
+
+      updateActiveVideoCaption(lesson);
+      renderVideoLessonList();
+    }
+
+    /**
+     * Updates the video title & description beneath the 16:9 player.
+     */
+    function updateActiveVideoCaption(lesson) {
+      var t = HUB_TRANSLATIONS[state.lang];
+      var subjectDisplay = t.subjects[state.selectedSubject] || state.selectedSubject;
+
+      if (!lesson) {
+        if (activeVideoMetaEl) {
+          activeVideoMetaEl.textContent =
+            t.classPrefix + ' ' + state.selectedClass + ' \u00B7 ' + subjectDisplay;
+        }
+        if (activeVideoTitleEl) {
+          activeVideoTitleEl.textContent = t.playerReadyTitle;
+        }
+        if (activeVideoDescEl) {
+          activeVideoDescEl.textContent = t.subtitle;
         }
         return;
       }
 
-      var roleLabel = state.loginRole === 'teacher' ? 'Teacher' : 'Student';
-      var cleanEmail = loginEmailInput.value.trim();
-
-      loginSuccessTitle.textContent = roleLabel + ' Demo Login Complete';
-      loginSuccessBody.textContent =
-        'Signed in as ' +
-        cleanEmail +
-        ' (' +
-        roleLabel +
-        ' Demo). This is a frontend preview with no backend authentication.';
-
-      // Update header notice bar so login state is visibly reflected on page
-      if (demoSessionBar && demoSessionText) {
-        demoSessionText.textContent =
-          'Frontend Demo Active: Signed in as ' + roleLabel + ' (' + cleanEmail + ')';
-        demoSessionBar.hidden = false;
+      if (activeVideoMetaEl) {
+        activeVideoMetaEl.textContent =
+          t.chapterPrefix +
+          ' ' +
+          lesson.chapterNum +
+          ' \u00B7 ' +
+          lesson.duration +
+          ' \u00B7 ' +
+          subjectDisplay;
       }
-      if (headerLoginBtn) {
-        headerLoginBtn.textContent = roleLabel + ' Demo';
+      if (activeVideoTitleEl) {
+        activeVideoTitleEl.textContent =
+          state.lang === 'kn' ? lesson.knTitle : lesson.enTitle;
+      }
+      if (activeVideoDescEl) {
+        activeVideoDescEl.textContent =
+          state.lang === 'kn' ? lesson.knDesc : lesson.enDesc;
+      }
+    }
+
+    /**
+     * Resets the video player back to the lightweight preview poster when switching Class/Subject.
+     */
+    function resetVideoPlayerToReadyState(firstLesson) {
+      state.activeVideoLessonId = null;
+      if (youtubeIframeEl) {
+        youtubeIframeEl.setAttribute('src', '');
+      }
+      if (videoIframeWrapEl) {
+        videoIframeWrapEl.hidden = true;
+      }
+      if (videoPlaceholderEl) {
+        videoPlaceholderEl.hidden = false;
+      }
+      updateActiveVideoCaption(firstLesson || null);
+    }
+
+    /**
+     * Renders the Chapter Video Lesson List and checkboxes for the active Class + Subject.
+     */
+    function renderVideoLessonList() {
+      if (!videoLessonListEl) {
+        return;
+      }
+      var t = HUB_TRANSLATIONS[state.lang];
+      var lessons = getLessonsForSelection(state.selectedClass, state.selectedSubject);
+      var subjectDisplay = t.subjects[state.selectedSubject] || state.selectedSubject;
+
+      if (activeSubjectHeadingEl) {
+        activeSubjectHeadingEl.textContent =
+          t.classPrefix + ' ' + state.selectedClass + ' \u00B7 ' + subjectDisplay;
+      }
+      if (lessonListCountEl) {
+        lessonListCountEl.textContent = lessons.length + ' ' + t.lessonsCountSuffix;
       }
 
-      loginForm.reset();
-      showLoginView('success');
-    });
-  }
+      updateSubjectProgressUI(lessons);
 
-  // Demo Sign Out button
-  if (demoSignoutBtn) {
-    demoSignoutBtn.addEventListener('click', function () {
-      if (demoSessionBar) {
-        demoSessionBar.hidden = true;
+      // Update caption if a lesson is currently loaded in the player
+      if (state.activeVideoLessonId) {
+        var playingLesson = lessons.find(function (l) {
+          return l.id === state.activeVideoLessonId;
+        });
+        if (playingLesson) {
+          updateActiveVideoCaption(playingLesson);
+        }
+      } else if (lessons[0]) {
+        updateActiveVideoCaption(lessons[0]);
       }
-      if (headerLoginBtn) {
-        headerLoginBtn.textContent = 'Login';
+
+      videoLessonListEl.innerHTML = '';
+
+      lessons.forEach(function (lesson) {
+        var isPlaying = state.activeVideoLessonId === lesson.id;
+        var isCompleted = state.completedLessonIds.indexOf(lesson.id) !== -1;
+        var titleText = state.lang === 'kn' ? lesson.knTitle : lesson.enTitle;
+        var descText = state.lang === 'kn' ? lesson.knDesc : lesson.enDesc;
+
+        var li = document.createElement('li');
+        li.className =
+          'lesson-item' +
+          (isPlaying ? ' is-playing' : '') +
+          (isCompleted ? ' is-completed' : '');
+
+        var infoDiv = document.createElement('div');
+
+        var metaP = document.createElement('p');
+        metaP.className = 'lesson-item-meta';
+        metaP.textContent =
+          t.chapterPrefix + ' ' + lesson.chapterNum + ' \u00B7 ' + lesson.duration;
+        infoDiv.appendChild(metaP);
+
+        var titleH5 = document.createElement('h5');
+        titleH5.className = 'lesson-item-title';
+        titleH5.textContent = titleText;
+        infoDiv.appendChild(titleH5);
+
+        var descP = document.createElement('p');
+        descP.className = 'lesson-item-desc';
+        descP.textContent = descText;
+        infoDiv.appendChild(descP);
+
+        var controlsDiv = document.createElement('div');
+        controlsDiv.className = 'lesson-item-controls';
+
+        // Watch Lesson Button (loads YouTube video inside the embedded 16:9 player)
+        var watchBtn = document.createElement('button');
+        watchBtn.type = 'button';
+        watchBtn.className = 'watch-lesson-btn' + (isPlaying ? ' is-playing' : '');
+        watchBtn.textContent = isPlaying ? t.nowPlaying : t.watchLesson;
+        watchBtn.setAttribute(
+          'aria-label',
+          (isPlaying ? t.nowPlaying : t.watchLesson) + ': ' + titleText
+        );
+        watchBtn.addEventListener('click', function () {
+          loadLessonInPlayer(lesson);
+        });
+
+        // Mark as Completed Checkbox (persisted in localStorage)
+        var checkboxId = 'complete-' + lesson.id;
+        var labelEl = document.createElement('label');
+        labelEl.className = 'lesson-complete-label';
+        labelEl.setAttribute('for', checkboxId);
+
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = checkboxId;
+        checkbox.className = 'lesson-complete-checkbox';
+        checkbox.checked = isCompleted;
+        checkbox.addEventListener('change', function () {
+          state.completedLessonIds = RuralRiseLogic.toggleCompletedLesson(
+            state.completedLessonIds,
+            lesson.id,
+            checkbox.checked
+          );
+          saveCompletedLessons(state.completedLessonIds);
+          li.classList.toggle('is-completed', checkbox.checked);
+          labelSpan.textContent = checkbox.checked ? t.completedLabel : t.markCompleted;
+          updateSubjectProgressUI(lessons);
+        });
+
+        var labelSpan = document.createElement('span');
+        labelSpan.textContent = isCompleted ? t.completedLabel : t.markCompleted;
+
+        labelEl.appendChild(checkbox);
+        labelEl.appendChild(labelSpan);
+
+        controlsDiv.appendChild(watchBtn);
+        controlsDiv.appendChild(labelEl);
+
+        li.appendChild(infoDiv);
+        li.appendChild(controlsDiv);
+        videoLessonListEl.appendChild(li);
+      });
+    }
+
+    /**
+     * Renders the 3 Lightweight Revision Notes & Formula Cards for the active subject.
+     */
+    function renderRevisionNotes() {
+      if (!revisionNotesGridEl) {
+        return;
       }
-    });
-  }
+      var t = HUB_TRANSLATIONS[state.lang];
+      var subjectDisplay = t.subjects[state.selectedSubject] || state.selectedSubject;
+      var notesList =
+        REVISION_NOTES_BY_SUBJECT[state.selectedSubject] ||
+        REVISION_NOTES_BY_SUBJECT.Mathematics;
 
-  // Continue to Learning Hub after Demo Login
-  if (continueToHubBtn) {
-    continueToHubBtn.addEventListener('click', function () {
-      closeLoginModal();
-      var hubSection = document.getElementById('learning-hub');
-      if (hubSection) {
-        hubSection.scrollIntoView({ behavior: 'smooth' });
+      revisionNotesGridEl.innerHTML = '';
+
+      notesList.forEach(function (note) {
+        var card = document.createElement('article');
+        card.className = 'revision-note-card';
+
+        var topDiv = document.createElement('div');
+
+        var metaP = document.createElement('p');
+        metaP.className = 'revision-note-meta';
+        metaP.textContent =
+          t.classPrefix + ' ' + state.selectedClass + ' \u00B7 ' + subjectDisplay;
+        topDiv.appendChild(metaP);
+
+        var titleH4 = document.createElement('h4');
+        titleH4.className = 'revision-note-title';
+        titleH4.textContent = state.lang === 'kn' ? note.knTitle : note.enTitle;
+        topDiv.appendChild(titleH4);
+
+        var summaryP = document.createElement('p');
+        summaryP.className = 'revision-note-summary';
+        summaryP.textContent = state.lang === 'kn' ? note.knSummary : note.enSummary;
+        topDiv.appendChild(summaryP);
+
+        var formulaDiv = document.createElement('div');
+        formulaDiv.className = 'revision-note-formula-preview';
+        formulaDiv.textContent = state.lang === 'kn' ? note.knFormula : note.enFormula;
+        topDiv.appendChild(formulaDiv);
+
+        var readBtn = document.createElement('button');
+        readBtn.type = 'button';
+        readBtn.className = 'btn btn-outline btn-sm';
+        readBtn.textContent = t.readQuickNotes;
+        readBtn.setAttribute(
+          'aria-label',
+          t.readQuickNotes + ': ' + (state.lang === 'kn' ? note.knTitle : note.enTitle)
+        );
+        readBtn.addEventListener('click', function () {
+          openNotesModal(note);
+        });
+
+        card.appendChild(topDiv);
+        card.appendChild(readBtn);
+        revisionNotesGridEl.appendChild(card);
+      });
+    }
+
+    /**
+     * Re-renders the entire Learning Hub UI cleanly.
+     */
+    function renderLearningHub() {
+      applyLanguageTranslations();
+      renderVideoLessonList();
+      renderRevisionNotes();
+    }
+
+    // Wire English <-> Kannada Language Toggle
+    langPillButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextLang = btn.getAttribute('data-lang') === 'kn' ? 'kn' : 'en';
+        if (nextLang !== state.lang) {
+          state.lang = nextLang;
+          renderLearningHub();
+        }
+      });
+    });
+
+    // Wire Step 1: Class 6 - Class 10 Selector
+    classCardButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextClass = btn.getAttribute('data-class') || '6';
+        state.selectedClass = nextClass;
+
+        classCardButtons.forEach(function (cardBtn) {
+          var isSelected = cardBtn.getAttribute('data-class') === nextClass;
+          cardBtn.classList.toggle('active', isSelected);
+          cardBtn.setAttribute('aria-pressed', String(isSelected));
+        });
+
+        var lessons = getLessonsForSelection(state.selectedClass, state.selectedSubject);
+        resetVideoPlayerToReadyState(lessons[0]);
+        renderLearningHub();
+      });
+    });
+
+    // Wire Step 2: Subject Selector Pills
+    function selectSubject(subjectName) {
+      state.selectedSubject = subjectName;
+      subjectPillButtons.forEach(function (pillBtn) {
+        var isSelected = pillBtn.getAttribute('data-subject') === subjectName;
+        pillBtn.classList.toggle('active', isSelected);
+        pillBtn.setAttribute('aria-pressed', String(isSelected));
+      });
+      var lessons = getLessonsForSelection(state.selectedClass, state.selectedSubject);
+      resetVideoPlayerToReadyState(lessons[0]);
+      renderLearningHub();
+    }
+
+    subjectPillButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextSubject = btn.getAttribute('data-subject') || 'Mathematics';
+        selectSubject(nextSubject);
+      });
+    });
+
+    // Wire "Watch First Lesson" button inside the 16:9 video placeholder
+    if (playFirstLessonBtn) {
+      playFirstLessonBtn.addEventListener('click', function () {
+        var lessons = getLessonsForSelection(state.selectedClass, state.selectedSubject);
+        if (lessons[0]) {
+          loadLessonInPlayer(lessons[0]);
+        }
+      });
+    }
+
+    // Wire Footer subject jump links when already on learning-hub.html
+    document.querySelectorAll('[data-jump-subject]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        var hubWorkspace = document.getElementById('hub-lessons-workspace');
+        var targetSubject = link.getAttribute('data-jump-subject');
+        if (hubWorkspace && targetSubject) {
+          event.preventDefault();
+          selectSubject(targetSubject);
+          hubWorkspace.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    /* ----------------------------------------------------------------------
+       8. BILINGUAL QUICK REVISION NOTES MODAL (English + Kannada Side by Side)
+       ---------------------------------------------------------------------- */
+    var notesModal = document.getElementById('notes-modal');
+    var closeNotesModalBtn = document.getElementById('close-notes-modal');
+    var notesModalCloseFooterBtn = document.getElementById('notes-modal-close-btn');
+    var notesModalMetaEl = document.getElementById('notes-modal-meta');
+    var notesModalTitleEl = document.getElementById('notes-modal-title');
+    var notesModalKnTitleEl = document.getElementById('notes-modal-kn-title');
+    var notesModalEnSummaryEl = document.getElementById('notes-modal-en-summary');
+    var notesModalEnPointsEl = document.getElementById('notes-modal-en-points');
+    var notesModalEnFormulaEl = document.getElementById('notes-modal-en-formula');
+    var notesModalKnSummaryEl = document.getElementById('notes-modal-kn-summary');
+    var notesModalKnPointsEl = document.getElementById('notes-modal-kn-points');
+    var notesModalKnFormulaEl = document.getElementById('notes-modal-kn-formula');
+
+    function openNotesModal(note) {
+      if (!notesModal || !note) {
+        return;
       }
-    });
-  }
+      var t = HUB_TRANSLATIONS[state.lang];
+      state.currentNoteCard = note;
+      state.lastFocusedElement = document.activeElement;
 
-  // Forgot Password Demo Flow
-  if (forgotBtn) {
-    forgotBtn.addEventListener('click', function () {
-      clearLoginErrors();
-      resetSuccessMsg.hidden = true;
-      showLoginView('forgot');
-      resetEmailInput.focus();
-    });
-  }
+      notesModalMetaEl.textContent =
+        'Class ' +
+        state.selectedClass +
+        ' \u00B7 ' +
+        state.selectedSubject +
+        ' / ' +
+        HUB_TRANSLATIONS.kn.subjects[state.selectedSubject];
+      notesModalTitleEl.textContent = note.enTitle;
+      notesModalKnTitleEl.textContent = note.knTitle;
 
-  if (backToLoginBtn) {
-    backToLoginBtn.addEventListener('click', function () {
-      clearLoginErrors();
-      showLoginView('login');
-      loginEmailInput.focus();
-    });
-  }
+      notesModalEnSummaryEl.textContent = note.enSummary;
+      notesModalEnFormulaEl.textContent = note.enFormula;
+      notesModalEnPointsEl.innerHTML = '';
+      note.enPoints.forEach(function (pt) {
+        var li = document.createElement('li');
+        li.textContent = pt;
+        notesModalEnPointsEl.appendChild(li);
+      });
 
-  if (forgotForm) {
-    forgotForm.addEventListener('submit', function (event) {
-      event.preventDefault();
+      notesModalKnSummaryEl.textContent = note.knSummary;
+      notesModalKnFormulaEl.textContent = note.knFormula;
+      notesModalKnPointsEl.innerHTML = '';
+      note.knPoints.forEach(function (pt) {
+        var li = document.createElement('li');
+        li.textContent = pt;
+        notesModalKnPointsEl.appendChild(li);
+      });
+
+      if (notesModalCloseFooterBtn) {
+        notesModalCloseFooterBtn.textContent = t.closeNotes;
+      }
+
+      notesModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      closeNotesModalBtn.focus();
+    }
+
+    function closeNotesModal() {
+      if (!notesModal || notesModal.hidden) {
+        return;
+      }
+      notesModal.hidden = true;
+      document.body.style.overflow = '';
+      if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+        state.lastFocusedElement.focus();
+      }
+    }
+
+    if (closeNotesModalBtn) {
+      closeNotesModalBtn.addEventListener('click', closeNotesModal);
+    }
+    if (notesModalCloseFooterBtn) {
+      notesModalCloseFooterBtn.addEventListener('click', closeNotesModal);
+    }
+    if (notesModal) {
+      notesModal.addEventListener('click', function (event) {
+        if (event.target === notesModal) {
+          closeNotesModal();
+        }
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       9. INTERACTIVE 5-QUESTION CHAPTER QUIZ MODAL
+       ---------------------------------------------------------------------- */
+    var quizModal = document.getElementById('quiz-modal');
+    var closeQuizModalBtn = document.getElementById('close-quiz-modal');
+    var quizModalCloseFooterBtn = document.getElementById('quiz-modal-close-btn');
+    var quizModalMetaEl = document.getElementById('quiz-modal-meta');
+    var quizModalTitleEl = document.getElementById('quiz-modal-title');
+    var quizModalSubtitleEl = document.getElementById('quiz-modal-subtitle');
+    var quizResultBannerEl = document.getElementById('quiz-result-banner');
+    var quizResultScoreEl = document.getElementById('quiz-result-score');
+    var quizResultMessageEl = document.getElementById('quiz-result-message');
+    var quizValidationAlertEl = document.getElementById('quiz-validation-alert');
+    var chapterQuizForm = document.getElementById('chapter-quiz-form');
+    var chapterQuizListEl = document.getElementById('chapter-quiz-list');
+    var submitQuizBtn = document.getElementById('submit-quiz-btn');
+    var retryQuizBtn = document.getElementById('retry-quiz-btn');
+
+    function getActiveQuizQuestions() {
+      return CHAPTER_QUIZZES[state.selectedSubject] || CHAPTER_QUIZZES.Mathematics;
+    }
+
+    function renderChapterQuizQuestions() {
+      var t = HUB_TRANSLATIONS[state.lang];
+      var subjectDisplay = t.subjects[state.selectedSubject] || state.selectedSubject;
+      var questions = getActiveQuizQuestions();
+
+      state.quizSubmitted = false;
+      quizResultBannerEl.hidden = true;
+      quizValidationAlertEl.hidden = true;
+      submitQuizBtn.hidden = false;
+      submitQuizBtn.textContent = t.submitQuiz;
+      retryQuizBtn.hidden = true;
+      retryQuizBtn.textContent = t.retryQuiz;
+      quizModalCloseFooterBtn.textContent = t.closeBtn;
+
+      quizModalMetaEl.textContent = t.quizModalMeta;
+      quizModalTitleEl.textContent =
+        t.classPrefix + ' ' + state.selectedClass + ' \u00B7 ' + subjectDisplay;
+      quizModalSubtitleEl.textContent = t.quizSubtitle;
+
+      chapterQuizListEl.innerHTML = '';
+
+      questions.forEach(function (q, qIndex) {
+        var li = document.createElement('li');
+        li.className = 'quiz-q-card';
+        li.setAttribute('data-q-index', String(qIndex));
+
+        var promptP = document.createElement('p');
+        promptP.className = 'quiz-q-prompt';
+        promptP.textContent =
+          (qIndex + 1) + '. ' + (state.lang === 'kn' ? q.knQ : q.enQ);
+        li.appendChild(promptP);
+
+        var optionsDiv = document.createElement('div');
+        optionsDiv.className = 'quiz-q-options';
+        optionsDiv.setAttribute('role', 'radiogroup');
+        optionsDiv.setAttribute('aria-label', 'Question ' + (qIndex + 1));
+
+        var optionTexts = state.lang === 'kn' ? q.knOptions : q.enOptions;
+        optionTexts.forEach(function (optText, optIndex) {
+          var label = document.createElement('label');
+          label.className = 'quiz-choice-label';
+          label.setAttribute('data-opt-index', String(optIndex));
+
+          var leftSpan = document.createElement('span');
+          leftSpan.className = 'quiz-choice-left';
+
+          var radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'quiz-q-' + qIndex;
+          radio.value = String(optIndex);
+
+          var textSpan = document.createElement('span');
+          textSpan.textContent = optText;
+
+          leftSpan.appendChild(radio);
+          leftSpan.appendChild(textSpan);
+
+          var tagSpan = document.createElement('span');
+          tagSpan.className = 'quiz-choice-tag';
+          tagSpan.setAttribute('aria-hidden', 'true');
+
+          label.appendChild(leftSpan);
+          label.appendChild(tagSpan);
+          optionsDiv.appendChild(label);
+        });
+
+        var expDiv = document.createElement('div');
+        expDiv.className = 'quiz-q-explanation';
+        expDiv.hidden = true;
+
+        li.appendChild(optionsDiv);
+        li.appendChild(expDiv);
+        chapterQuizListEl.appendChild(li);
+      });
+    }
+
+    function openQuizModal() {
+      if (!quizModal) {
+        return;
+      }
+      state.lastFocusedElement = document.activeElement;
+      renderChapterQuizQuestions();
+      quizModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      closeQuizModalBtn.focus();
+    }
+
+    function closeQuizModal() {
+      if (!quizModal || quizModal.hidden) {
+        return;
+      }
+      quizModal.hidden = true;
+      document.body.style.overflow = '';
+      if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+        state.lastFocusedElement.focus();
+      }
+    }
+
+    if (openChapterQuizBtn) {
+      openChapterQuizBtn.addEventListener('click', openQuizModal);
+    }
+    if (closeQuizModalBtn) {
+      closeQuizModalBtn.addEventListener('click', closeQuizModal);
+    }
+    if (quizModalCloseFooterBtn) {
+      quizModalCloseFooterBtn.addEventListener('click', closeQuizModal);
+    }
+    if (quizModal) {
+      quizModal.addEventListener('click', function (event) {
+        if (event.target === quizModal) {
+          closeQuizModal();
+        }
+      });
+    }
+
+    // Handle Submit Quiz: validate all 5 answered, score, highlight green/red, show explanations
+    if (chapterQuizForm) {
+      chapterQuizForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (state.quizSubmitted) {
+          return;
+        }
+
+        var t = HUB_TRANSLATIONS[state.lang];
+        var questions = getActiveQuizQuestions();
+        var selectedMap = {};
+
+        questions.forEach(function (_q, qIndex) {
+          var checkedRadio = chapterQuizForm.querySelector(
+            'input[name="quiz-q-' + qIndex + '"]:checked'
+          );
+          if (checkedRadio) {
+            selectedMap[qIndex] = parseInt(checkedRadio.value, 10);
+          }
+        });
+
+        var result = RuralRiseLogic.gradeChapterQuiz(questions, selectedMap);
+
+        if (!result.complete) {
+          quizValidationAlertEl.textContent = t.unansweredAlert(result.unansweredCount);
+          quizValidationAlertEl.hidden = false;
+          return;
+        }
+
+        quizValidationAlertEl.hidden = true;
+        state.quizSubmitted = true;
+
+        // Show Score Result Banner
+        quizResultScoreEl.textContent = t.quizScoreTitle(
+          result.score,
+          result.total,
+          result.percent
+        );
+        quizResultMessageEl.textContent =
+          result.score >= 4 ? t.quizGreatMsg : t.quizKeepGoingMsg;
+        quizResultBannerEl.hidden = false;
+
+        // Highlight each question's correct answer in green & wrong chosen answer in soft red
+        result.details.forEach(function (detail) {
+          var qCard = chapterQuizListEl.querySelector(
+            '[data-q-index="' + detail.questionIndex + '"]'
+          );
+          if (!qCard) {
+            return;
+          }
+
+          var labels = qCard.querySelectorAll('.quiz-choice-label');
+          labels.forEach(function (label) {
+            var optIdx = parseInt(label.getAttribute('data-opt-index'), 10);
+            var radio = label.querySelector('input[type="radio"]');
+            var tagSpan = label.querySelector('.quiz-choice-tag');
+            if (radio) {
+              radio.disabled = true;
+            }
+
+            if (optIdx === detail.correctIndex) {
+              label.classList.add('choice-correct');
+              if (tagSpan) tagSpan.textContent = t.correctTag;
+            } else if (optIdx === detail.selectedIndex && !detail.isCorrect) {
+              label.classList.add('choice-wrong');
+              if (tagSpan) tagSpan.textContent = t.wrongTag;
+            }
+          });
+
+          var qObj = questions[detail.questionIndex];
+          var expDiv = qCard.querySelector('.quiz-q-explanation');
+          if (expDiv) {
+            expDiv.textContent = state.lang === 'kn' ? qObj.knExp : qObj.enExp;
+            expDiv.hidden = false;
+          }
+        });
+
+        submitQuizBtn.hidden = true;
+        retryQuizBtn.hidden = false;
+        var quizDialogEl = quizModal.querySelector('.quiz-dialog');
+        if (quizDialogEl) {
+          quizDialogEl.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+
+    // Handle Retry Quiz: cleanly reset all selections, highlights, and score
+    if (retryQuizBtn) {
+      retryQuizBtn.addEventListener('click', function () {
+        renderChapterQuizQuestions();
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       10. LOGIN MODAL (STUDENT & TEACHER FRONTEND DEMONSTRATION)
+       ---------------------------------------------------------------------- */
+    var loginModal = document.getElementById('login-modal');
+    var closeLoginBtn = document.getElementById('close-login-modal');
+    var openLoginTriggers = document.querySelectorAll('[data-open-login]');
+    var roleTabButtons = document.querySelectorAll('.role-tab');
+    var loginForm = document.getElementById('login-form');
+    var loginEmailInput = document.getElementById('login-email');
+    var loginEmailLabel = document.getElementById('login-email-label');
+    var loginEmailError = document.getElementById('login-email-error');
+    var loginPasswordInput = document.getElementById('login-password');
+    var loginPasswordError = document.getElementById('login-password-error');
+    var togglePasswordBtn = document.getElementById('toggle-password-btn');
+    var loginSubmitBtn = document.getElementById('login-submit-btn');
+
+    var forgotBtn = document.getElementById('forgot-password-btn');
+    var forgotForm = document.getElementById('forgot-form');
+    var resetEmailInput = document.getElementById('reset-email');
+    var resetEmailError = document.getElementById('reset-email-error');
+    var resetSuccessMsg = document.getElementById('reset-success-msg');
+    var backToLoginBtn = document.getElementById('back-to-login-btn');
+
+    var loginSuccessPanel = document.getElementById('login-success-panel');
+    var loginSuccessTitle = document.getElementById('login-success-title');
+    var loginSuccessBody = document.getElementById('login-success-body');
+    var continueToHubBtn = document.getElementById('continue-to-hub-btn');
+
+    var demoSessionBar = document.getElementById('demo-session-bar');
+    var demoSessionText = document.getElementById('demo-session-text');
+    var demoSignoutBtn = document.getElementById('demo-signout-btn');
+    var headerLoginBtn = document.getElementById('open-login-btn');
+
+    function clearLoginErrors() {
+      loginEmailError.textContent = '';
+      loginPasswordError.textContent = '';
+      loginEmailInput.classList.remove('is-invalid');
+      loginPasswordInput.classList.remove('is-invalid');
       resetEmailError.textContent = '';
       resetEmailInput.classList.remove('is-invalid');
-
-      var email = resetEmailInput.value.trim();
-      if (!Logic.isValidEmail(email)) {
-        resetEmailError.textContent = 'Please enter a valid email address.';
-        resetEmailInput.classList.add('is-invalid');
-        return;
-      }
-
-      resetSuccessMsg.textContent =
-        'Demo notice: A password reset link would be sent to ' +
-        email +
-        ' in a live deployment.';
-      resetSuccessMsg.hidden = false;
-      forgotForm.reset();
-    });
-  }
-
-  // Close open modals or mobile menu with Escape key
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') {
-      if (loginModal && !loginModal.hidden) {
-        closeLoginModal();
-      }
-      if (lessonModal && !lessonModal.hidden) {
-        closeLessonModal();
-      }
-      if (menuToggleBtn && menuToggleBtn.getAttribute('aria-expanded') === 'true') {
-        setMobileMenuOpen(false);
-      }
     }
-  });
 
-  /* ========================================================================
-     7. CONTACT FORM VALIDATION & SUBMISSION FEEDBACK
-     ======================================================================== */
-  var contactForm = document.getElementById('contact-form');
-  var contactName = document.getElementById('contact-name');
-  var contactEmail = document.getElementById('contact-email');
-  var contactRole = document.getElementById('contact-role');
-  var contactMessage = document.getElementById('contact-message');
-  var contactNameErr = document.getElementById('contact-name-error');
-  var contactEmailErr = document.getElementById('contact-email-error');
-  var contactMessageErr = document.getElementById('contact-message-error');
-  var contactSuccess = document.getElementById('contact-success');
+    function setLoginRole(role) {
+      state.loginRole = role === 'teacher' ? 'teacher' : 'student';
 
-  if (contactForm) {
-    contactForm.addEventListener('submit', function (event) {
-      event.preventDefault();
-
-      contactNameErr.textContent = '';
-      contactEmailErr.textContent = '';
-      contactMessageErr.textContent = '';
-      contactName.classList.remove('is-invalid');
-      contactEmail.classList.remove('is-invalid');
-      contactMessage.classList.remove('is-invalid');
-      contactSuccess.hidden = true;
-
-      var validation = Logic.validateContactForm({
-        name: contactName.value,
-        email: contactEmail.value,
-        message: contactMessage.value,
+      roleTabButtons.forEach(function (tab) {
+        var isSelected = tab.getAttribute('data-role') === state.loginRole;
+        tab.classList.toggle('active', isSelected);
+        tab.setAttribute('aria-selected', String(isSelected));
       });
 
-      if (!validation.valid) {
-        if (validation.errors.name) {
-          contactNameErr.textContent = validation.errors.name;
-          contactName.classList.add('is-invalid');
-        }
-        if (validation.errors.email) {
-          contactEmailErr.textContent = validation.errors.email;
-          contactEmail.classList.add('is-invalid');
-        }
-        if (validation.errors.message) {
-          contactMessageErr.textContent = validation.errors.message;
-          contactMessage.classList.add('is-invalid');
-        }
-        return;
+      if (state.loginRole === 'teacher') {
+        loginEmailLabel.textContent = 'Teacher Email';
+        loginEmailInput.placeholder = 'teacher@ruralrise.edu.in';
+        loginSubmitBtn.textContent = 'Login as Teacher';
+      } else {
+        loginEmailLabel.textContent = 'Student Email';
+        loginEmailInput.placeholder = 'student@ruralrise.edu.in';
+        loginSubmitBtn.textContent = 'Login as Student';
       }
 
-      var senderName = contactName.value.trim();
-      var senderRole = contactRole ? contactRole.value : 'Visitor';
-      contactSuccess.textContent =
-        'Thank you, ' +
-        senderName +
-        ' (' +
-        senderRole +
-        '). Your message has been recorded in this frontend demo.';
-      contactSuccess.hidden = false;
-      contactForm.reset();
-    });
-  }
+      clearLoginErrors();
+    }
 
-  /* ========================================================================
-     INITIAL RENDER ON PAGE LOAD
-     ======================================================================== */
-  updateSavedCounter();
-  renderResources();
-  renderQuizQuestion();
-});
+    function showLoginView(viewName) {
+      var roleTabsContainer = document.querySelector('.role-tabs');
+      loginForm.hidden = viewName !== 'login';
+      forgotForm.hidden = viewName !== 'forgot';
+      loginSuccessPanel.hidden = viewName !== 'success';
+      if (roleTabsContainer) {
+        roleTabsContainer.hidden = viewName !== 'login';
+      }
+    }
+
+    function openLoginModal(initialRole) {
+      if (!loginModal) {
+        return;
+      }
+      state.lastFocusedElement = document.activeElement;
+      setLoginRole(initialRole || 'student');
+      showLoginView('login');
+      resetSuccessMsg.hidden = true;
+      loginModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      loginEmailInput.focus();
+    }
+
+    function closeLoginModal() {
+      if (!loginModal || loginModal.hidden) {
+        return;
+      }
+      loginModal.hidden = true;
+      document.body.style.overflow = '';
+      if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+        state.lastFocusedElement.focus();
+      }
+    }
+
+    openLoginTriggers.forEach(function (trigger) {
+      trigger.addEventListener('click', function () {
+        var preferredRole = trigger.getAttribute('data-open-login') || 'student';
+        openLoginModal(preferredRole);
+      });
+    });
+
+    if (closeLoginBtn) {
+      closeLoginBtn.addEventListener('click', closeLoginModal);
+    }
+
+    if (loginModal) {
+      loginModal.addEventListener('click', function (event) {
+        if (event.target === loginModal) {
+          closeLoginModal();
+        }
+      });
+    }
+
+    roleTabButtons.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        setLoginRole(tab.getAttribute('data-role'));
+      });
+    });
+
+    if (togglePasswordBtn && loginPasswordInput) {
+      togglePasswordBtn.addEventListener('click', function () {
+        var isHidden = loginPasswordInput.type === 'password';
+        loginPasswordInput.type = isHidden ? 'text' : 'password';
+        togglePasswordBtn.textContent = isHidden ? 'Hide' : 'Show';
+        togglePasswordBtn.setAttribute(
+          'aria-label',
+          isHidden ? 'Hide password' : 'Show password'
+        );
+      });
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        clearLoginErrors();
+
+        var validation = RuralRiseLogic.validateLoginForm({
+          email: loginEmailInput.value,
+          password: loginPasswordInput.value,
+        });
+
+        if (!validation.valid) {
+          if (validation.errors.email) {
+            loginEmailError.textContent = validation.errors.email;
+            loginEmailInput.classList.add('is-invalid');
+          }
+          if (validation.errors.password) {
+            loginPasswordError.textContent = validation.errors.password;
+            loginPasswordInput.classList.add('is-invalid');
+          }
+          return;
+        }
+
+        var roleLabel = state.loginRole === 'teacher' ? 'Teacher' : 'Student';
+        var cleanEmail = loginEmailInput.value.trim();
+
+        loginSuccessTitle.textContent = roleLabel + ' Demo Login Complete';
+        loginSuccessBody.textContent =
+          'Signed in as ' +
+          cleanEmail +
+          ' (' +
+          roleLabel +
+          ' Demo). This is a frontend preview with no backend authentication.';
+
+        if (demoSessionBar && demoSessionText) {
+          demoSessionText.textContent =
+            'Frontend Demo Active: Signed in as ' + roleLabel + ' (' + cleanEmail + ')';
+          demoSessionBar.hidden = false;
+        }
+        if (headerLoginBtn) {
+          headerLoginBtn.textContent = roleLabel + ' Demo';
+        }
+
+        loginForm.reset();
+        showLoginView('success');
+      });
+    }
+
+    if (demoSignoutBtn) {
+      demoSignoutBtn.addEventListener('click', function () {
+        if (demoSessionBar) {
+          demoSessionBar.hidden = true;
+        }
+        if (headerLoginBtn) {
+          headerLoginBtn.textContent = 'Login';
+        }
+      });
+    }
+
+    if (continueToHubBtn) {
+      continueToHubBtn.addEventListener('click', function () {
+        closeLoginModal();
+        var hubSection = document.getElementById('learning-hub');
+        if (hubSection) {
+          hubSection.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.location.href = 'learning-hub.html';
+        }
+      });
+    }
+
+    if (forgotBtn) {
+      forgotBtn.addEventListener('click', function () {
+        clearLoginErrors();
+        resetSuccessMsg.hidden = true;
+        showLoginView('forgot');
+        resetEmailInput.focus();
+      });
+    }
+
+    if (backToLoginBtn) {
+      backToLoginBtn.addEventListener('click', function () {
+        clearLoginErrors();
+        showLoginView('login');
+        loginEmailInput.focus();
+      });
+    }
+
+    if (forgotForm) {
+      forgotForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        resetEmailError.textContent = '';
+        resetEmailInput.classList.remove('is-invalid');
+
+        var email = resetEmailInput.value.trim();
+        if (!RuralRiseLogic.isValidEmail(email)) {
+          resetEmailError.textContent = 'Please enter a valid email address.';
+          resetEmailInput.classList.add('is-invalid');
+          return;
+        }
+
+        resetSuccessMsg.textContent =
+          'Demo notice: A password reset link would be sent to ' +
+          email +
+          ' in a live deployment.';
+        resetSuccessMsg.hidden = false;
+        forgotForm.reset();
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       11. GLOBAL ESCAPE KEY HANDLER FOR OPEN MODALS & MOBILE MENU
+       ---------------------------------------------------------------------- */
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        if (loginModal && !loginModal.hidden) {
+          closeLoginModal();
+        }
+        if (notesModal && !notesModal.hidden) {
+          closeNotesModal();
+        }
+        if (quizModal && !quizModal.hidden) {
+          closeQuizModal();
+        }
+        if (menuToggleBtn && menuToggleBtn.getAttribute('aria-expanded') === 'true') {
+          setMobileMenuOpen(false);
+        }
+      }
+    });
+
+    /* ----------------------------------------------------------------------
+       12. CONTACT FORM VALIDATION & SUBMISSION FEEDBACK
+       ---------------------------------------------------------------------- */
+    var contactForm = document.getElementById('contact-form');
+    var contactName = document.getElementById('contact-name');
+    var contactEmail = document.getElementById('contact-email');
+    var contactRole = document.getElementById('contact-role');
+    var contactMessage = document.getElementById('contact-message');
+    var contactNameErr = document.getElementById('contact-name-error');
+    var contactEmailErr = document.getElementById('contact-email-error');
+    var contactMessageErr = document.getElementById('contact-message-error');
+    var contactSuccess = document.getElementById('contact-success');
+
+    if (contactForm) {
+      contactForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        contactNameErr.textContent = '';
+        contactEmailErr.textContent = '';
+        contactMessageErr.textContent = '';
+        contactName.classList.remove('is-invalid');
+        contactEmail.classList.remove('is-invalid');
+        contactMessage.classList.remove('is-invalid');
+        contactSuccess.hidden = true;
+
+        var validation = RuralRiseLogic.validateContactForm({
+          name: contactName.value,
+          email: contactEmail.value,
+          message: contactMessage.value,
+        });
+
+        if (!validation.valid) {
+          if (validation.errors.name) {
+            contactNameErr.textContent = validation.errors.name;
+            contactName.classList.add('is-invalid');
+          }
+          if (validation.errors.email) {
+            contactEmailErr.textContent = validation.errors.email;
+            contactEmail.classList.add('is-invalid');
+          }
+          if (validation.errors.message) {
+            contactMessageErr.textContent = validation.errors.message;
+            contactMessage.classList.add('is-invalid');
+          }
+          return;
+        }
+
+        var senderName = contactName.value.trim();
+        var senderRole = contactRole ? contactRole.value : 'Visitor';
+        contactSuccess.textContent =
+          'Thank you, ' +
+          senderName +
+          ' (' +
+          senderRole +
+          '). Your message has been recorded in this frontend demo.';
+        contactSuccess.hidden = false;
+        contactForm.reset();
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       INITIAL RENDER ON PAGE LOAD (ONLY ON LEARNING HUB PAGE)
+       ---------------------------------------------------------------------- */
+    if (document.getElementById('learning-hub')) {
+      // Sync initial active states from URL query params (?class= & ?subject=)
+      classCardButtons.forEach(function (cardBtn) {
+        var isSelected = cardBtn.getAttribute('data-class') === state.selectedClass;
+        cardBtn.classList.toggle('active', isSelected);
+        cardBtn.setAttribute('aria-pressed', String(isSelected));
+      });
+      subjectPillButtons.forEach(function (pillBtn) {
+        var isSelected = pillBtn.getAttribute('data-subject') === state.selectedSubject;
+        pillBtn.classList.toggle('active', isSelected);
+        pillBtn.setAttribute('aria-pressed', String(isSelected));
+      });
+
+      var initialLessons = getLessonsForSelection(
+        state.selectedClass,
+        state.selectedSubject
+      );
+      resetVideoPlayerToReadyState(initialLessons[0]);
+      renderLearningHub();
+    }
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

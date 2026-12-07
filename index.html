@@ -75,7 +75,7 @@
             <li><a href="#home" class="nav-link active">Home</a></li>
             <li><a href="#about" class="nav-link">About</a></li>
             <li><a href="#features" class="nav-link">Features</a></li>
-            <li><a href="#learning-hub" class="nav-link">Learning Hub</a></li>
+            <li><a href="learning-hub.html" class="nav-link">Learning Hub</a></li>
             <li><a href="#contact" class="nav-link">Contact</a></li>
           </ul>
         </nav>
@@ -118,7 +118,7 @@
           <a href="#home" class="mobile-nav-link">Home</a>
           <a href="#about" class="mobile-nav-link">About</a>
           <a href="#features" class="mobile-nav-link">Features</a>
-          <a href="#learning-hub" class="mobile-nav-link">Learning Hub</a>
+          <a href="learning-hub.html" class="mobile-nav-link">Learning Hub</a>
           <a href="#contact" class="mobile-nav-link">Contact</a>
           <button
             type="button"
@@ -164,7 +164,7 @@
             </p>
 
             <div class="hero-actions">
-              <a href="#learning-hub" class="btn btn-lime btn-lg">
+              <a href="learning-hub.html" class="btn btn-lime btn-lg">
                 Start Learning
               </a>
               <a href="#features" class="btn btn-outline btn-lg">
@@ -455,121 +455,10 @@
       </section>
 
       <!-- =========================================================
-           INTERACTIVE LEARNING HUB PREVIEW
-           Lets visitors filter subjects, toggle regional language preview,
-           save notes offline, open a lesson preview, and try a practice quiz
-           ========================================================= -->
-      <section class="section section-white" id="learning-hub">
-        <div class="container">
-          <div class="hub-top-bar">
-            <div>
-              <p class="section-kicker">Learning Hub</p>
-              <h2 class="section-title">Explore Sample Study Materials &amp; Practice</h2>
-              <p class="section-lead">
-                Filter lessons by subject, preview bilingual study titles, save
-                notes for offline study, or try a quick practice quiz below.
-              </p>
-            </div>
-
-            <!-- Regional Language Switcher -->
-            <div class="language-switcher" role="group" aria-label="Choose display language">
-              <span class="control-label">Language</span>
-              <div class="segmented-control">
-                <button type="button" class="seg-btn active" data-lang="en">English</button>
-                <button type="button" class="seg-btn" data-lang="hi">Hindi</button>
-                <button type="button" class="seg-btn" data-lang="mr">Marathi</button>
-                <button type="button" class="seg-btn" data-lang="ta">Tamil</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Subject Filter Controls & Saved Offline Counter -->
-          <div class="hub-controls">
-            <div class="filter-bar" role="group" aria-label="Filter study materials by subject">
-              <button type="button" class="filter-btn active" data-subject="all">All Subjects</button>
-              <button type="button" class="filter-btn" data-subject="Mathematics">Mathematics</button>
-              <button type="button" class="filter-btn" data-subject="Science">Science</button>
-              <button type="button" class="filter-btn" data-subject="English">English</button>
-              <button type="button" class="filter-btn" data-subject="Social Studies">Social Studies</button>
-            </div>
-
-            <button
-              type="button"
-              class="offline-filter-btn"
-              id="saved-only-toggle"
-              aria-pressed="false"
-            >
-              Saved Offline (<span id="saved-count">0</span>)
-            </button>
-          </div>
-
-          <!-- Two-Zone Learning Hub Workspace -->
-          <div class="hub-workspace">
-            <!-- Left Zone: Filterable Study Resources Grid -->
-            <div class="hub-resources-col">
-              <div
-                class="resource-grid"
-                id="resource-grid"
-                aria-live="polite"
-              >
-                <!-- Populated dynamically by js/script.js -->
-              </div>
-
-              <!-- Empty State when "Saved Offline" has 0 items -->
-              <div class="empty-state" id="resources-empty-state" hidden>
-                <h3>No offline study packs saved yet</h3>
-                <p>
-                  Click <strong>Save Offline</strong> on any lesson card to keep
-                  it available here for low-connectivity revision.
-                </p>
-                <button type="button" class="btn btn-outline" id="reset-filters-btn">
-                  Show All Study Materials
-                </button>
-              </div>
-            </div>
-
-            <!-- Right Zone: Student Study Visual + Live Practice Quiz -->
-            <aside class="hub-quiz-col" aria-label="Interactive Practice Quiz">
-              <div class="quiz-banner-frame">
-                <img
-                  src="assets/images/learning-hub-study.jpg"
-                  alt="A rural student taking notes in a notebook while reading an illustrated science lesson on a tablet at a sunlit desk"
-                  class="quiz-banner-photo"
-                  referrerpolicy="no-referrer"
-                />
-              </div>
-
-              <div class="quiz-card" id="quiz-card">
-                <div class="quiz-header">
-                  <span class="quiz-kicker">Interactive Practice Quiz</span>
-                  <span class="quiz-progress" id="quiz-progress">Question 1 of 3</span>
-                </div>
-
-                <h3 class="quiz-question" id="quiz-question"></h3>
-
-                <div class="quiz-options" id="quiz-options" role="group" aria-label="Answer choices">
-                  <!-- Populated dynamically by js/script.js -->
-                </div>
-
-                <div class="quiz-feedback" id="quiz-feedback" aria-live="polite" hidden></div>
-
-                <div class="quiz-footer">
-                  <span class="quiz-score" id="quiz-score">Score: 0 / 3</span>
-                  <button type="button" class="btn btn-lime btn-sm" id="quiz-next-btn" hidden>
-                    Next Question
-                  </button>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
            SECTION E: HOW IT WORKS
            Simple three-step onboarding process
            ========================================================= -->
-      <section class="section section-cream" id="how-it-works">
+      <section class="section section-white" id="how-it-works">
         <div class="container">
           <div class="section-header">
             <p class="section-kicker">How It Works</p>
@@ -820,7 +709,7 @@
             <li><a href="#home">Home</a></li>
             <li><a href="#about">About RuralRise</a></li>
             <li><a href="#features">Features</a></li>
-            <li><a href="#learning-hub">Learning Hub</a></li>
+            <li><a href="learning-hub.html">Learning Hub</a></li>
             <li><a href="#how-it-works">How It Works</a></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
@@ -830,10 +719,11 @@
         <div class="footer-col">
           <h3 class="footer-heading">Student Resources</h3>
           <ul class="footer-links">
-            <li><a href="#learning-hub" data-jump-subject="Mathematics">Mathematics Notes</a></li>
-            <li><a href="#learning-hub" data-jump-subject="Science">Science Study Guides</a></li>
-            <li><a href="#learning-hub" data-jump-subject="English">English Grammar</a></li>
-            <li><a href="#learning-hub" data-jump-subject="Social Studies">Social Studies Maps</a></li>
+            <li><a href="learning-hub.html?subject=Mathematics">Mathematics Lessons</a></li>
+            <li><a href="learning-hub.html?subject=Science">Science Lessons</a></li>
+            <li><a href="learning-hub.html?subject=Social%20Studies">Social Studies Lessons</a></li>
+            <li><a href="learning-hub.html?subject=English">English Lessons</a></li>
+            <li><a href="learning-hub.html?subject=Kannada">Kannada Lessons</a></li>
             <li><button type="button" class="footer-link-btn" data-open-login="teacher">Teacher Portal (Demo)</button></li>
           </ul>
         </div>
@@ -1013,52 +903,7 @@
       </div>
     </div>
 
-    <!-- =========================================================
-         LESSON PREVIEW MODAL
-         Opens when clicking "Read Preview" on any Learning Hub card
-         ========================================================= -->
-    <div
-      class="modal-backdrop"
-      id="lesson-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="lesson-modal-title"
-      hidden
-    >
-      <div class="modal-dialog lesson-dialog">
-        <button
-          type="button"
-          class="modal-close-btn"
-          id="close-lesson-modal"
-          aria-label="Close lesson preview"
-        >
-          &times;
-        </button>
-
-        <p class="modal-kicker" id="lesson-modal-meta"></p>
-        <h2 class="modal-title" id="lesson-modal-title"></h2>
-        <p class="lesson-regional-subtitle" id="lesson-modal-regional" hidden></p>
-
-        <div class="lesson-summary-box">
-          <h3>Key Concept Overview</h3>
-          <p id="lesson-modal-summary"></p>
-          <h4>What You Will Practice</h4>
-          <ul class="lesson-points" id="lesson-modal-points"></ul>
-        </div>
-
-        <div class="lesson-modal-actions">
-          <button type="button" class="btn btn-lime" id="lesson-modal-save-btn">
-            Save Offline
-          </button>
-          <button type="button" class="btn btn-outline" id="lesson-modal-close-btn">
-            Close Preview
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- RuralRise Vanilla JavaScript Files (Pure JS, no frameworks) -->
-    <script src="js/logic.js" defer></script>
+    <!-- RuralRise Pure Vanilla JavaScript (no frameworks) -->
     <script src="js/script.js" defer></script>
   </body>
 </html>
