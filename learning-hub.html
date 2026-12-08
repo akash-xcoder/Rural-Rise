@@ -285,6 +285,29 @@
                 <div class="progress-header-actions">
                   <button
                     type="button"
+                    class="btn btn-outline-light"
+                    id="download-progress-pdf-btn"
+                  >
+                    <svg
+                      class="btn-icon"
+                      viewBox="0 0 24 24"
+                      width="17"
+                      height="17"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span id="download-progress-pdf-label">Download Offline PDF</span>
+                  </button>
+                  <button
+                    type="button"
                     class="btn btn-lime"
                     id="open-chapter-quiz-btn"
                   >
@@ -390,8 +413,42 @@
                     Text-first study summaries designed to load quickly even on slow rural mobile networks.
                   </p>
                 </div>
-                <span class="bandwidth-note" id="bandwidth-note">Text-first &middot; ~12 KB per card</span>
+                <div class="revision-notes-actions">
+                  <span class="bandwidth-note" id="bandwidth-note">Text-first &middot; ~12 KB per card</span>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="download-subject-pdf-btn"
+                  >
+                    <svg
+                      class="btn-icon"
+                      viewBox="0 0 24 24"
+                      width="17"
+                      height="17"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span id="download-subject-pdf-label">Download Offline PDF</span>
+                  </button>
+                </div>
               </div>
+
+              <!-- Confirmation Banner After Offline PDF Download -->
+              <div
+                class="pdf-download-status"
+                id="pdf-download-status"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></div>
 
               <div class="revision-notes-grid" id="revision-notes-grid" aria-live="polite">
                 <!-- Populated dynamically by js/script.js -->
@@ -668,6 +725,9 @@
         </div>
 
         <div class="lesson-modal-actions">
+          <button type="button" class="btn btn-outline" id="notes-modal-pdf-btn">
+            Download Subject PDF
+          </button>
           <button type="button" class="btn btn-primary" id="notes-modal-close-btn">
             Close Notes
           </button>

@@ -154,3 +154,66 @@ test('parseHubQueryParams reads valid class and subject params and falls back sa
   });
 });
 
+test('sanitizePdfText and formatPdfFilename produce clean PDF-safe strings', () => {
+  assert.equal(
+    logic.sanitizePdfText('Area = π × r² → 180° — (a + b)²'),
+    'Area = pi x r^2 -> 180 deg - (a + b)^2'
+  );
+  assert.equal(
+    logic.formatPdfFilename('8', 'Science'),
+    'RuralRise-Class-8-Science-Summary.pdf'
+  );
+  assert.equal(
+    logic.formatPdfFilename('6', 'Social Studies'),
+    'RuralRise-Class-6-Social-Studies-Summary.pdf'
+  );
+});
+
+test('buildSubjectSummaryPdfBytes generates a valid multi-section PDF 1.4 document', () => {
+  const bytes = logic.buildSubjectSummaryPdfBytes({
+    selectedClass: '8',
+    selectedSubject: 'Science',
+    generatedDate: '2026-12-08',
+    completedLessonIds: ['c8-sci-1'],
+    lessons: [
+      {
+        id: 'c8-sci-1',
+        chapterNum: 1,
+        enTitle: 'Cell Structure & Organelles',
+        enDesc: 'Compare plant and animal cells.',
+        duration: '11 min',
+      },
+      {
+        id: 'c8-sci-2',
+        chapterNum: 2,
+        enTitle: 'Force & Friction',
+        enDesc: 'How pushes and pulls work.',
+        duration: '12 min',
+      },
+    ],
+    notes: [
+      {
+        enTitle: 'Cell Organelles Formula Sheet',
+        enSummary: 'Quick summary of nucleus and mitochondria.',
+        enPoints: ['Plant cells have a cell wall.', 'Mitochondria release energy.'],
+        enFormula: '6CO2 + 6H2O → C6H12O6 + 6O2',
+      },
+    ],
+  });
+
+  assert.ok(bytes instanceof Uint8Array);
+  assert.ok(bytes.length > 800);
+
+  const text = Buffer.from(bytes).toString('latin1');
+  assert.ok(text.startsWith('%PDF-1.4\n'));
+  assert.ok(text.includes('xref\n'));
+  assert.ok(text.includes('startxref\n'));
+  assert.ok(text.trimEnd().endsWith('%%EOF'));
+  assert.ok(text.includes('Class 8 - Science'));
+  assert.ok(text.includes('1 of 2 Lessons Completed'));
+  assert.ok(text.includes('6CO2 + 6H2O -> C6H12O6 + 6O2'));
+  assert.ok(text.includes('[DONE] Chapter 1: Cell Structure & Organelles'));
+  assert.ok(text.includes('[ ] Chapter 2: Force & Friction'));
+});
+
+

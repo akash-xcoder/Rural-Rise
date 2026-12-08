@@ -1041,6 +1041,29 @@ textarea:focus-visible {
   color: var(--color-white);
 }
 
+.progress-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-outline-light {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--color-white);
+  border-color: rgba(216, 245, 165, 0.45);
+}
+
+.btn-outline-light:hover {
+  background-color: rgba(216, 245, 165, 0.16);
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+
+.btn-icon {
+  flex-shrink: 0;
+}
+
 .progress-meter-wrap {
   display: flex;
   flex-direction: column;
@@ -1333,11 +1356,33 @@ textarea:focus-visible {
   max-width: 58ch;
 }
 
+.revision-notes-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
 .bandwidth-note {
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--color-text-muted);
   white-space: nowrap;
+}
+
+.pdf-download-status {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(216, 245, 165, 0.45);
+  border: 1px solid rgba(21, 59, 45, 0.22);
+  color: var(--color-forest);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.pdf-download-status[hidden] {
+  display: none;
 }
 
 .revision-notes-grid {

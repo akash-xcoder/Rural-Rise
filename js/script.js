@@ -203,6 +203,485 @@
     return result;
   }
 
+  /**
+   * Maps common mathematical & typographic Unicode characters into clean
+   * ASCII equivalents for built-in PDF Type1 Helvetica font compatibility.
+   * @param {string} text
+   * @returns {string}
+   */
+  function sanitizePdfText(text) {
+    if (typeof text !== 'string') {
+      return '';
+    }
+    var mapped = text
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\u00B7/g, ' | ')
+      .replace(/\u00D7/g, 'x')
+      .replace(/\u00F7/g, '/')
+      .replace(/\u00B2/g, '^2')
+      .replace(/\u00B3/g, '^3')
+      .replace(/\u00B0/g, ' deg')
+      .replace(/\u03C0/g, 'pi')
+      .replace(/\u2192/g, '->')
+      .replace(/\u2264/g, '<=')
+      .replace(/\u2265/g, '>=')
+      .replace(/\u2260/g, '!=')
+      .replace(/\u221A/g, 'sqrt')
+      .replace(/\u2026/g, '...')
+      .replace(/[^\x20-\x7E]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return mapped;
+  }
+
+  /**
+   * Escapes parentheses and backslashes inside a PDF string literal.
+   * @param {string} text
+   * @returns {string}
+   */
+  function escapePdfLiteral(text) {
+    return sanitizePdfText(text)
+      .replace(/\\/g, '\\\\')
+      .replace(/\(/g, '\\(')
+      .replace(/\)/g, '\\)');
+  }
+
+  /**
+   * Word-wraps text into lines that fit comfortably within an A4 PDF margin.
+   * @param {string} text
+   * @param {number} maxChars
+   * @returns {Array<string>}
+   */
+  function wrapPdfLines(text, maxChars) {
+    var clean = sanitizePdfText(text);
+    var limit = maxChars || 84;
+    if (!clean) {
+      return [];
+    }
+    var words = clean.split(' ');
+    var lines = [];
+    var current = '';
+
+    words.forEach(function (word) {
+      if (!current) {
+        current = word;
+      } else if (current.length + 1 + word.length <= limit) {
+        current += ' ' + word;
+      } else {
+        lines.push(current);
+        current = word;
+      }
+    });
+    if (current) {
+      lines.push(current);
+    }
+    return lines;
+  }
+
+  /**
+   * Generates a clean, filesystem-safe PDF filename for the selected Class & Subject.
+   * @param {string} selectedClass
+   * @param {string} selectedSubject
+   * @returns {string}
+   */
+  function formatPdfFilename(selectedClass, selectedSubject) {
+    var cls = String(selectedClass || '6').replace(/[^0-9A-Za-z]/g, '');
+    var subj = String(selectedSubject || 'Mathematics')
+      .trim()
+      .replace(/[^0-9A-Za-z]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return 'RuralRise-Class-' + cls + '-' + subj + '-Summary.pdf';
+  }
+
+  /**
+   * Builds a genuine, multi-page A4 PDF 1.4 document (Uint8Array) in pure Vanilla JS
+   * with zero external libraries. Contains RuralRise branding, selected Class + Subject
+   * metadata, Revision Notes with key points & formulas, and Chapter Video Lesson checklist.
+   *
+   * @param {{
+   *   selectedClass: string,
+   *   selectedSubject: string,
+   *   lessons: Array,
+   *   completedLessonIds: Array<string>,
+   *   notes: Array,
+   *   generatedDate?: string
+   * }} pack
+   * @returns {Uint8Array}
+   */
+  function buildSubjectSummaryPdfBytes(pack) {
+    var selectedClass = String((pack && pack.selectedClass) || '6');
+    var selectedSubject = String((pack && pack.selectedSubject) || 'Mathematics');
+    var lessons = Array.isArray(pack && pack.lessons) ? pack.lessons : [];
+    var completedIds = Array.isArray(pack && pack.completedLessonIds)
+      ? pack.completedLessonIds
+      : [];
+    var notes = Array.isArray(pack && pack.notes) ? pack.notes : [];
+    var generatedDate =
+      (pack && pack.generatedDate) || new Date().toISOString().slice(0, 10);
+
+    var progress = calculateSubjectProgress(lessons, completedIds);
+
+    // A4 page dimensions in PDF points (72 pt = 1 inch)
+    var PAGE_W = 595;
+    var PAGE_H = 842;
+    var MARGIN_X = 48;
+    var CONTENT_W = PAGE_W - MARGIN_X * 2;
+    var BOTTOM_LIMIT = 68;
+
+    var pages = [];
+    var ops = [];
+    var cursorY = PAGE_H - 48;
+
+    function startNewPage(isFirstPage) {
+      if (ops.length > 0) {
+        pages.push(ops.slice());
+      }
+      ops = [];
+
+      if (isFirstPage) {
+        // Branded Forest Green (#153B2D) top header banner
+        ops.push('0.082 0.231 0.176 rg');
+        ops.push('0 ' + (PAGE_H - 96) + ' ' + PAGE_W + ' 96 re f');
+        // Fresh Lime (#D8F5A5) accent stripe along bottom of banner
+        ops.push('0.847 0.961 0.647 rg');
+        ops.push('0 ' + (PAGE_H - 101) + ' ' + PAGE_W + ' 5 re f');
+
+        // Header title & tagline in white / lime
+        ops.push('1 1 1 rg');
+        ops.push('BT /F2 20 Tf ' + MARGIN_X + ' ' + (PAGE_H - 46) + ' Td (RuralRise - Offline Summary Notes) Tj ET');
+        ops.push('0.847 0.961 0.647 rg');
+        ops.push('BT /F1 10 Tf ' + MARGIN_X + ' ' + (PAGE_H - 66) + ' Td (Learning Today. Rising Tomorrow. | Rural Government Schools Digital Study Pack) Tj ET');
+
+        // Subject Overview summary box (Soft Cream #F7F8F3 with subtle border)
+        var boxTop = PAGE_H - 118;
+        var boxH = 56;
+        var boxY = boxTop - boxH;
+        ops.push('0.969 0.973 0.953 rg');
+        ops.push(MARGIN_X + ' ' + boxY + ' ' + CONTENT_W + ' ' + boxH + ' re f');
+        ops.push('0.83 0.86 0.84 RG 0.7 w');
+        ops.push(MARGIN_X + ' ' + boxY + ' ' + CONTENT_W + ' ' + boxH + ' re S');
+
+        ops.push('0.082 0.231 0.176 rg');
+        ops.push(
+          'BT /F2 14 Tf ' +
+            (MARGIN_X + 14) +
+            ' ' +
+            (boxTop - 22) +
+            ' Td (' +
+            escapePdfLiteral('Class ' + selectedClass + ' - ' + selectedSubject) +
+            ') Tj ET'
+        );
+        ops.push('0.145 0.208 0.180 rg');
+        ops.push(
+          'BT /F1 9.5 Tf ' +
+            (MARGIN_X + 14) +
+            ' ' +
+            (boxTop - 41) +
+            ' Td (' +
+            escapePdfLiteral(
+              'Progress: ' +
+                progress.completed +
+                ' of ' +
+                progress.total +
+                ' Lessons Completed (' +
+                progress.percent +
+                '%)  |  Generated: ' +
+                generatedDate +
+                '  |  Offline PDF'
+            ) +
+            ') Tj ET'
+        );
+
+        cursorY = boxY - 26;
+      } else {
+        // Slim continuation header on subsequent pages
+        ops.push('0.082 0.231 0.176 rg');
+        ops.push(
+          'BT /F2 10 Tf ' +
+            MARGIN_X +
+            ' ' +
+            (PAGE_H - 42) +
+            ' Td (' +
+            escapePdfLiteral(
+              'RuralRise Offline Summary Notes - Class ' +
+                selectedClass +
+                ' ' +
+                selectedSubject
+            ) +
+            ') Tj ET'
+        );
+        ops.push('0.83 0.86 0.84 RG 0.6 w');
+        ops.push(MARGIN_X + ' ' + (PAGE_H - 50) + ' m ' + (PAGE_W - MARGIN_X) + ' ' + (PAGE_H - 50) + ' l S');
+        cursorY = PAGE_H - 74;
+      }
+    }
+
+    function ensureSpace(requiredHeight) {
+      if (cursorY - requiredHeight < BOTTOM_LIMIT) {
+        startNewPage(false);
+      }
+    }
+
+    function drawTextLine(text, fontKey, fontSize, rgb, indentX, lineStep) {
+      ensureSpace(lineStep || fontSize + 5);
+      ops.push(rgb + ' rg');
+      ops.push(
+        'BT /' +
+          fontKey +
+          ' ' +
+          fontSize +
+          ' Tf ' +
+          (MARGIN_X + (indentX || 0)) +
+          ' ' +
+          cursorY +
+          ' Td (' +
+          escapePdfLiteral(text) +
+          ') Tj ET'
+      );
+      cursorY -= lineStep || fontSize + 5;
+    }
+
+    function drawSectionHeading(title) {
+      ensureSpace(34);
+      ops.push('0.082 0.231 0.176 rg');
+      ops.push(
+        'BT /F2 13 Tf ' +
+          MARGIN_X +
+          ' ' +
+          cursorY +
+          ' Td (' +
+          escapePdfLiteral(title) +
+          ') Tj ET'
+      );
+      ops.push('0.847 0.961 0.647 RG 2 w');
+      ops.push(
+        MARGIN_X +
+          ' ' +
+          (cursorY - 6) +
+          ' m ' +
+          (MARGIN_X + 140) +
+          ' ' +
+          (cursorY - 6) +
+          ' l S'
+      );
+      cursorY -= 24;
+    }
+
+    // Begin Page 1
+    startNewPage(true);
+
+    // SECTION 1: Revision Notes, Key Points & Formulas
+    drawSectionHeading('1. Key Revision Notes & Formulas');
+
+    notes.forEach(function (note, idx) {
+      var titleText = idx + 1 + '. ' + (note.enTitle || 'Revision Note');
+      var summaryLines = wrapPdfLines(note.enSummary || '', 84);
+      var points = Array.isArray(note.enPoints) ? note.enPoints : [];
+      var formulaLines = wrapPdfLines(
+        'Key Formula / Rule: ' + (note.enFormula || ''),
+        78
+      );
+
+      // Estimate top block so title never orphans at bottom of a page
+      ensureSpace(56);
+
+      drawTextLine(titleText, 'F2', 11, '0.082 0.231 0.176', 0, 16);
+
+      summaryLines.forEach(function (line) {
+        drawTextLine(line, 'F1', 10, '0.145 0.208 0.180', 0, 14);
+      });
+
+      cursorY -= 3;
+
+      points.forEach(function (pt) {
+        var wrappedPt = wrapPdfLines(pt, 80);
+        wrappedPt.forEach(function (line, lineIdx) {
+          var prefix = lineIdx === 0 ? '- ' : '  ';
+          drawTextLine(prefix + line, 'F1', 9.5, '0.20 0.26 0.23', 10, 13.5);
+        });
+      });
+
+      // Highlighted Formula / Rule Callout Box with Warm Amber (#E8A83E) left stripe
+      if (formulaLines.length > 0) {
+        var calloutH = formulaLines.length * 14 + 14;
+        ensureSpace(calloutH + 10);
+        var calloutY = cursorY - calloutH + 8;
+
+        ops.push('0.969 0.973 0.953 rg');
+        ops.push(MARGIN_X + ' ' + calloutY + ' ' + CONTENT_W + ' ' + calloutH + ' re f');
+        ops.push('0.910 0.659 0.243 rg');
+        ops.push(MARGIN_X + ' ' + calloutY + ' 4 ' + calloutH + ' re f');
+
+        var textY = cursorY - 6;
+        ops.push('0.082 0.231 0.176 rg');
+        formulaLines.forEach(function (fLine) {
+          ops.push(
+            'BT /F2 9.5 Tf ' +
+              (MARGIN_X + 12) +
+              ' ' +
+              textY +
+              ' Td (' +
+              escapePdfLiteral(fLine) +
+              ') Tj ET'
+          );
+          textY -= 14;
+        });
+
+        cursorY = calloutY - 16;
+      } else {
+        cursorY -= 10;
+      }
+    });
+
+    // SECTION 2: Chapter Video Lesson Study Checklist
+    cursorY -= 6;
+    drawSectionHeading('2. Chapter Video Lesson Checklist');
+
+    lessons.forEach(function (lesson) {
+      var isDone = completedIds.indexOf(lesson.id) !== -1;
+      var statusTag = isDone ? '[DONE]' : '[ ]';
+      var chapterHeading =
+        statusTag +
+        ' Chapter ' +
+        lesson.chapterNum +
+        ': ' +
+        (lesson.enTitle || '') +
+        ' (' +
+        (lesson.duration || '') +
+        ')';
+      var descLines = wrapPdfLines(lesson.enDesc || '', 82);
+
+      ensureSpace(16 + descLines.length * 13 + 8);
+      drawTextLine(
+        chapterHeading,
+        'F2',
+        10,
+        isDone ? '0.082 0.231 0.176' : '0.145 0.208 0.180',
+        0,
+        14
+      );
+      descLines.forEach(function (line) {
+        drawTextLine(line, 'F1', 9.2, '0.32 0.38 0.35', 14, 13);
+      });
+      cursorY -= 6;
+    });
+
+    // Commit final page
+    pages.push(ops.slice());
+
+    // Add consistent footer with page numbers to every page
+    var totalPages = pages.length;
+    pages.forEach(function (pageOps, pageIdx) {
+      var footerLineY = 44;
+      pageOps.push('0.83 0.86 0.84 RG 0.6 w');
+      pageOps.push(
+        MARGIN_X +
+          ' ' +
+          footerLineY +
+          ' m ' +
+          (PAGE_W - MARGIN_X) +
+          ' ' +
+          footerLineY +
+          ' l S'
+      );
+      pageOps.push('0.40 0.45 0.42 rg');
+      pageOps.push(
+        'BT /F1 8.5 Tf ' +
+          MARGIN_X +
+          ' 30 Td (' +
+          escapePdfLiteral(
+            'RuralRise Digital Learning Platform - Offline Low-Bandwidth Study Summary'
+          ) +
+          ') Tj ET'
+      );
+      pageOps.push(
+        'BT /F1 8.5 Tf ' +
+          (PAGE_W - MARGIN_X - 52) +
+          ' 30 Td (' +
+          escapePdfLiteral('Page ' + (pageIdx + 1) + ' of ' + totalPages) +
+          ') Tj ET'
+      );
+    });
+
+    // Assemble PDF 1.4 objects with exact xref byte offsets
+    var objects = [];
+    // 1: Catalog, 2: Pages, 3: Helvetica, 4: Helvetica-Bold
+    var pageObjIds = [];
+    var nextObjId = 5;
+
+    pages.forEach(function () {
+      pageObjIds.push(nextObjId + 1); // content is nextObjId, page is nextObjId + 1
+      nextObjId += 2;
+    });
+
+    objects.push('<< /Type /Catalog /Pages 2 0 R >>');
+    objects.push(
+      '<< /Type /Pages /Kids [' +
+        pageObjIds
+          .map(function (id) {
+            return id + ' 0 R';
+          })
+          .join(' ') +
+        '] /Count ' +
+        totalPages +
+        ' >>'
+    );
+    objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+
+    pages.forEach(function (pageOps, idx) {
+      var streamText = pageOps.join('\n') + '\n';
+      var contentObjId = 5 + idx * 2;
+      objects.push(
+        '<< /Length ' + streamText.length + ' >>\nstream\n' + streamText + 'endstream'
+      );
+      objects.push(
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' +
+          PAGE_W +
+          ' ' +
+          PAGE_H +
+          '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' +
+          contentObjId +
+          ' 0 R >>'
+      );
+    });
+
+    var pdfStr = '%PDF-1.4\n';
+    var offsets = [0]; // Object 0 is always free
+
+    objects.forEach(function (objBody, idx) {
+      offsets.push(pdfStr.length);
+      pdfStr += idx + 1 + ' 0 obj\n' + objBody + '\nendobj\n';
+    });
+
+    var xrefOffset = pdfStr.length;
+    pdfStr += 'xref\n0 ' + (objects.length + 1) + '\n';
+    pdfStr += '0000000000 65535 f \n';
+
+    for (var i = 1; i < offsets.length; i += 1) {
+      var padded = String(offsets[i]);
+      while (padded.length < 10) {
+        padded = '0' + padded;
+      }
+      pdfStr += padded + ' 00000 n \n';
+    }
+
+    pdfStr +=
+      'trailer\n<< /Size ' +
+      (objects.length + 1) +
+      ' /Root 1 0 R >>\nstartxref\n' +
+      xrefOffset +
+      '\n%%EOF\n';
+
+    var bytes = new Uint8Array(pdfStr.length);
+    for (var b = 0; b < pdfStr.length; b += 1) {
+      bytes[b] = pdfStr.charCodeAt(b) & 0xff;
+    }
+    return bytes;
+  }
+
   var RuralRiseLogic = {
     isValidEmail: isValidEmail,
     validateLoginForm: validateLoginForm,
@@ -211,6 +690,11 @@
     toggleCompletedLesson: toggleCompletedLesson,
     gradeChapterQuiz: gradeChapterQuiz,
     parseHubQueryParams: parseHubQueryParams,
+    sanitizePdfText: sanitizePdfText,
+    escapePdfLiteral: escapePdfLiteral,
+    wrapPdfLines: wrapPdfLines,
+    formatPdfFilename: formatPdfFilename,
+    buildSubjectSummaryPdfBytes: buildSubjectSummaryPdfBytes,
   };
 
   /* Expose pure helpers for Node.js unit tests and browser scripts */
@@ -281,6 +765,17 @@
         notesDesc:
           'Text-first study summaries designed to load quickly even on slow rural mobile networks.',
         bandwidthNote: 'Text-first \u00B7 ~12 KB per card',
+        downloadPdfBtn: 'Download Offline PDF',
+        downloadSubjectPdfShort: 'Download Subject PDF',
+        formatPdfDownloaded: function (filename, sizeKb) {
+          return (
+            'Downloaded ' +
+            filename +
+            ' (' +
+            sizeKb +
+            ' KB) \u2014 ready for offline reading.'
+          );
+        },
         readQuickNotes: 'Read Quick Notes',
         closeNotes: 'Close Notes',
         quizModalMeta: 'Chapter Practice Quiz \u00B7 5 Questions',
@@ -350,6 +845,16 @@
         notesDesc:
           'ನಿಧಾನಗತಿಯ ಗ್ರಾಮೀಣ ಮೊಬೈಲ್ ನೆಟ್‌ವರ್ಕ್‌ಗಳಲ್ಲಿಯೂ ವೇಗವಾಗಿ ಲೋಡ್ ಆಗುವ ಸರಳ ಪಠ್ಯ ಸಾರಾಂಶಗಳು.',
         bandwidthNote: 'ಪಠ್ಯ-ಆಧಾರಿತ \u00B7 ~12 KB',
+        downloadPdfBtn: 'ಆಫ್‌ಲೈನ್ PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ',
+        downloadSubjectPdfShort: 'ವಿಷಯದ PDF ಡೌನ್‌ಲೋಡ್',
+        formatPdfDownloaded: function (filename, sizeKb) {
+          return (
+            filename +
+            ' (' +
+            sizeKb +
+            ' KB) ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ \u2014 ಆಫ್‌ಲೈನ್ ಓದಿಗೆ ಸಿದ್ಧವಾಗಿದೆ.'
+          );
+        },
         readQuickNotes: 'ತ್ವರಿತ ಟಿಪ್ಪಣಿಗಳನ್ನು ಓದಿ',
         closeNotes: 'ಟಿಪ್ಪಣಿ ಮುಚ್ಚಿ',
         quizModalMeta: 'ಅಧ್ಯಾಯ ಅಭ್ಯಾಸ ರಸಪ್ರಶ್ನೆ \u00B7 5 ಪ್ರಶ್ನೆಗಳು',
@@ -1928,6 +2433,8 @@
 
     var activeSubjectHeadingEl = document.getElementById('active-subject-heading');
     var openChapterQuizBtn = document.getElementById('open-chapter-quiz-btn');
+    var downloadProgressPdfBtn = document.getElementById('download-progress-pdf-btn');
+    var downloadProgressPdfLabel = document.getElementById('download-progress-pdf-label');
     var progressStatusTextEl = document.getElementById('progress-status-text');
     var progressSavedHintEl = document.getElementById('progress-saved-hint');
     var progressBarEl = document.getElementById('subject-progress-bar');
@@ -1951,6 +2458,10 @@
     var notesSectionTitleEl = document.getElementById('notes-section-title');
     var notesSectionDescEl = document.getElementById('notes-section-desc');
     var bandwidthNoteEl = document.getElementById('bandwidth-note');
+    var downloadSubjectPdfBtn = document.getElementById('download-subject-pdf-btn');
+    var downloadSubjectPdfLabel = document.getElementById('download-subject-pdf-label');
+    var pdfDownloadStatusEl = document.getElementById('pdf-download-status');
+    var notesModalPdfBtn = document.getElementById('notes-modal-pdf-btn');
     var revisionNotesGridEl = document.getElementById('revision-notes-grid');
 
     /**
@@ -1958,6 +2469,15 @@
      */
     function applyLanguageTranslations() {
       var t = HUB_TRANSLATIONS[state.lang];
+      var subjectDisplay = t.subjects[state.selectedSubject] || state.selectedSubject;
+      var pdfAriaLabel =
+        t.downloadPdfBtn +
+        ': ' +
+        t.classPrefix +
+        ' ' +
+        state.selectedClass +
+        ' ' +
+        subjectDisplay;
 
       if (hubBreadcrumbHomeEl) hubBreadcrumbHomeEl.textContent = t.breadcrumbHome;
       if (hubBreadcrumbCurrentEl) hubBreadcrumbCurrentEl.textContent = t.breadcrumbCurrent;
@@ -1969,6 +2489,8 @@
       if (hubStep2LabelEl) hubStep2LabelEl.textContent = t.step2Label;
       if (hubStep3LabelEl) hubStep3LabelEl.textContent = t.step3Label;
       if (openChapterQuizBtn) openChapterQuizBtn.textContent = t.takeQuizBtn;
+      if (downloadProgressPdfLabel) downloadProgressPdfLabel.textContent = t.downloadPdfBtn;
+      if (downloadProgressPdfBtn) downloadProgressPdfBtn.setAttribute('aria-label', pdfAriaLabel);
       if (progressSavedHintEl) progressSavedHintEl.textContent = t.progressSavedHint;
       if (playerReadyKickerEl) playerReadyKickerEl.textContent = t.playerReadyKicker;
       if (playerReadyTitleEl) playerReadyTitleEl.textContent = t.playerReadyTitle;
@@ -1978,6 +2500,15 @@
       if (notesSectionTitleEl) notesSectionTitleEl.textContent = t.notesTitle;
       if (notesSectionDescEl) notesSectionDescEl.textContent = t.notesDesc;
       if (bandwidthNoteEl) bandwidthNoteEl.textContent = t.bandwidthNote;
+      if (downloadSubjectPdfLabel) downloadSubjectPdfLabel.textContent = t.downloadPdfBtn;
+      if (downloadSubjectPdfBtn) downloadSubjectPdfBtn.setAttribute('aria-label', pdfAriaLabel);
+      if (notesModalPdfBtn) notesModalPdfBtn.textContent = t.downloadSubjectPdfShort;
+      if (pdfDownloadStatusEl && !pdfDownloadStatusEl.hidden && state.lastPdfDownload) {
+        pdfDownloadStatusEl.textContent = t.formatPdfDownloaded(
+          state.lastPdfDownload.filename,
+          state.lastPdfDownload.sizeKb
+        );
+      }
 
       // Translate Class 6 - Class 10 buttons
       classCardButtons.forEach(function (btn) {
@@ -2331,6 +2862,10 @@
         });
 
         var lessons = getLessonsForSelection(state.selectedClass, state.selectedSubject);
+        if (pdfDownloadStatusEl) {
+          pdfDownloadStatusEl.hidden = true;
+          state.lastPdfDownload = null;
+        }
         resetVideoPlayerToReadyState(lessons[0]);
         renderLearningHub();
       });
@@ -2345,6 +2880,10 @@
         pillBtn.setAttribute('aria-pressed', String(isSelected));
       });
       var lessons = getLessonsForSelection(state.selectedClass, state.selectedSubject);
+      if (pdfDownloadStatusEl) {
+        pdfDownloadStatusEl.hidden = true;
+        state.lastPdfDownload = null;
+      }
       resetVideoPlayerToReadyState(lessons[0]);
       renderLearningHub();
     }
@@ -2355,6 +2894,63 @@
         selectSubject(nextSubject);
       });
     });
+
+    /**
+     * Generates and downloads a lightweight, offline-ready PDF summary pack
+     * for the currently selected Class & Subject directly in the browser.
+     */
+    function triggerSubjectPdfDownload() {
+      var lessons = getLessonsForSelection(state.selectedClass, state.selectedSubject);
+      var notes =
+        REVISION_NOTES_BY_SUBJECT[state.selectedSubject] ||
+        REVISION_NOTES_BY_SUBJECT.Mathematics;
+      var filename = RuralRiseLogic.formatPdfFilename(
+        state.selectedClass,
+        state.selectedSubject
+      );
+
+      var pdfBytes = RuralRiseLogic.buildSubjectSummaryPdfBytes({
+        selectedClass: state.selectedClass,
+        selectedSubject: state.selectedSubject,
+        lessons: lessons,
+        completedLessonIds: state.completedLessonIds,
+        notes: notes,
+      });
+
+      var pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+      var blobUrl = URL.createObjectURL(pdfBlob);
+
+      var tempLink = document.createElement('a');
+      tempLink.href = blobUrl;
+      tempLink.download = filename;
+      document.body.appendChild(tempLink);
+      tempLink.click();
+      document.body.removeChild(tempLink);
+
+      // Revoke the temporary Blob URL after triggering the download
+      window.setTimeout(function () {
+        URL.revokeObjectURL(blobUrl);
+      }, 1500);
+
+      var sizeKb = Math.max(1, Math.round((pdfBytes.length / 1024) * 10) / 10).toFixed(1);
+      var t = HUB_TRANSLATIONS[state.lang];
+      state.lastPdfDownload = { filename: filename, sizeKb: sizeKb };
+
+      if (pdfDownloadStatusEl) {
+        pdfDownloadStatusEl.textContent = t.formatPdfDownloaded(filename, sizeKb);
+        pdfDownloadStatusEl.hidden = false;
+      }
+    }
+
+    if (downloadProgressPdfBtn) {
+      downloadProgressPdfBtn.addEventListener('click', triggerSubjectPdfDownload);
+    }
+    if (downloadSubjectPdfBtn) {
+      downloadSubjectPdfBtn.addEventListener('click', triggerSubjectPdfDownload);
+    }
+    if (notesModalPdfBtn) {
+      notesModalPdfBtn.addEventListener('click', triggerSubjectPdfDownload);
+    }
 
     // Wire "Watch First Lesson" button inside the 16:9 video placeholder
     if (playFirstLessonBtn) {
