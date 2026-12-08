@@ -682,6 +682,28 @@
     return bytes;
   }
 
+  /**
+   * Resolves the active theme ('light' or 'dark') from saved storage or OS preference.
+   * @param {string|null|undefined} savedTheme
+   * @param {boolean} prefersDark
+   * @returns {'light' | 'dark'}
+   */
+  function resolveInitialTheme(savedTheme, prefersDark) {
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      return savedTheme;
+    }
+    return prefersDark ? 'dark' : 'light';
+  }
+
+  /**
+   * Flips between 'light' and high-contrast 'dark' theme.
+   * @param {string} currentTheme
+   * @returns {'light' | 'dark'}
+   */
+  function getNextTheme(currentTheme) {
+    return currentTheme === 'dark' ? 'light' : 'dark';
+  }
+
   var RuralRiseLogic = {
     isValidEmail: isValidEmail,
     validateLoginForm: validateLoginForm,
@@ -695,6 +717,8 @@
     wrapPdfLines: wrapPdfLines,
     formatPdfFilename: formatPdfFilename,
     buildSubjectSummaryPdfBytes: buildSubjectSummaryPdfBytes,
+    resolveInitialTheme: resolveInitialTheme,
+    getNextTheme: getNextTheme,
   };
 
   /* Expose pure helpers for Node.js unit tests and browser scripts */
@@ -2349,6 +2373,76 @@
       } catch (err) {
         // Ignore storage restrictions in private browsing modes
       }
+    }
+
+    var THEME_STORAGE_KEY = 'ruralrise_theme_v1';
+    var themeToggleBtn = document.getElementById('theme-toggle-btn');
+    var themeToggleLabel = document.getElementById('theme-toggle-label');
+    var moonIconEl = themeToggleBtn ? themeToggleBtn.querySelector('.theme-icon-moon') : null;
+    var sunIconEl = themeToggleBtn ? themeToggleBtn.querySelector('.theme-icon-sun') : null;
+
+    function loadSavedTheme() {
+      try {
+        return window.localStorage.getItem(THEME_STORAGE_KEY);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function saveThemePreference(theme) {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch (err) {
+        // Ignore storage restrictions in private browsing modes
+      }
+    }
+
+    function applyTheme(theme) {
+      var isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+
+      if (themeToggleBtn) {
+        themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+        themeToggleBtn.setAttribute(
+          'aria-label',
+          isDark
+            ? 'Switch to light theme'
+            : 'Switch to high-contrast dark mode'
+        );
+      }
+      if (themeToggleLabel) {
+        themeToggleLabel.textContent = isDark ? 'Light' : 'Dark';
+      }
+      if (moonIconEl) {
+        if (isDark) {
+          moonIconEl.setAttribute('hidden', '');
+        } else {
+          moonIconEl.removeAttribute('hidden');
+        }
+      }
+      if (sunIconEl) {
+        if (isDark) {
+          sunIconEl.removeAttribute('hidden');
+        } else {
+          sunIconEl.setAttribute('hidden', '');
+        }
+      }
+    }
+
+    var prefersDarkMedia =
+      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var activeTheme = RuralRiseLogic.resolveInitialTheme(
+      loadSavedTheme(),
+      Boolean(prefersDarkMedia)
+    );
+    applyTheme(activeTheme);
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', function () {
+        activeTheme = RuralRiseLogic.getNextTheme(activeTheme);
+        applyTheme(activeTheme);
+        saveThemePreference(activeTheme);
+      });
     }
 
     /* ----------------------------------------------------------------------

@@ -311,8 +311,53 @@ textarea:focus-visible {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
+}
+
+/* Accessible High-Contrast Theme Toggle Button */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-white);
+  color: var(--color-forest);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast), transform var(--transition-fast);
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--color-forest);
+  background-color: rgba(21, 59, 45, 0.05);
+  transform: translateY(-1px);
+}
+
+.theme-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.theme-icon-sun,
+.theme-icon[hidden] {
+  display: none;
+}
+
+html[data-theme='dark'] .theme-icon-moon {
+  display: none;
+}
+
+html[data-theme='dark'] .theme-icon-sun {
+  display: block;
 }
 
 /* Mobile Hamburger Toggle (Hidden on desktop) */
@@ -2280,4 +2325,384 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* ==========================================================================
+   HIGH-CONTRAST DARK MODE THEME (WCAG AA/AAA ACCESSIBLE)
+   Activated via <html data-theme="dark"> and persisted in localStorage
+   ========================================================================== */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-border: rgba(216, 245, 165, 0.22);
+  --color-border-strong: rgba(216, 245, 165, 0.42);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme='dark'] body,
+html[data-theme='dark'] .hero-section,
+html[data-theme='dark'] .section-cream {
+  background-color: #0B1410;
+  color: #EEF5F0;
+}
+
+html[data-theme='dark'] .section-white,
+html[data-theme='dark'] .hub-page-section {
+  background-color: #101E18;
+  color: #EEF5F0;
+}
+
+html[data-theme='dark'] a:focus-visible,
+html[data-theme='dark'] button:focus-visible,
+html[data-theme='dark'] input:focus-visible,
+html[data-theme='dark'] select:focus-visible,
+html[data-theme='dark'] textarea:focus-visible {
+  outline: 3px solid #F5BC56;
+  outline-offset: 2px;
+}
+
+/* Headings & Primary High-Contrast Ink */
+html[data-theme='dark'] h1,
+html[data-theme='dark'] h2,
+html[data-theme='dark'] h3,
+html[data-theme='dark'] h4,
+html[data-theme='dark'] .brand-name,
+html[data-theme='dark'] .hero-title,
+html[data-theme='dark'] .hub-page-title,
+html[data-theme='dark'] .floating-card-title,
+html[data-theme='dark'] .challenge-item strong,
+html[data-theme='dark'] .selector-step-title,
+html[data-theme='dark'] .lesson-list-heading,
+html[data-theme='dark'] .lesson-item-title,
+html[data-theme='dark'] .revision-note-title,
+html[data-theme='dark'] .video-stage-title,
+html[data-theme='dark'] .form-label,
+html[data-theme='dark'] .contact-detail-row dd,
+html[data-theme='dark'] .notes-lang-label,
+html[data-theme='dark'] .quiz-q-prompt {
+  color: #FFFFFF;
+}
+
+/* Secondary & Muted Ink (> 9:1 contrast on dark surfaces) */
+html[data-theme='dark'] .hero-description,
+html[data-theme='dark'] .hero-meta,
+html[data-theme='dark'] .section-lead,
+html[data-theme='dark'] .media-caption,
+html[data-theme='dark'] .challenge-item p,
+html[data-theme='dark'] .feature-desc,
+html[data-theme='dark'] .step-desc,
+html[data-theme='dark'] .floating-card-sub,
+html[data-theme='dark'] .control-label,
+html[data-theme='dark'] .class-card-meta,
+html[data-theme='dark'] .video-stage-meta,
+html[data-theme='dark'] .video-stage-desc,
+html[data-theme='dark'] .lesson-list-count,
+html[data-theme='dark'] .lesson-item-meta,
+html[data-theme='dark'] .lesson-item-desc,
+html[data-theme='dark'] .revision-section-desc,
+html[data-theme='dark'] .bandwidth-note,
+html[data-theme='dark'] .revision-note-meta,
+html[data-theme='dark'] .revision-note-summary,
+html[data-theme='dark'] .breadcrumb-current,
+html[data-theme='dark'] .contact-detail-row dt,
+html[data-theme='dark'] .form-hint,
+html[data-theme='dark'] .modal-kicker,
+html[data-theme='dark'] .modal-subtitle,
+html[data-theme='dark'] .modal-demo-note,
+html[data-theme='dark'] .success-panel-body,
+html[data-theme='dark'] .lesson-points {
+  color: #C6D8CE;
+}
+
+/* Kickers, Accents & Active Links in High-Contrast Fresh Lime */
+html[data-theme='dark'] .section-kicker,
+html[data-theme='dark'] .breadcrumb-link,
+html[data-theme='dark'] .notes-kannada-heading,
+html[data-theme='dark'] .text-link-btn {
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .breadcrumb-sep {
+  color: rgba(216, 245, 165, 0.45);
+}
+
+/* Header & Navigation */
+html[data-theme='dark'] .site-header {
+  background-color: rgba(11, 20, 16, 0.95);
+  border-bottom-color: rgba(216, 245, 165, 0.22);
+}
+
+html[data-theme='dark'] .nav-link {
+  color: #DCE9E1;
+}
+
+html[data-theme='dark'] .nav-link:hover,
+html[data-theme='dark'] .nav-link.active {
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .nav-link::after {
+  background-color: var(--color-lime);
+}
+
+html[data-theme='dark'] .theme-toggle-btn {
+  background-color: #14261E;
+  color: var(--color-lime);
+  border-color: rgba(216, 245, 165, 0.48);
+}
+
+html[data-theme='dark'] .theme-toggle-btn:hover {
+  background-color: #1C3529;
+  border-color: var(--color-lime);
+}
+
+html[data-theme='dark'] .mobile-menu-toggle {
+  background-color: #14261E;
+  border-color: rgba(216, 245, 165, 0.45);
+}
+
+html[data-theme='dark'] .hamburger-line {
+  background-color: var(--color-lime);
+}
+
+html[data-theme='dark'] .mobile-nav {
+  background-color: #101E18;
+  border-bottom-color: rgba(216, 245, 165, 0.22);
+}
+
+html[data-theme='dark'] .mobile-nav-link {
+  color: #FFFFFF;
+}
+
+html[data-theme='dark'] .mobile-nav-link:hover {
+  background-color: #193126;
+}
+
+html[data-theme='dark'] .mobile-nav-link.active {
+  color: var(--color-lime);
+}
+
+/* Buttons in High-Contrast Dark Mode */
+html[data-theme='dark'] .btn-primary,
+html[data-theme='dark'] .btn-lime,
+html[data-theme='dark'] .watch-lesson-btn {
+  background-color: var(--color-lime);
+  color: #0B1410;
+  border-color: var(--color-lime);
+}
+
+html[data-theme='dark'] .btn-primary:hover,
+html[data-theme='dark'] .btn-lime:hover,
+html[data-theme='dark'] .watch-lesson-btn:hover {
+  background-color: #E4FAAE;
+  border-color: #E4FAAE;
+}
+
+html[data-theme='dark'] .watch-lesson-btn.is-playing {
+  background-color: var(--color-amber);
+  border-color: var(--color-amber);
+  color: #0B1410;
+}
+
+html[data-theme='dark'] .btn-outline {
+  background-color: #14261E;
+  color: #FFFFFF;
+  border-color: rgba(216, 245, 165, 0.55);
+}
+
+html[data-theme='dark'] .btn-outline:hover {
+  background-color: #1D372B;
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+
+/* Cards & Elevated Panels */
+html[data-theme='dark'] .floating-card,
+html[data-theme='dark'] .feature-card,
+html[data-theme='dark'] .step-card,
+html[data-theme='dark'] .hub-selector-panel,
+html[data-theme='dark'] .video-stage-card,
+html[data-theme='dark'] .lesson-item,
+html[data-theme='dark'] .revision-note-card,
+html[data-theme='dark'] .contact-form,
+html[data-theme='dark'] .modal-dialog,
+html[data-theme='dark'] .notes-lang-panel,
+html[data-theme='dark'] .quiz-q-card {
+  background-color: #14261E;
+  border-color: rgba(216, 245, 165, 0.24);
+}
+
+html[data-theme='dark'] .solution-box {
+  background-color: #153B2D;
+  border-color: rgba(216, 245, 165, 0.35);
+  color: #EEF5F0;
+}
+
+html[data-theme='dark'] .solution-title {
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .challenge-num {
+  background-color: var(--color-lime);
+  color: #0B1410;
+}
+
+html[data-theme='dark'] .feature-icon {
+  background-color: #1B4333;
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .feature-icon.icon-bg-amber,
+html[data-theme='dark'] .floating-card-icon.icon-amber {
+  background-color: rgba(232, 168, 62, 0.24);
+  color: #F6C463;
+}
+
+html[data-theme='dark'] .feature-icon.icon-bg-lime,
+html[data-theme='dark'] .floating-card-icon.icon-lime {
+  background-color: var(--color-lime);
+  color: #0B1410;
+}
+
+/* Learning Hub Controls & Bilingual Switcher */
+html[data-theme='dark'] .lang-toggle-pill,
+html[data-theme='dark'] .role-tabs {
+  background-color: #0C1813;
+  border-color: rgba(216, 245, 165, 0.38);
+}
+
+html[data-theme='dark'] .lang-pill-btn,
+html[data-theme='dark'] .role-tab {
+  color: #E3EFE8;
+}
+
+html[data-theme='dark'] .lang-pill-btn:hover,
+html[data-theme='dark'] .role-tab:hover {
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .lang-pill-btn.active,
+html[data-theme='dark'] .role-tab.active {
+  background-color: var(--color-lime);
+  color: #0B1410;
+}
+
+html[data-theme='dark'] .class-card-btn,
+html[data-theme='dark'] .subject-pill-btn {
+  background-color: #0C1813;
+  color: #FFFFFF;
+  border-color: rgba(216, 245, 165, 0.34);
+}
+
+html[data-theme='dark'] .class-card-btn:hover,
+html[data-theme='dark'] .subject-pill-btn:hover {
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .class-card-btn.active,
+html[data-theme='dark'] .subject-pill-btn.active {
+  background-color: var(--color-lime);
+  border-color: var(--color-lime);
+  color: #0B1410;
+}
+
+html[data-theme='dark'] .class-card-btn.active .class-card-meta {
+  color: #153B2D;
+}
+
+/* Branded Forest Banners Stand Out Cleanly */
+html[data-theme='dark'] .progress-summary-card,
+html[data-theme='dark'] .section-impact,
+html[data-theme='dark'] .cta-banner,
+html[data-theme='dark'] .quiz-result-banner,
+html[data-theme='dark'] .demo-session-bar {
+  background-color: #153B2D;
+  border: 1px solid rgba(216, 245, 165, 0.32);
+}
+
+html[data-theme='dark'] .lesson-item.is-playing {
+  background-color: #193529;
+  border-color: var(--color-lime);
+}
+
+html[data-theme='dark'] .lesson-complete-label,
+html[data-theme='dark'] .notes-panel-summary {
+  color: #EEF5F0;
+}
+
+html[data-theme='dark'] .lesson-complete-checkbox,
+html[data-theme='dark'] .quiz-choice-label input[type='radio'] {
+  accent-color: var(--color-lime);
+}
+
+/* Formula Callouts, Inputs, Quiz Options & Status Banners */
+html[data-theme='dark'] .revision-note-formula-preview,
+html[data-theme='dark'] .formula-callout {
+  background-color: #0C1813;
+  border-color: rgba(216, 245, 165, 0.35);
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .form-input,
+html[data-theme='dark'] .quiz-choice-label,
+html[data-theme='dark'] .quiz-q-explanation {
+  background-color: #0C1813;
+  border-color: rgba(216, 245, 165, 0.35);
+  color: #FFFFFF;
+}
+
+html[data-theme='dark'] .form-input::placeholder {
+  color: #9EB5A8;
+}
+
+html[data-theme='dark'] .form-input:focus,
+html[data-theme='dark'] .quiz-choice-label:hover {
+  border-color: var(--color-lime);
+}
+
+html[data-theme='dark'] .form-input.is-invalid,
+html[data-theme='dark'] .quiz-validation-alert,
+html[data-theme='dark'] .quiz-choice-label.choice-wrong {
+  background-color: #3B1518;
+  border-color: #FCA5A5;
+  color: #FFE4E6;
+}
+
+html[data-theme='dark'] .field-error {
+  color: #FCA5A5;
+}
+
+html[data-theme='dark'] .quiz-choice-label.choice-correct {
+  background-color: #153B2D;
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .pdf-download-status,
+html[data-theme='dark'] .form-success-banner {
+  background-color: #153B2D;
+  border: 1px solid var(--color-lime);
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .modal-backdrop {
+  background-color: rgba(4, 10, 8, 0.78);
+}
+
+html[data-theme='dark'] .modal-close-btn,
+html[data-theme='dark'] .toggle-password-btn {
+  background-color: #0C1813;
+  border-color: rgba(216, 245, 165, 0.4);
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .modal-close-btn:hover {
+  background-color: var(--color-lime);
+  color: #0B1410;
+}
+
+html[data-theme='dark'] .site-footer {
+  background-color: #070E0B;
+  border-top: 1px solid rgba(216, 245, 165, 0.18);
 }
