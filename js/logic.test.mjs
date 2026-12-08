@@ -216,12 +216,12 @@ test('buildSubjectSummaryPdfBytes generates a valid multi-section PDF 1.4 docume
   assert.ok(text.includes('[ ] Chapter 2: Force & Friction'));
 });
 
-test('resolveInitialTheme and getNextTheme manage light and high-contrast dark themes', () => {
-  assert.equal(logic.resolveInitialTheme('dark', false), 'dark');
-  assert.equal(logic.resolveInitialTheme('light', true), 'light');
-  assert.equal(logic.resolveInitialTheme(null, true), 'dark');
-  assert.equal(logic.resolveInitialTheme(null, false), 'light');
-  assert.equal(logic.resolveInitialTheme('invalid', false), 'light');
+test('resolveInitialTheme defaults to light and getNextTheme toggles cleanly', () => {
+  assert.equal(logic.resolveInitialTheme('dark'), 'dark');
+  assert.equal(logic.resolveInitialTheme('light'), 'light');
+  assert.equal(logic.resolveInitialTheme(null), 'light');
+  assert.equal(logic.resolveInitialTheme(undefined), 'light');
+  assert.equal(logic.resolveInitialTheme('invalid'), 'light');
 
   assert.equal(logic.getNextTheme('light'), 'dark');
   assert.equal(logic.getNextTheme('dark'), 'light');

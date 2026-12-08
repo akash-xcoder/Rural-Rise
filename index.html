@@ -18,19 +18,16 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/ruralrise-logo.svg" />
     <!-- Main RuralRise Stylesheet (Pure CSS3, no frameworks) -->
     <link rel="stylesheet" href="css/style.css" />
-    <!-- Apply saved theme preference before first paint to prevent flicker -->
+    <!-- Apply saved theme preference before first paint (defaults to light theme) -->
     <script>
       (function () {
         try {
           var saved = window.localStorage.getItem('ruralrise_theme_v1');
-          var theme =
-            saved === 'dark' || saved === 'light'
-              ? saved
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light';
+          var theme = saved === 'dark' ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', theme);
-        } catch (e) {}
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
       })();
     </script>
   </head>

@@ -683,16 +683,13 @@
   }
 
   /**
-   * Resolves the active theme ('light' or 'dark') from saved storage or OS preference.
+   * Resolves the active theme ('light' or 'dark') from saved storage.
+   * Always defaults to 'light' unless the user explicitly selected 'dark'.
    * @param {string|null|undefined} savedTheme
-   * @param {boolean} prefersDark
    * @returns {'light' | 'dark'}
    */
-  function resolveInitialTheme(savedTheme, prefersDark) {
-    if (savedTheme === 'dark' || savedTheme === 'light') {
-      return savedTheme;
-    }
-    return prefersDark ? 'dark' : 'light';
+  function resolveInitialTheme(savedTheme) {
+    return savedTheme === 'dark' ? 'dark' : 'light';
   }
 
   /**
@@ -2429,12 +2426,7 @@
       }
     }
 
-    var prefersDarkMedia =
-      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var activeTheme = RuralRiseLogic.resolveInitialTheme(
-      loadSavedTheme(),
-      Boolean(prefersDarkMedia)
-    );
+    var activeTheme = RuralRiseLogic.resolveInitialTheme(loadSavedTheme());
     applyTheme(activeTheme);
 
     if (themeToggleBtn) {
