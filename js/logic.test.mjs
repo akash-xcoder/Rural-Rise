@@ -227,5 +227,35 @@ test('resolveInitialTheme defaults to light and getNextTheme toggles cleanly', (
   assert.equal(logic.getNextTheme('dark'), 'light');
 });
 
+test('extractYouTubeVideoId extracts 11-character IDs from embed, watch, short URLs, and raw IDs', () => {
+  assert.equal(
+    logic.extractYouTubeVideoId('https://www.youtube.com/embed/NybHckSEQBI?rel=0'),
+    'NybHckSEQBI'
+  );
+  assert.equal(
+    logic.extractYouTubeVideoId('https://www.youtube.com/watch?v=52ZlXsFJULI&t=12s'),
+    '52ZlXsFJULI'
+  );
+  assert.equal(
+    logic.extractYouTubeVideoId('https://youtu.be/302eJ3TzJQU'),
+    '302eJ3TzJQU'
+  );
+  assert.equal(logic.extractYouTubeVideoId('kpCJyQ2usJ4'), 'kpCJyQ2usJ4');
+  assert.equal(logic.extractYouTubeVideoId(''), '');
+  assert.equal(logic.extractYouTubeVideoId('not-a-valid-video'), '');
+});
+
+test('isYouTubeVideoEnded matches YT.PlayerState.ENDED (0) and rejects other playback states', () => {
+  const mockPlayerState = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
+  assert.equal(logic.isYouTubeVideoEnded(0, mockPlayerState), true);
+  assert.equal(logic.isYouTubeVideoEnded(1, mockPlayerState), false);
+  assert.equal(logic.isYouTubeVideoEnded(2, mockPlayerState), false);
+  assert.equal(logic.isYouTubeVideoEnded(-1, mockPlayerState), false);
+  // Fallback when YT.PlayerState object is omitted
+  assert.equal(logic.isYouTubeVideoEnded(0, null), true);
+  assert.equal(logic.isYouTubeVideoEnded(1, null), false);
+});
+
+
 
 

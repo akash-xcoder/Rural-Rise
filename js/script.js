@@ -701,6 +701,52 @@
     return currentTheme === 'dark' ? 'light' : 'dark';
   }
 
+  /**
+   * Extracts a clean YouTube videoId from an embed URL, watch URL, short URL, or raw ID.
+   * Example: "https://www.youtube.com/embed/NybHckSEQBI?rel=0" -> "NybHckSEQBI"
+   * @param {string} videoUrlOrId
+   * @returns {string}
+   */
+  function extractYouTubeVideoId(videoUrlOrId) {
+    if (typeof videoUrlOrId !== 'string') {
+      return '';
+    }
+    var trimmed = videoUrlOrId.trim();
+    if (!trimmed) {
+      return '';
+    }
+
+    // Match /embed/<ID>, youtu.be/<ID>, or ?v=<ID>
+    var match = trimmed.match(
+      /(?:youtube\.com\/(?:embed\/|watch\?.*v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+    );
+    if (match && match[1]) {
+      return match[1];
+    }
+
+    // If a plain 11-character YouTube video ID was passed directly
+    if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) {
+      return trimmed;
+    }
+
+    return '';
+  }
+
+  /**
+   * Checks whether a YouTube player onStateChange state code means the video ended.
+   * In YouTube's IFrame Player API, YT.PlayerState.ENDED is 0.
+   * @param {number} stateCode - event.data from onStateChange
+   * @param {{ ENDED?: number } | null | undefined} ytPlayerState - window.YT.PlayerState
+   * @returns {boolean}
+   */
+  function isYouTubeVideoEnded(stateCode, ytPlayerState) {
+    var endedCode =
+      ytPlayerState && typeof ytPlayerState.ENDED === 'number'
+        ? ytPlayerState.ENDED
+        : 0;
+    return stateCode === endedCode;
+  }
+
   var RuralRiseLogic = {
     isValidEmail: isValidEmail,
     validateLoginForm: validateLoginForm,
@@ -716,6 +762,8 @@
     buildSubjectSummaryPdfBytes: buildSubjectSummaryPdfBytes,
     resolveInitialTheme: resolveInitialTheme,
     getNextTheme: getNextTheme,
+    extractYouTubeVideoId: extractYouTubeVideoId,
+    isYouTubeVideoEnded: isYouTubeVideoEnded,
   };
 
   /* Expose pure helpers for Node.js unit tests and browser scripts */
@@ -728,6 +776,25 @@
   if (typeof document === 'undefined') {
     return;
   }
+
+  /* ========================================================================
+     YOUTUBE IFRAME PLAYER API GLOBAL READY HOOK
+     When https://www.youtube.com/iframe_api finishes loading, YouTube's
+     script automatically looks for and calls window.onYouTubeIframeAPIReady().
+     Defining it here at top level ensures it is always ready before the API
+     script finishes downloading, even on fast or cached connections.
+     ======================================================================== */
+  var isYouTubeApiReady = Boolean(
+    globalScope.YT && typeof globalScope.YT.Player === 'function'
+  );
+  var onYouTubeApiReadyHook = null;
+
+  globalScope.onYouTubeIframeAPIReady = function () {
+    isYouTubeApiReady = true;
+    if (typeof onYouTubeApiReadyHook === 'function') {
+      onYouTubeApiReadyHook();
+    }
+  };
 
   /* ========================================================================
      PART 2: LEARNING HUB DATA & INTERACTIVE DOM BEHAVIOR
@@ -781,6 +848,7 @@
         nowPlaying: 'Now Playing',
         markCompleted: 'Mark as Completed',
         completedLabel: 'Completed',
+        lessonCompletedToast: 'Lesson completed! Progress saved.',
         notesKicker: 'Low-Bandwidth Friendly',
         notesTitle: 'Lightweight Revision Notes & Formula Cards',
         notesDesc:
@@ -861,6 +929,7 @@
         nowPlaying: 'ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿದೆ',
         markCompleted: 'ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಿ',
         completedLabel: 'ಪೂರ್ಣಗೊಂಡಿದೆ',
+        lessonCompletedToast: 'ಪಾಠ ಪೂರ್ಣಗೊಂಡಿದೆ! ಪ್ರಗತಿಯನ್ನು ಉಳಿಸಲಾಗಿದೆ.',
         notesKicker: 'ಕಡಿಮೆ ಇಂಟರ್ನೆಟ್‌ಗೆ ಸೂಕ್ತ',
         notesTitle: 'ಹಗುರವಾದ ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಸೂತ್ರ ಕಾರ್ಡ್‌ಗಳು',
         notesDesc:
@@ -2528,13 +2597,23 @@
 
     var videoPlaceholderEl = document.getElementById('video-placeholder');
     var videoIframeWrapEl = document.getElementById('video-iframe-wrap');
-    var youtubeIframeEl = document.getElementById('lesson-youtube-iframe');
+    var youtubePlayerMountEl = document.getElementById('lesson-youtube-player');
     var playerReadyKickerEl = document.getElementById('player-ready-kicker');
     var playerReadyTitleEl = document.getElementById('player-ready-title');
     var playFirstLessonBtn = document.getElementById('play-first-lesson-btn');
     var activeVideoMetaEl = document.getElementById('active-video-meta');
     var activeVideoTitleEl = document.getElementById('active-video-title');
     var activeVideoDescEl = document.getElementById('active-video-desc');
+
+    var lessonToastEl = document.getElementById('lesson-complete-toast');
+    var lessonToastTextEl = document.getElementById('lesson-complete-toast-text');
+    var lessonToastCloseBtn = document.getElementById('lesson-toast-close-btn');
+    var lessonToastTimer = null;
+
+    // Live YouTube IFrame API player instance and loading state
+    var ytPlayer = null;
+    var isYtPlayerReady = false;
+    var pendingVideoLesson = null;
 
     var lessonListHeadingEl = document.getElementById('lesson-list-heading');
     var lessonListCountEl = document.getElementById('lesson-list-count');
@@ -2651,13 +2730,186 @@
     }
 
     /**
-     * Loads a selected chapter lesson inside the embedded 16:9 YouTube player.
+     * Hides the friendly lesson-completion toast notification cleanly.
+     */
+    function hideLessonToast() {
+      if (!lessonToastEl) {
+        return;
+      }
+      if (lessonToastTimer) {
+        window.clearTimeout(lessonToastTimer);
+        lessonToastTimer = null;
+      }
+      lessonToastEl.classList.remove('is-visible');
+      lessonToastEl.hidden = true;
+    }
+
+    /**
+     * Shows a friendly confirmation toast when a student completes a video lesson.
+     * @param {string} message
+     */
+    function showLessonToast(message) {
+      if (!lessonToastEl || !lessonToastTextEl) {
+        return;
+      }
+      if (lessonToastTimer) {
+        window.clearTimeout(lessonToastTimer);
+      }
+      lessonToastTextEl.textContent = message;
+      lessonToastEl.hidden = false;
+      // Trigger smooth fade/slide-in transition on the next animation frame
+      window.requestAnimationFrame(function () {
+        lessonToastEl.classList.add('is-visible');
+      });
+      lessonToastTimer = window.setTimeout(function () {
+        hideLessonToast();
+      }, 4500);
+    }
+
+    if (lessonToastCloseBtn) {
+      lessonToastCloseBtn.addEventListener('click', hideLessonToast);
+    }
+
+    /**
+     * Automatically marks the currently watched lesson as completed when its
+     * YouTube video finishes playing all the way to the end.
+     */
+    function markActiveLessonCompletedFromVideo() {
+      var lessonId = state.activeVideoLessonId;
+      if (!lessonId) {
+        return;
+      }
+
+      var t = HUB_TRANSLATIONS[state.lang];
+      var lessons = getLessonsForSelection(state.selectedClass, state.selectedSubject);
+
+      // 1. Find the current lesson's checkbox in the DOM and tick it automatically
+      var checkboxEl = document.getElementById('complete-' + lessonId);
+      if (checkboxEl) {
+        checkboxEl.checked = true;
+        var lessonRow = checkboxEl.closest('.lesson-item');
+        if (lessonRow) {
+          lessonRow.classList.add('is-completed');
+        }
+        var labelSpan = checkboxEl.parentElement
+          ? checkboxEl.parentElement.querySelector('span')
+          : null;
+        if (labelSpan) {
+          labelSpan.textContent = t.completedLabel;
+        }
+      }
+
+      // 2. Save the completed lesson ID to localStorage
+      state.completedLessonIds = RuralRiseLogic.toggleCompletedLesson(
+        state.completedLessonIds,
+        lessonId,
+        true
+      );
+      saveCompletedLessons(state.completedLessonIds);
+
+      // 3. Recalculate and smoothly animate the Subject Completion Progress Bar
+      updateSubjectProgressUI(lessons);
+
+      // 4. Show a friendly confirmation toast notification
+      showLessonToast(t.lessonCompletedToast);
+    }
+
+    /**
+     * Handles YouTube player playback state changes fired by the IFrame API.
+     * YouTube passes event.data as a numeric state code:
+     *   -1 = unstarted, 0 = YT.PlayerState.ENDED, 1 = PLAYING, 2 = PAUSED, 3 = BUFFERING
+     * When event.data === YT.PlayerState.ENDED, the student finished the entire video.
+     */
+    function handleYouTubePlayerStateChange(event) {
+      var playerState = window.YT ? window.YT.PlayerState : null;
+      if (
+        event &&
+        RuralRiseLogic.isYouTubeVideoEnded(event.data, playerState)
+      ) {
+        markActiveLessonCompletedFromVideo();
+      }
+    }
+
+    /**
+     * Updates the accessible iframe title attribute on the YouTube API player.
+     */
+    function syncYouTubeIframeTitle(lesson) {
+      if (!ytPlayer || typeof ytPlayer.getIframe !== 'function' || !lesson) {
+        return;
+      }
+      var iframeEl = ytPlayer.getIframe();
+      if (iframeEl) {
+        iframeEl.setAttribute(
+          'title',
+          (state.lang === 'kn' ? lesson.knTitle : lesson.enTitle) + ' \u2014 RuralRise'
+        );
+      }
+    }
+
+    /**
+     * Creates the official YouTube IFrame API player using new YT.Player(...)
+     * inside the #lesson-youtube-player container.
+     */
+    function createYouTubePlayer(lesson) {
+      if (!youtubePlayerMountEl || !window.YT || typeof window.YT.Player !== 'function') {
+        return;
+      }
+      var videoId = RuralRiseLogic.extractYouTubeVideoId(lesson.videoUrl);
+      if (!videoId) {
+        return;
+      }
+
+      isYtPlayerReady = false;
+      ytPlayer = new window.YT.Player('lesson-youtube-player', {
+        width: '100%',
+        height: '100%',
+        videoId: videoId,
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+        },
+        events: {
+          onReady: function (event) {
+            isYtPlayerReady = true;
+            syncYouTubeIframeTitle(lesson);
+
+            // If the student clicked another lesson while the API was still booting, load it now
+            if (pendingVideoLesson && pendingVideoLesson.id !== lesson.id) {
+              var nextLesson = pendingVideoLesson;
+              pendingVideoLesson = null;
+              var nextVideoId = RuralRiseLogic.extractYouTubeVideoId(nextLesson.videoUrl);
+              if (nextVideoId && event.target && typeof event.target.loadVideoById === 'function') {
+                event.target.loadVideoById(nextVideoId);
+                syncYouTubeIframeTitle(nextLesson);
+              }
+            } else {
+              pendingVideoLesson = null;
+            }
+          },
+          onStateChange: handleYouTubePlayerStateChange,
+        },
+      });
+    }
+
+    // If a student clicks "Watch Lesson" before https://www.youtube.com/iframe_api
+    // finishes downloading, this hook automatically mounts the player once it arrives.
+    onYouTubeApiReadyHook = function () {
+      if (pendingVideoLesson && !ytPlayer) {
+        var lessonToMount = pendingVideoLesson;
+        pendingVideoLesson = null;
+        createYouTubePlayer(lessonToMount);
+      }
+    };
+
+    /**
+     * Loads a selected chapter lesson inside the embedded 16:9 YouTube API player.
      */
     function loadLessonInPlayer(lesson) {
       if (!lesson) {
         return;
       }
-      var t = HUB_TRANSLATIONS[state.lang];
+      var videoId = RuralRiseLogic.extractYouTubeVideoId(lesson.videoUrl);
       state.activeVideoLessonId = lesson.id;
 
       if (videoPlaceholderEl) {
@@ -2666,12 +2918,26 @@
       if (videoIframeWrapEl) {
         videoIframeWrapEl.hidden = false;
       }
-      if (youtubeIframeEl) {
-        youtubeIframeEl.setAttribute('src', lesson.videoUrl);
-        youtubeIframeEl.setAttribute(
-          'title',
-          (state.lang === 'kn' ? lesson.knTitle : lesson.enTitle) + ' — RuralRise'
-        );
+
+      var apiAvailable =
+        isYouTubeApiReady ||
+        Boolean(window.YT && typeof window.YT.Player === 'function');
+
+      if (apiAvailable) {
+        if (!ytPlayer) {
+          createYouTubePlayer(lesson);
+        } else if (isYtPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
+          if (videoId) {
+            ytPlayer.loadVideoById(videoId);
+            syncYouTubeIframeTitle(lesson);
+          }
+        } else {
+          // Player exists but is still firing onReady; queue this lesson for immediate load
+          pendingVideoLesson = lesson;
+        }
+      } else {
+        // YouTube IFrame API script is still loading; onYouTubeIframeAPIReady will mount it
+        pendingVideoLesson = lesson;
       }
 
       updateActiveVideoCaption(lesson);
@@ -2724,8 +2990,13 @@
      */
     function resetVideoPlayerToReadyState(firstLesson) {
       state.activeVideoLessonId = null;
-      if (youtubeIframeEl) {
-        youtubeIframeEl.setAttribute('src', '');
+      pendingVideoLesson = null;
+      if (ytPlayer && isYtPlayerReady && typeof ytPlayer.stopVideo === 'function') {
+        try {
+          ytPlayer.stopVideo();
+        } catch (err) {
+          // Ignore YouTube iframe stop errors if frame is detached
+        }
       }
       if (videoIframeWrapEl) {
         videoIframeWrapEl.hidden = true;

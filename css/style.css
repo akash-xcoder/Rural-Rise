@@ -1222,11 +1222,92 @@ html[data-theme='dark'] .theme-icon-sun {
   height: 100%;
 }
 
+.youtube-player-mount,
 .video-iframe-wrap iframe {
   width: 100%;
   height: 100%;
   border: 0;
   display: block;
+}
+
+/* Friendly Lesson Completion Toast Notification */
+.lesson-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 14px 16px;
+  background-color: var(--color-forest);
+  color: var(--color-white);
+  border: 1px solid rgba(216, 245, 165, 0.35);
+  border-radius: var(--radius-md);
+  box-shadow: 0 14px 32px rgba(21, 59, 45, 0.24);
+  font-size: 0.94rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.lesson-toast[hidden] {
+  display: none;
+}
+
+.lesson-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lesson-toast-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--color-lime);
+  color: var(--color-forest);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lesson-toast-text {
+  line-height: 1.4;
+}
+
+.lesson-toast-close {
+  flex-shrink: 0;
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: var(--color-white);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lesson-toast-close:hover {
+  background-color: var(--color-lime);
+  color: var(--color-forest);
+}
+
+@media (max-width: 640px) {
+  .lesson-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
 }
 
 .video-stage-details {
@@ -2698,6 +2779,28 @@ html[data-theme='dark'] .toggle-password-btn {
 }
 
 html[data-theme='dark'] .modal-close-btn:hover {
+  background-color: var(--color-lime);
+  color: #0B1410;
+}
+
+html[data-theme='dark'] .lesson-toast {
+  background-color: #153B2D;
+  border: 1.5px solid var(--color-lime);
+  color: #FFFFFF;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme='dark'] .lesson-toast-icon {
+  background-color: var(--color-lime);
+  color: #0B1410;
+}
+
+html[data-theme='dark'] .lesson-toast-close {
+  border-color: rgba(216, 245, 165, 0.45);
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .lesson-toast-close:hover {
   background-color: var(--color-lime);
   color: #0B1410;
 }

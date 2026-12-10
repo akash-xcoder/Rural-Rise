@@ -422,17 +422,13 @@
                     </div>
                   </div>
 
-                  <!-- Responsive 16:9 YouTube Iframe Container (shown when Watch Lesson is clicked) -->
+                  <!-- Responsive 16:9 YouTube IFrame Player API Container (mounted via new YT.Player in js/script.js) -->
                   <div class="video-iframe-wrap" id="video-iframe-wrap" hidden>
-                    <iframe
-                      id="lesson-youtube-iframe"
-                      title="RuralRise Video Lesson Player"
-                      src=""
-                      loading="lazy"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      referrerpolicy="strict-origin-when-cross-origin"
-                      allowfullscreen
-                    ></iframe>
+                    <div
+                      id="lesson-youtube-player"
+                      class="youtube-player-mount"
+                      aria-label="RuralRise Video Lesson Player"
+                    ></div>
                   </div>
                 </div>
 
@@ -862,7 +858,44 @@
       </div>
     </div>
 
+    <!-- Friendly Toast Notification shown when a student finishes watching a lesson -->
+    <div
+      class="lesson-toast"
+      id="lesson-complete-toast"
+      role="status"
+      aria-live="polite"
+      hidden
+    >
+      <span class="lesson-toast-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+      <span class="lesson-toast-text" id="lesson-complete-toast-text">
+        Lesson completed! Progress saved.
+      </span>
+      <button
+        type="button"
+        class="lesson-toast-close"
+        id="lesson-toast-close-btn"
+        aria-label="Dismiss notification"
+      >
+        &times;
+      </button>
+    </div>
+
     <!-- RuralRise Pure Vanilla JavaScript (no frameworks) -->
     <script src="js/script.js" defer></script>
+    <!-- Official lightweight YouTube IFrame Player API (calls window.onYouTubeIframeAPIReady when loaded) -->
+    <script src="https://www.youtube.com/iframe_api" defer></script>
   </body>
 </html>
