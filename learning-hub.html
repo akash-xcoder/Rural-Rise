@@ -764,20 +764,104 @@
         <p class="notes-kannada-heading" id="notes-modal-kn-title"></p>
 
         <div class="bilingual-notes-stack">
-          <div class="notes-lang-panel">
-            <h3 class="notes-lang-label">English Summary &amp; Key Points</h3>
+          <div class="notes-lang-panel" id="notes-panel-en">
+            <div class="notes-lang-header">
+              <h3 class="notes-lang-label">English Summary &amp; Key Points</h3>
+              <button
+                type="button"
+                class="notes-speak-btn"
+                id="speak-en-notes-btn"
+                data-speak-lang="en"
+                aria-pressed="false"
+                aria-label="Read English quick notes aloud"
+              >
+                <svg
+                  class="speak-icon speak-icon-play"
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <svg
+                  class="speak-icon speak-icon-stop"
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                </svg>
+                <span class="notes-speak-label">Listen</span>
+              </button>
+            </div>
             <p class="notes-panel-summary" id="notes-modal-en-summary"></p>
             <ul class="lesson-points" id="notes-modal-en-points"></ul>
             <div class="formula-callout" id="notes-modal-en-formula"></div>
           </div>
 
-          <div class="notes-lang-panel">
-            <h3 class="notes-lang-label">ಕನ್ನಡ ಸಾರಾಂಶ ಮತ್ತು ಪ್ರಮುಖ ಅಂಶಗಳು</h3>
+          <div class="notes-lang-panel" id="notes-panel-kn">
+            <div class="notes-lang-header">
+              <h3 class="notes-lang-label">ಕನ್ನಡ ಸಾರಾಂಶ ಮತ್ತು ಪ್ರಮುಖ ಅಂಶಗಳು</h3>
+              <button
+                type="button"
+                class="notes-speak-btn"
+                id="speak-kn-notes-btn"
+                data-speak-lang="kn"
+                aria-pressed="false"
+                aria-label="Read Kannada quick notes aloud"
+              >
+                <svg
+                  class="speak-icon speak-icon-play"
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <svg
+                  class="speak-icon speak-icon-stop"
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                </svg>
+                <span class="notes-speak-label">ಕೇಳಿ</span>
+              </button>
+            </div>
             <p class="notes-panel-summary" id="notes-modal-kn-summary"></p>
             <ul class="lesson-points" id="notes-modal-kn-points"></ul>
             <div class="formula-callout" id="notes-modal-kn-formula"></div>
           </div>
         </div>
+
+        <p
+          class="notes-speech-status"
+          id="notes-speech-status"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <div class="lesson-modal-actions">
           <button type="button" class="btn btn-outline" id="notes-modal-pdf-btn">

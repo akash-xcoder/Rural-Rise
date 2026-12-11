@@ -273,6 +273,43 @@ test('getQuizTimerStatus computes normal, warning, and danger states with percen
   assert.deepEqual(logic.getQuizTimerStatus(0, 30), { state: 'danger', percent: 0 });
 });
 
+test('buildQuickNotesSpeechText builds spoken English and Kannada scripts with formula words', () => {
+  const sampleNote = {
+    enTitle: 'Geometry Sheet',
+    enSummary: 'Essential triangle rules.',
+    enPoints: ['Angles sum to 180 degrees.'],
+    enFormula: 'Area = ½ × base × height | a² + b² = c²',
+    knTitle: 'ರೇಖಾಗಣಿತ',
+    knSummary: 'ತ್ರಿಭುಜದ ಮೂಲ ನಿಯಮಗಳು.',
+    knPoints: ['ಕೋನಗಳ ಮೊತ್ತ 180 ಡಿಗ್ರಿ.'],
+    knFormula: 'a² + b² = c²',
+  };
+
+  const enText = logic.buildQuickNotesSpeechText(sampleNote, 'en');
+  assert.ok(enText.includes('Geometry Sheet'));
+  assert.ok(enText.includes('Key points: Angles sum to 180 degrees'));
+  assert.ok(enText.includes('equals'));
+  assert.ok(enText.includes('times'));
+  assert.ok(enText.includes('squared'));
+
+  const knText = logic.buildQuickNotesSpeechText(sampleNote, 'kn');
+  assert.ok(knText.includes('ರೇಖಾಗಣಿತ'));
+  assert.ok(knText.includes('ಪ್ರಮುಖ ಅಂಶಗಳು:'));
+  assert.ok(knText.includes('ಸೂತ್ರ:'));
+});
+
+test('selectPreferredSpeechVoice selects matching Indian English or Kannada voice safely', () => {
+  const voices = [
+    { name: 'US Voice', lang: 'en-US' },
+    { name: 'Indian English', lang: 'en-IN' },
+    { name: 'Kannada India', lang: 'kn-IN' },
+  ];
+  assert.equal(logic.selectPreferredSpeechVoice(voices, 'en').name, 'Indian English');
+  assert.equal(logic.selectPreferredSpeechVoice(voices, 'kn').name, 'Kannada India');
+  assert.equal(logic.selectPreferredSpeechVoice([], 'en'), null);
+});
+
+
 
 
 

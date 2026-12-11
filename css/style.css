@@ -2081,13 +2081,83 @@ html[data-theme='dark'] .theme-icon-sun {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 18px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.notes-lang-panel.is-speaking {
+  border-color: var(--color-forest);
+  box-shadow: 0 0 0 2px rgba(21, 59, 45, 0.14);
+}
+
+.notes-lang-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .notes-lang-label {
   font-size: 0.94rem;
   font-weight: 600;
   color: var(--color-forest);
-  margin-bottom: 8px;
+  margin-bottom: 0;
+  line-height: 1.35;
+}
+
+/* Speaker Read-Aloud Button inside Quick Notes Panel */
+.notes-speak-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-white);
+  color: var(--color-forest);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.notes-speak-btn:hover {
+  background-color: var(--color-lime);
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+}
+
+.notes-speak-btn.is-speaking {
+  background-color: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-lime);
+}
+
+.notes-speak-btn .speak-icon-stop {
+  display: none;
+}
+
+.notes-speak-btn.is-speaking .speak-icon-play {
+  display: none;
+}
+
+.notes-speak-btn.is-speaking .speak-icon-stop {
+  display: block;
+}
+
+.notes-speech-status {
+  margin-top: -10px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-forest);
+}
+
+.notes-speech-status[hidden] {
+  display: none;
 }
 
 .notes-panel-summary {
@@ -2957,6 +3027,28 @@ html[data-theme='dark'] .quiz-timeout-note {
   background-color: #2A210D;
   border-color: var(--color-amber);
   color: #FBD38D;
+}
+
+html[data-theme='dark'] .notes-lang-panel.is-speaking {
+  border-color: var(--color-lime);
+  box-shadow: 0 0 0 2px rgba(216, 245, 165, 0.28);
+}
+
+html[data-theme='dark'] .notes-speak-btn {
+  background-color: #0C1813;
+  border-color: rgba(216, 245, 165, 0.45);
+  color: var(--color-lime);
+}
+
+html[data-theme='dark'] .notes-speak-btn:hover,
+html[data-theme='dark'] .notes-speak-btn.is-speaking {
+  background-color: var(--color-lime);
+  border-color: var(--color-lime);
+  color: #0B1410;
+}
+
+html[data-theme='dark'] .notes-speech-status {
+  color: var(--color-lime);
 }
 
 html[data-theme='dark'] .site-footer {

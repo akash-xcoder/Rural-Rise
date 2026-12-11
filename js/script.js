@@ -784,6 +784,84 @@
     return { state: state, percent: percent };
   }
 
+  /**
+   * Builds a clean, natural read-aloud script from a Quick Revision Note card
+   * in either English ('en') or Kannada ('kn') for Web Speech API synthesis.
+   * @param {Object} note
+   * @param {'en' | 'kn'} lang
+   * @returns {string}
+   */
+  function buildQuickNotesSpeechText(note, lang) {
+    if (!note) {
+      return '';
+    }
+    var isKn = lang === 'kn';
+    var title = (isKn ? note.knTitle : note.enTitle) || '';
+    var summary = (isKn ? note.knSummary : note.enSummary) || '';
+    var points = Array.isArray(isKn ? note.knPoints : note.enPoints)
+      ? isKn
+        ? note.knPoints
+        : note.enPoints
+      : [];
+    var formula = (isKn ? note.knFormula : note.enFormula) || '';
+
+    var parts = [];
+    if (title) {
+      parts.push(title);
+    }
+    if (summary) {
+      parts.push(summary);
+    }
+    if (points.length > 0) {
+      parts.push((isKn ? 'ಪ್ರಮುಖ ಅಂಶಗಳು: ' : 'Key points: ') + points.join('. '));
+    }
+    if (formula) {
+      var spokenFormula = isKn
+        ? formula.replace(/\s*\|\s*/g, '. ')
+        : formula
+            .replace(/\s*\|\s*/g, '. ')
+            .replace(/\u00B2/g, ' squared')
+            .replace(/\u00B3/g, ' cubed')
+            .replace(/\u00BD/g, 'half')
+            .replace(/\u00D7/g, ' times ')
+            .replace(/\u00F7/g, ' divided by ')
+            .replace(/\u2192/g, ' produces ')
+            .replace(/=/g, ' equals ');
+      parts.push((isKn ? 'ಸೂತ್ರ: ' : 'Key formula: ') + spokenFormula);
+    }
+
+    return parts
+      .join('. ')
+      .replace(/\.\s*\./g, '.')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /**
+   * Picks the most suitable browser SpeechSynthesis voice for English or Kannada.
+   * @param {Array<{ lang?: string, name?: string }>} voices
+   * @param {'en' | 'kn'} lang
+   */
+  function selectPreferredSpeechVoice(voices, lang) {
+    if (!Array.isArray(voices) || voices.length === 0) {
+      return null;
+    }
+    var preferences =
+      lang === 'kn' ? ['kn-in', 'kn'] : ['en-in', 'en-gb', 'en-us', 'en'];
+
+    for (var i = 0; i < preferences.length; i += 1) {
+      var target = preferences[i];
+      for (var j = 0; j < voices.length; j += 1) {
+        var v = voices[j];
+        var voiceLang = (v && v.lang ? String(v.lang) : '').toLowerCase();
+        if (voiceLang === target || voiceLang.indexOf(target + '-') === 0) {
+          return v;
+        }
+      }
+    }
+    return null;
+  }
+
   var RuralRiseLogic = {
     isValidEmail: isValidEmail,
     validateLoginForm: validateLoginForm,
@@ -803,6 +881,8 @@
     isYouTubeVideoEnded: isYouTubeVideoEnded,
     formatQuizTimer: formatQuizTimer,
     getQuizTimerStatus: getQuizTimerStatus,
+    buildQuickNotesSpeechText: buildQuickNotesSpeechText,
+    selectPreferredSpeechVoice: selectPreferredSpeechVoice,
   };
 
   /* Expose pure helpers for Node.js unit tests and browser scripts */
@@ -3386,7 +3466,9 @@
     });
 
     /* ----------------------------------------------------------------------
-       8. BILINGUAL QUICK REVISION NOTES MODAL (English + Kannada Side by Side)
+       8. BILINGUAL QUICK REVISION NOTES MODAL (English + Kannada + Read Aloud)
+       Uses the browser's built-in Web Speech API (window.speechSynthesis) so
+       students can listen to English or Kannada quick notes with zero libraries.
        ---------------------------------------------------------------------- */
     var notesModal = document.getElementById('notes-modal');
     var closeNotesModalBtn = document.getElementById('close-notes-modal');
@@ -3400,11 +3482,187 @@
     var notesModalKnSummaryEl = document.getElementById('notes-modal-kn-summary');
     var notesModalKnPointsEl = document.getElementById('notes-modal-kn-points');
     var notesModalKnFormulaEl = document.getElementById('notes-modal-kn-formula');
+    var notesPanelEnEl = document.getElementById('notes-panel-en');
+    var notesPanelKnEl = document.getElementById('notes-panel-kn');
+    var speakEnNotesBtn = document.getElementById('speak-en-notes-btn');
+    var speakKnNotesBtn = document.getElementById('speak-kn-notes-btn');
+    var notesSpeechStatusEl = document.getElementById('notes-speech-status');
+
+    var activeSpeechLang = null;
+    var activeSpeechUtterance = null;
+
+    /**
+     * Syncs visual Listen / Stop labels and active borders on both speaker buttons.
+     */
+    function updateNotesSpeakerUI() {
+      var pairs = [
+        {
+          lang: 'en',
+          btn: speakEnNotesBtn,
+          panel: notesPanelEnEl,
+          idleLabel: 'Listen',
+          activeLabel: 'Stop',
+          idleAria: 'Read English quick notes aloud',
+          activeAria: 'Stop reading English quick notes',
+        },
+        {
+          lang: 'kn',
+          btn: speakKnNotesBtn,
+          panel: notesPanelKnEl,
+          idleLabel: 'ಕೇಳಿ',
+          activeLabel: 'ನಿಲ್ಲಿಸಿ',
+          idleAria: 'Read Kannada quick notes aloud',
+          activeAria: 'Stop reading Kannada quick notes',
+        },
+      ];
+
+      pairs.forEach(function (item) {
+        var isSpeakingThis = activeSpeechLang === item.lang;
+        if (item.btn) {
+          item.btn.classList.toggle('is-speaking', isSpeakingThis);
+          item.btn.setAttribute('aria-pressed', String(isSpeakingThis));
+          item.btn.setAttribute(
+            'aria-label',
+            isSpeakingThis ? item.activeAria : item.idleAria
+          );
+          var labelEl = item.btn.querySelector('.notes-speak-label');
+          if (labelEl) {
+            labelEl.textContent = isSpeakingThis ? item.activeLabel : item.idleLabel;
+          }
+        }
+        if (item.panel) {
+          item.panel.classList.toggle('is-speaking', isSpeakingThis);
+        }
+      });
+    }
+
+    /**
+     * Immediately stops any ongoing Quick Notes speech synthesis and resets UI.
+     */
+    function stopNotesSpeech() {
+      activeSpeechLang = null;
+      activeSpeechUtterance = null;
+      if (
+        typeof window !== 'undefined' &&
+        window.speechSynthesis &&
+        typeof window.speechSynthesis.cancel === 'function'
+      ) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (err) {
+          // Ignore browser speech cancellation errors
+        }
+      }
+      if (notesSpeechStatusEl) {
+        notesSpeechStatusEl.hidden = true;
+        notesSpeechStatusEl.textContent = '';
+      }
+      updateNotesSpeakerUI();
+    }
+
+    /**
+     * Reads the active Quick Notes card aloud in English ('en') or Kannada ('kn'),
+     * or stops reading if the same speaker button is clicked again.
+     * @param {'en' | 'kn'} lang
+     */
+    function toggleSpeakQuickNotes(lang) {
+      if (!state.currentNoteCard) {
+        return;
+      }
+
+      // Clicking the active speaker button toggles read-aloud OFF
+      if (activeSpeechLang === lang) {
+        stopNotesSpeech();
+        return;
+      }
+
+      // Check browser Web Speech API support
+      if (
+        typeof window === 'undefined' ||
+        !window.speechSynthesis ||
+        typeof window.SpeechSynthesisUtterance !== 'function'
+      ) {
+        if (notesSpeechStatusEl) {
+          notesSpeechStatusEl.textContent =
+            lang === 'kn'
+              ? 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಓದಿ ಹೇಳುವ ಸೌಲಭ್ಯ ಲಭ್ಯವಿಲ್ಲ.'
+              : 'Read aloud is not supported in this browser.';
+          notesSpeechStatusEl.hidden = false;
+        }
+        return;
+      }
+
+      var spokenText = RuralRiseLogic.buildQuickNotesSpeechText(
+        state.currentNoteCard,
+        lang
+      );
+      if (!spokenText) {
+        return;
+      }
+
+      // Cancel any previous speech cleanly before starting the new panel
+      stopNotesSpeech();
+
+      var utterance = new window.SpeechSynthesisUtterance(spokenText);
+      utterance.lang = lang === 'kn' ? 'kn-IN' : 'en-IN';
+      utterance.rate = 0.95;
+
+      var availableVoices =
+        typeof window.speechSynthesis.getVoices === 'function'
+          ? window.speechSynthesis.getVoices()
+          : [];
+      var preferredVoice = RuralRiseLogic.selectPreferredSpeechVoice(
+        availableVoices,
+        lang
+      );
+      if (preferredVoice) {
+        utterance.voice = preferredVoice;
+      }
+
+      activeSpeechLang = lang;
+      activeSpeechUtterance = utterance;
+      updateNotesSpeakerUI();
+
+      if (notesSpeechStatusEl) {
+        notesSpeechStatusEl.textContent =
+          lang === 'kn'
+            ? 'ಕನ್ನಡ ಟಿಪ್ಪಣಿಗಳನ್ನು ಓದುತ್ತಿದ್ದೇವೆ... ನಿಲ್ಲಿಸಲು "ನಿಲ್ಲಿಸಿ" ಒತ್ತಿ.'
+            : 'Reading English quick notes aloud... Click "Stop" anytime.';
+        notesSpeechStatusEl.hidden = false;
+      }
+
+      utterance.onend = function () {
+        if (activeSpeechUtterance === utterance) {
+          stopNotesSpeech();
+        }
+      };
+
+      utterance.onerror = function () {
+        if (activeSpeechUtterance === utterance) {
+          stopNotesSpeech();
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    if (speakEnNotesBtn) {
+      speakEnNotesBtn.addEventListener('click', function () {
+        toggleSpeakQuickNotes('en');
+      });
+    }
+    if (speakKnNotesBtn) {
+      speakKnNotesBtn.addEventListener('click', function () {
+        toggleSpeakQuickNotes('kn');
+      });
+    }
+    window.addEventListener('beforeunload', stopNotesSpeech);
 
     function openNotesModal(note) {
       if (!notesModal || !note) {
         return;
       }
+      stopNotesSpeech();
       var t = HUB_TRANSLATIONS[state.lang];
       state.currentNoteCard = note;
       state.lastFocusedElement = document.activeElement;
@@ -3450,6 +3708,7 @@
       if (!notesModal || notesModal.hidden) {
         return;
       }
+      stopNotesSpeech();
       notesModal.hidden = true;
       document.body.style.overflow = '';
       if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
