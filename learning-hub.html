@@ -815,8 +815,52 @@
           <p class="modal-kicker" id="quiz-modal-meta">Chapter Practice Quiz &middot; 5 Questions</p>
           <h2 class="modal-title" id="quiz-modal-title">Class 6 Mathematics Quiz</h2>
           <p class="modal-subtitle" id="quiz-modal-subtitle">
-            Choose one answer for each question, then click Submit Quiz to check your score and explanations.
+            Each question has a 30-second timer. Choose your answer and continue to see your score and explanations.
           </p>
+        </div>
+
+        <!-- Per-Question Countdown Timer Bar (30 seconds per question) -->
+        <div
+          class="quiz-timer-bar"
+          id="quiz-timer-bar"
+          data-timer-state="normal"
+          aria-live="off"
+        >
+          <div class="quiz-timer-top">
+            <span class="quiz-question-counter" id="quiz-question-counter">
+              Question 1 of 5
+            </span>
+            <span class="quiz-timer-readout" id="quiz-timer-readout">
+              <svg
+                class="quiz-timer-icon"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+              <span id="quiz-timer-label">Time Left:</span>
+              <strong class="quiz-timer-value" id="quiz-timer-value">00:30</strong>
+            </span>
+          </div>
+          <div
+            class="quiz-timer-track"
+            id="quiz-timer-progress"
+            role="progressbar"
+            aria-label="Time remaining for current quiz question"
+            aria-valuemin="0"
+            aria-valuemax="30"
+            aria-valuenow="30"
+          >
+            <div class="quiz-timer-fill" id="quiz-timer-fill" style="width: 100%;"></div>
+          </div>
         </div>
 
         <div
@@ -844,7 +888,10 @@
           </ol>
 
           <div class="quiz-modal-actions">
-            <button type="submit" class="btn btn-lime" id="submit-quiz-btn">
+            <button type="button" class="btn btn-lime" id="next-quiz-question-btn">
+              Next Question
+            </button>
+            <button type="submit" class="btn btn-lime" id="submit-quiz-btn" hidden>
               Submit Quiz
             </button>
             <button type="button" class="btn btn-outline" id="retry-quiz-btn" hidden>

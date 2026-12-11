@@ -256,6 +256,24 @@ test('isYouTubeVideoEnded matches YT.PlayerState.ENDED (0) and rejects other pla
   assert.equal(logic.isYouTubeVideoEnded(1, null), false);
 });
 
+test('formatQuizTimer formats remaining seconds cleanly as MM:SS', () => {
+  assert.equal(logic.formatQuizTimer(30), '00:30');
+  assert.equal(logic.formatQuizTimer(5), '00:05');
+  assert.equal(logic.formatQuizTimer(0), '00:00');
+  assert.equal(logic.formatQuizTimer(-4), '00:00');
+  assert.equal(logic.formatQuizTimer(125), '02:05');
+});
+
+test('getQuizTimerStatus computes normal, warning, and danger states with percentage', () => {
+  assert.deepEqual(logic.getQuizTimerStatus(30, 30), { state: 'normal', percent: 100 });
+  assert.deepEqual(logic.getQuizTimerStatus(15, 30), { state: 'normal', percent: 50 });
+  assert.deepEqual(logic.getQuizTimerStatus(10, 30), { state: 'warning', percent: 33 });
+  assert.deepEqual(logic.getQuizTimerStatus(6, 30), { state: 'warning', percent: 20 });
+  assert.deepEqual(logic.getQuizTimerStatus(5, 30), { state: 'danger', percent: 17 });
+  assert.deepEqual(logic.getQuizTimerStatus(0, 30), { state: 'danger', percent: 0 });
+});
+
+
 
 
 

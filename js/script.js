@@ -747,6 +747,43 @@
     return stateCode === endedCode;
   }
 
+  /**
+   * Formats remaining quiz seconds into a clean MM:SS string (e.g. 30 -> "00:30").
+   * @param {number} seconds
+   * @returns {string}
+   */
+  function formatQuizTimer(seconds) {
+    var safeSeconds =
+      typeof seconds === 'number' && !isNaN(seconds) && seconds > 0
+        ? Math.floor(seconds)
+        : 0;
+    var mins = Math.floor(safeSeconds / 60);
+    var secs = safeSeconds % 60;
+    var mm = mins < 10 ? '0' + mins : String(mins);
+    var ss = secs < 10 ? '0' + secs : String(secs);
+    return mm + ':' + ss;
+  }
+
+  /**
+   * Computes visual urgency level ('normal', 'warning', 'danger') and remaining %
+   * for the per-question quiz countdown timer bar.
+   * @param {number} secondsLeft
+   * @param {number} totalSeconds
+   * @returns {{ state: 'normal' | 'warning' | 'danger', percent: number }}
+   */
+  function getQuizTimerStatus(secondsLeft, totalSeconds) {
+    var total = totalSeconds > 0 ? totalSeconds : 30;
+    var clamped = Math.max(0, Math.min(total, Number(secondsLeft) || 0));
+    var percent = Math.round((clamped / total) * 100);
+    var state = 'normal';
+    if (clamped <= 5) {
+      state = 'danger';
+    } else if (clamped <= 10) {
+      state = 'warning';
+    }
+    return { state: state, percent: percent };
+  }
+
   var RuralRiseLogic = {
     isValidEmail: isValidEmail,
     validateLoginForm: validateLoginForm,
@@ -764,6 +801,8 @@
     getNextTheme: getNextTheme,
     extractYouTubeVideoId: extractYouTubeVideoId,
     isYouTubeVideoEnded: isYouTubeVideoEnded,
+    formatQuizTimer: formatQuizTimer,
+    getQuizTimerStatus: getQuizTimerStatus,
   };
 
   /* Expose pure helpers for Node.js unit tests and browser scripts */
@@ -869,7 +908,14 @@
         closeNotes: 'Close Notes',
         quizModalMeta: 'Chapter Practice Quiz \u00B7 5 Questions',
         quizSubtitle:
-          'Choose one answer for each question, then click Submit Quiz to check your score and explanations.',
+          'Each question has a 30-second timer. Choose your answer and continue to see your score and explanations.',
+        quizTimeLeftLabel: 'Time Left:',
+        formatQuestionCounter: function (current, total) {
+          return 'Question ' + current + ' of ' + total;
+        },
+        nextQuestionBtn: 'Next Question',
+        selectAnswerAlert: 'Please choose an answer before continuing to the next question.',
+        timedOutTag: "Time's up \u2014 unanswered",
         submitQuiz: 'Submit Quiz',
         retryQuiz: 'Retry Quiz',
         closeBtn: 'Close',
@@ -949,7 +995,14 @@
         closeNotes: 'ಟಿಪ್ಪಣಿ ಮುಚ್ಚಿ',
         quizModalMeta: 'ಅಧ್ಯಾಯ ಅಭ್ಯಾಸ ರಸಪ್ರಶ್ನೆ \u00B7 5 ಪ್ರಶ್ನೆಗಳು',
         quizSubtitle:
-          'ಪ್ರತಿ ಪ್ರಶ್ನೆಗೆ ಒಂದು ಉತ್ತರವನ್ನು ಆಯ್ಕೆಮಾಡಿ, ನಂತರ ನಿಮ್ಮ ಅಂಕ ಮತ್ತು ವಿವರಣೆ ನೋಡಲು ಸಲ್ಲಿಸಿ.',
+          'ಪ್ರತಿ ಪ್ರಶ್ನೆಗೆ 30 ಸೆಕೆಂಡುಗಳ ಸಮಯವಿದೆ. ಉತ್ತರವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಮುಂದುವರಿಯಿರಿ ಮತ್ತು ಕೊನೆಯಲ್ಲಿ ಅಂಕ ಹಾಗೂ ವಿವರಣೆ ನೋಡಿ.',
+        quizTimeLeftLabel: 'ಉಳಿದ ಸಮಯ:',
+        formatQuestionCounter: function (current, total) {
+          return 'ಪ್ರಶ್ನೆ ' + current + ' / ' + total;
+        },
+        nextQuestionBtn: 'ಮುಂದಿನ ಪ್ರಶ್ನೆ',
+        selectAnswerAlert: 'ಮುಂದಿನ ಪ್ರಶ್ನೆಗೆ ಹೋಗುವ ಮೊದಲು ದಯವಿಟ್ಟು ಒಂದು ಉತ್ತರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
+        timedOutTag: 'ಸಮಯ ಮುಗಿದಿದೆ \u2014 ಉತ್ತರಿಸಿಲ್ಲ',
         submitQuiz: 'ರಸಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಿ',
         retryQuiz: 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
         closeBtn: 'ಮುಚ್ಚಿ',
@@ -3419,37 +3472,332 @@
     }
 
     /* ----------------------------------------------------------------------
-       9. INTERACTIVE 5-QUESTION CHAPTER QUIZ MODAL
+       9. INTERACTIVE 5-QUESTION CHAPTER QUIZ MODAL WITH PER-QUESTION TIMER
+       Each question gives the student 30 seconds. When the timer reaches 00:00,
+       it automatically moves to the next question (or submits after Question 5).
        ---------------------------------------------------------------------- */
+    var QUESTION_TIME_LIMIT_SECONDS = 30;
     var quizModal = document.getElementById('quiz-modal');
     var closeQuizModalBtn = document.getElementById('close-quiz-modal');
     var quizModalCloseFooterBtn = document.getElementById('quiz-modal-close-btn');
     var quizModalMetaEl = document.getElementById('quiz-modal-meta');
     var quizModalTitleEl = document.getElementById('quiz-modal-title');
     var quizModalSubtitleEl = document.getElementById('quiz-modal-subtitle');
+    var quizTimerBarEl = document.getElementById('quiz-timer-bar');
+    var quizQuestionCounterEl = document.getElementById('quiz-question-counter');
+    var quizTimerLabelEl = document.getElementById('quiz-timer-label');
+    var quizTimerValueEl = document.getElementById('quiz-timer-value');
+    var quizTimerProgressEl = document.getElementById('quiz-timer-progress');
+    var quizTimerFillEl = document.getElementById('quiz-timer-fill');
     var quizResultBannerEl = document.getElementById('quiz-result-banner');
     var quizResultScoreEl = document.getElementById('quiz-result-score');
     var quizResultMessageEl = document.getElementById('quiz-result-message');
     var quizValidationAlertEl = document.getElementById('quiz-validation-alert');
     var chapterQuizForm = document.getElementById('chapter-quiz-form');
     var chapterQuizListEl = document.getElementById('chapter-quiz-list');
+    var nextQuizQuestionBtn = document.getElementById('next-quiz-question-btn');
     var submitQuizBtn = document.getElementById('submit-quiz-btn');
     var retryQuizBtn = document.getElementById('retry-quiz-btn');
+
+    var quizCurrentIndex = 0;
+    var quizSelectedAnswers = {};
+    var quizTimedOutMap = {};
+    var quizSecondsLeft = QUESTION_TIME_LIMIT_SECONDS;
+    var quizTimerIntervalId = null;
 
     function getActiveQuizQuestions() {
       return CHAPTER_QUIZZES[state.selectedSubject] || CHAPTER_QUIZZES.Mathematics;
     }
 
+    /**
+     * Stops the active per-question countdown interval cleanly.
+     */
+    function stopQuestionTimer() {
+      if (quizTimerIntervalId !== null) {
+        window.clearInterval(quizTimerIntervalId);
+        quizTimerIntervalId = null;
+      }
+    }
+
+    /**
+     * Syncs the visible countdown timer digits, progress bar fill, and urgency color.
+     */
+    function updateQuestionTimerUI(totalQuestions) {
+      var t = HUB_TRANSLATIONS[state.lang];
+      var status = RuralRiseLogic.getQuizTimerStatus(
+        quizSecondsLeft,
+        QUESTION_TIME_LIMIT_SECONDS
+      );
+
+      if (quizQuestionCounterEl) {
+        quizQuestionCounterEl.textContent = t.formatQuestionCounter(
+          quizCurrentIndex + 1,
+          totalQuestions
+        );
+      }
+      if (quizTimerLabelEl) {
+        quizTimerLabelEl.textContent = t.quizTimeLeftLabel;
+      }
+      if (quizTimerValueEl) {
+        quizTimerValueEl.textContent = RuralRiseLogic.formatQuizTimer(quizSecondsLeft);
+      }
+      if (quizTimerBarEl) {
+        quizTimerBarEl.setAttribute('data-timer-state', status.state);
+      }
+      if (quizTimerFillEl) {
+        quizTimerFillEl.style.width = status.percent + '%';
+      }
+      if (quizTimerProgressEl) {
+        quizTimerProgressEl.setAttribute('aria-valuemax', String(QUESTION_TIME_LIMIT_SECONDS));
+        quizTimerProgressEl.setAttribute('aria-valuenow', String(quizSecondsLeft));
+      }
+    }
+
+    /**
+     * Starts a fresh 30-second countdown for the currently displayed question.
+     */
+    function startQuestionTimer() {
+      var questions = getActiveQuizQuestions();
+      stopQuestionTimer();
+      quizSecondsLeft = QUESTION_TIME_LIMIT_SECONDS;
+      updateQuestionTimerUI(questions.length);
+
+      quizTimerIntervalId = window.setInterval(function () {
+        quizSecondsLeft -= 1;
+        if (quizSecondsLeft <= 0) {
+          quizSecondsLeft = 0;
+          updateQuestionTimerUI(questions.length);
+          handleQuestionTimeout();
+        } else {
+          updateQuestionTimerUI(questions.length);
+        }
+      }, 1000);
+    }
+
+    /**
+     * Builds a single question card element (used for both active timed step and final review).
+     */
+    function createQuizQuestionCard(q, qIndex, isReviewMode, detail) {
+      var t = HUB_TRANSLATIONS[state.lang];
+      var li = document.createElement('li');
+      li.className = 'quiz-q-card';
+      li.setAttribute('data-q-index', String(qIndex));
+
+      if (isReviewMode && quizTimedOutMap[qIndex]) {
+        var timeoutBadge = document.createElement('span');
+        timeoutBadge.className = 'quiz-timeout-note';
+        timeoutBadge.textContent = t.timedOutTag;
+        li.appendChild(timeoutBadge);
+      }
+
+      var promptP = document.createElement('p');
+      promptP.className = 'quiz-q-prompt';
+      promptP.textContent =
+        (qIndex + 1) + '. ' + (state.lang === 'kn' ? q.knQ : q.enQ);
+      li.appendChild(promptP);
+
+      var optionsDiv = document.createElement('div');
+      optionsDiv.className = 'quiz-q-options';
+      optionsDiv.setAttribute('role', 'radiogroup');
+      optionsDiv.setAttribute('aria-label', 'Question ' + (qIndex + 1));
+
+      var optionTexts = state.lang === 'kn' ? q.knOptions : q.enOptions;
+      var savedChoice =
+        typeof quizSelectedAnswers[qIndex] === 'number'
+          ? quizSelectedAnswers[qIndex]
+          : -1;
+
+      optionTexts.forEach(function (optText, optIndex) {
+        var label = document.createElement('label');
+        label.className = 'quiz-choice-label';
+        label.setAttribute('data-opt-index', String(optIndex));
+
+        var leftSpan = document.createElement('span');
+        leftSpan.className = 'quiz-choice-left';
+
+        var radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'quiz-q-' + qIndex;
+        radio.value = String(optIndex);
+        radio.checked = savedChoice === optIndex;
+
+        if (isReviewMode) {
+          radio.disabled = true;
+        } else {
+          radio.addEventListener('change', function () {
+            quizSelectedAnswers[qIndex] = optIndex;
+            if (quizValidationAlertEl) {
+              quizValidationAlertEl.hidden = true;
+            }
+          });
+        }
+
+        var textSpan = document.createElement('span');
+        textSpan.textContent = optText;
+
+        leftSpan.appendChild(radio);
+        leftSpan.appendChild(textSpan);
+
+        var tagSpan = document.createElement('span');
+        tagSpan.className = 'quiz-choice-tag';
+        tagSpan.setAttribute('aria-hidden', 'true');
+
+        if (isReviewMode && detail) {
+          if (optIndex === detail.correctIndex) {
+            label.classList.add('choice-correct');
+            tagSpan.textContent = t.correctTag;
+          } else if (optIndex === detail.selectedIndex && !detail.isCorrect) {
+            label.classList.add('choice-wrong');
+            tagSpan.textContent = t.wrongTag;
+          }
+        }
+
+        label.appendChild(leftSpan);
+        label.appendChild(tagSpan);
+        optionsDiv.appendChild(label);
+      });
+
+      var expDiv = document.createElement('div');
+      expDiv.className = 'quiz-q-explanation';
+      if (isReviewMode) {
+        expDiv.textContent = state.lang === 'kn' ? q.knExp : q.enExp;
+        expDiv.hidden = false;
+      } else {
+        expDiv.hidden = true;
+      }
+
+      li.appendChild(optionsDiv);
+      li.appendChild(expDiv);
+      return li;
+    }
+
+    /**
+     * Renders only the currently active timed question and starts its 30s countdown.
+     */
+    function renderActiveQuizQuestion() {
+      var t = HUB_TRANSLATIONS[state.lang];
+      var questions = getActiveQuizQuestions();
+      var currentQ = questions[quizCurrentIndex];
+      if (!currentQ || !chapterQuizListEl) {
+        return;
+      }
+
+      var isLastQuestion = quizCurrentIndex === questions.length - 1;
+
+      if (quizTimerBarEl) {
+        quizTimerBarEl.hidden = false;
+      }
+      if (quizValidationAlertEl) {
+        quizValidationAlertEl.hidden = true;
+      }
+      if (nextQuizQuestionBtn) {
+        nextQuizQuestionBtn.hidden = isLastQuestion;
+        nextQuizQuestionBtn.textContent = t.nextQuestionBtn;
+      }
+      if (submitQuizBtn) {
+        submitQuizBtn.hidden = !isLastQuestion;
+        submitQuizBtn.textContent = t.submitQuiz;
+      }
+
+      chapterQuizListEl.innerHTML = '';
+      chapterQuizListEl.appendChild(
+        createQuizQuestionCard(currentQ, quizCurrentIndex, false, null)
+      );
+
+      startQuestionTimer();
+    }
+
+    /**
+     * Called automatically when the 30-second countdown reaches 00:00.
+     * Advances to the next question or grades the quiz if on the last question.
+     */
+    function handleQuestionTimeout() {
+      var questions = getActiveQuizQuestions();
+      stopQuestionTimer();
+
+      if (typeof quizSelectedAnswers[quizCurrentIndex] !== 'number') {
+        quizTimedOutMap[quizCurrentIndex] = true;
+      }
+
+      if (quizCurrentIndex < questions.length - 1) {
+        quizCurrentIndex += 1;
+        renderActiveQuizQuestion();
+      } else {
+        finalizeChapterQuiz();
+      }
+    }
+
+    /**
+     * Grades all 5 questions, hides the timer, and displays full answer review & explanations.
+     */
+    function finalizeChapterQuiz() {
+      if (state.quizSubmitted) {
+        return;
+      }
+      stopQuestionTimer();
+      state.quizSubmitted = true;
+
+      var t = HUB_TRANSLATIONS[state.lang];
+      var questions = getActiveQuizQuestions();
+      var result = RuralRiseLogic.gradeChapterQuiz(questions, quizSelectedAnswers);
+
+      if (quizTimerBarEl) {
+        quizTimerBarEl.hidden = true;
+      }
+      if (quizValidationAlertEl) {
+        quizValidationAlertEl.hidden = true;
+      }
+      if (nextQuizQuestionBtn) {
+        nextQuizQuestionBtn.hidden = true;
+      }
+      if (submitQuizBtn) {
+        submitQuizBtn.hidden = true;
+      }
+      if (retryQuizBtn) {
+        retryQuizBtn.hidden = false;
+        retryQuizBtn.textContent = t.retryQuiz;
+      }
+
+      // Show Score Result Banner
+      quizResultScoreEl.textContent = t.quizScoreTitle(
+        result.score,
+        result.total,
+        result.percent
+      );
+      quizResultMessageEl.textContent =
+        result.score >= 4 ? t.quizGreatMsg : t.quizKeepGoingMsg;
+      quizResultBannerEl.hidden = false;
+
+      // Render all 5 questions together in review mode with green/red highlights & explanations
+      chapterQuizListEl.innerHTML = '';
+      questions.forEach(function (q, qIndex) {
+        var detail = result.details[qIndex];
+        chapterQuizListEl.appendChild(
+          createQuizQuestionCard(q, qIndex, true, detail)
+        );
+      });
+
+      var quizDialogEl = quizModal ? quizModal.querySelector('.quiz-dialog') : null;
+      if (quizDialogEl) {
+        quizDialogEl.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    /**
+     * Resets quiz state and starts fresh from Question 1 with a 30-second timer.
+     */
     function renderChapterQuizQuestions() {
       var t = HUB_TRANSLATIONS[state.lang];
       var subjectDisplay = t.subjects[state.selectedSubject] || state.selectedSubject;
-      var questions = getActiveQuizQuestions();
 
+      stopQuestionTimer();
       state.quizSubmitted = false;
+      quizCurrentIndex = 0;
+      quizSelectedAnswers = {};
+      quizTimedOutMap = {};
+
       quizResultBannerEl.hidden = true;
       quizValidationAlertEl.hidden = true;
-      submitQuizBtn.hidden = false;
-      submitQuizBtn.textContent = t.submitQuiz;
       retryQuizBtn.hidden = true;
       retryQuizBtn.textContent = t.retryQuiz;
       quizModalCloseFooterBtn.textContent = t.closeBtn;
@@ -3459,61 +3807,7 @@
         t.classPrefix + ' ' + state.selectedClass + ' \u00B7 ' + subjectDisplay;
       quizModalSubtitleEl.textContent = t.quizSubtitle;
 
-      chapterQuizListEl.innerHTML = '';
-
-      questions.forEach(function (q, qIndex) {
-        var li = document.createElement('li');
-        li.className = 'quiz-q-card';
-        li.setAttribute('data-q-index', String(qIndex));
-
-        var promptP = document.createElement('p');
-        promptP.className = 'quiz-q-prompt';
-        promptP.textContent =
-          (qIndex + 1) + '. ' + (state.lang === 'kn' ? q.knQ : q.enQ);
-        li.appendChild(promptP);
-
-        var optionsDiv = document.createElement('div');
-        optionsDiv.className = 'quiz-q-options';
-        optionsDiv.setAttribute('role', 'radiogroup');
-        optionsDiv.setAttribute('aria-label', 'Question ' + (qIndex + 1));
-
-        var optionTexts = state.lang === 'kn' ? q.knOptions : q.enOptions;
-        optionTexts.forEach(function (optText, optIndex) {
-          var label = document.createElement('label');
-          label.className = 'quiz-choice-label';
-          label.setAttribute('data-opt-index', String(optIndex));
-
-          var leftSpan = document.createElement('span');
-          leftSpan.className = 'quiz-choice-left';
-
-          var radio = document.createElement('input');
-          radio.type = 'radio';
-          radio.name = 'quiz-q-' + qIndex;
-          radio.value = String(optIndex);
-
-          var textSpan = document.createElement('span');
-          textSpan.textContent = optText;
-
-          leftSpan.appendChild(radio);
-          leftSpan.appendChild(textSpan);
-
-          var tagSpan = document.createElement('span');
-          tagSpan.className = 'quiz-choice-tag';
-          tagSpan.setAttribute('aria-hidden', 'true');
-
-          label.appendChild(leftSpan);
-          label.appendChild(tagSpan);
-          optionsDiv.appendChild(label);
-        });
-
-        var expDiv = document.createElement('div');
-        expDiv.className = 'quiz-q-explanation';
-        expDiv.hidden = true;
-
-        li.appendChild(optionsDiv);
-        li.appendChild(expDiv);
-        chapterQuizListEl.appendChild(li);
-      });
+      renderActiveQuizQuestion();
     }
 
     function openQuizModal() {
@@ -3521,9 +3815,9 @@
         return;
       }
       state.lastFocusedElement = document.activeElement;
-      renderChapterQuizQuestions();
       quizModal.hidden = false;
       document.body.style.overflow = 'hidden';
+      renderChapterQuizQuestions();
       closeQuizModalBtn.focus();
     }
 
@@ -3531,6 +3825,7 @@
       if (!quizModal || quizModal.hidden) {
         return;
       }
+      stopQuestionTimer();
       quizModal.hidden = true;
       document.body.style.overflow = '';
       if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
@@ -3555,93 +3850,42 @@
       });
     }
 
-    // Handle Submit Quiz: validate all 5 answered, score, highlight green/red, show explanations
+    // Advance to the next timed question when clicking "Next Question"
+    if (nextQuizQuestionBtn) {
+      nextQuizQuestionBtn.addEventListener('click', function () {
+        if (state.quizSubmitted) {
+          return;
+        }
+        var t = HUB_TRANSLATIONS[state.lang];
+        if (typeof quizSelectedAnswers[quizCurrentIndex] !== 'number') {
+          quizValidationAlertEl.textContent = t.selectAnswerAlert;
+          quizValidationAlertEl.hidden = false;
+          return;
+        }
+        stopQuestionTimer();
+        quizCurrentIndex += 1;
+        renderActiveQuizQuestion();
+      });
+    }
+
+    // Handle Submit Quiz on the final question
     if (chapterQuizForm) {
       chapterQuizForm.addEventListener('submit', function (event) {
         event.preventDefault();
         if (state.quizSubmitted) {
           return;
         }
-
         var t = HUB_TRANSLATIONS[state.lang];
-        var questions = getActiveQuizQuestions();
-        var selectedMap = {};
-
-        questions.forEach(function (_q, qIndex) {
-          var checkedRadio = chapterQuizForm.querySelector(
-            'input[name="quiz-q-' + qIndex + '"]:checked'
-          );
-          if (checkedRadio) {
-            selectedMap[qIndex] = parseInt(checkedRadio.value, 10);
-          }
-        });
-
-        var result = RuralRiseLogic.gradeChapterQuiz(questions, selectedMap);
-
-        if (!result.complete) {
-          quizValidationAlertEl.textContent = t.unansweredAlert(result.unansweredCount);
+        if (typeof quizSelectedAnswers[quizCurrentIndex] !== 'number') {
+          quizValidationAlertEl.textContent = t.selectAnswerAlert;
           quizValidationAlertEl.hidden = false;
           return;
         }
-
-        quizValidationAlertEl.hidden = true;
-        state.quizSubmitted = true;
-
-        // Show Score Result Banner
-        quizResultScoreEl.textContent = t.quizScoreTitle(
-          result.score,
-          result.total,
-          result.percent
-        );
-        quizResultMessageEl.textContent =
-          result.score >= 4 ? t.quizGreatMsg : t.quizKeepGoingMsg;
-        quizResultBannerEl.hidden = false;
-
-        // Highlight each question's correct answer in green & wrong chosen answer in soft red
-        result.details.forEach(function (detail) {
-          var qCard = chapterQuizListEl.querySelector(
-            '[data-q-index="' + detail.questionIndex + '"]'
-          );
-          if (!qCard) {
-            return;
-          }
-
-          var labels = qCard.querySelectorAll('.quiz-choice-label');
-          labels.forEach(function (label) {
-            var optIdx = parseInt(label.getAttribute('data-opt-index'), 10);
-            var radio = label.querySelector('input[type="radio"]');
-            var tagSpan = label.querySelector('.quiz-choice-tag');
-            if (radio) {
-              radio.disabled = true;
-            }
-
-            if (optIdx === detail.correctIndex) {
-              label.classList.add('choice-correct');
-              if (tagSpan) tagSpan.textContent = t.correctTag;
-            } else if (optIdx === detail.selectedIndex && !detail.isCorrect) {
-              label.classList.add('choice-wrong');
-              if (tagSpan) tagSpan.textContent = t.wrongTag;
-            }
-          });
-
-          var qObj = questions[detail.questionIndex];
-          var expDiv = qCard.querySelector('.quiz-q-explanation');
-          if (expDiv) {
-            expDiv.textContent = state.lang === 'kn' ? qObj.knExp : qObj.enExp;
-            expDiv.hidden = false;
-          }
-        });
-
-        submitQuizBtn.hidden = true;
-        retryQuizBtn.hidden = false;
-        var quizDialogEl = quizModal.querySelector('.quiz-dialog');
-        if (quizDialogEl) {
-          quizDialogEl.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        finalizeChapterQuiz();
       });
     }
 
-    // Handle Retry Quiz: cleanly reset all selections, highlights, and score
+    // Handle Retry Quiz: cleanly reset timer, selections, highlights, and score
     if (retryQuizBtn) {
       retryQuizBtn.addEventListener('click', function () {
         renderChapterQuizQuestions();
