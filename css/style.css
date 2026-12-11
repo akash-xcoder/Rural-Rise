@@ -1440,7 +1440,7 @@ html[data-theme='dark'] .theme-icon-sun {
   color: var(--color-forest);
 }
 
-/* Mark as Completed Checkbox Label */
+/* Automatic Completion Status Indicator (read-only; checked when video ends) */
 .lesson-complete-label {
   display: inline-flex;
   align-items: center;
@@ -1448,7 +1448,7 @@ html[data-theme='dark'] .theme-icon-sun {
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--color-charcoal);
-  cursor: pointer;
+  cursor: default;
   min-height: 36px;
   user-select: none;
 }
@@ -1457,7 +1457,16 @@ html[data-theme='dark'] .theme-icon-sun {
   width: 18px;
   height: 18px;
   accent-color: var(--color-forest);
-  cursor: pointer;
+  cursor: default;
+  pointer-events: none;
+}
+
+.lesson-complete-checkbox:disabled {
+  opacity: 0.72;
+}
+
+.lesson-complete-checkbox:disabled:checked {
+  opacity: 1;
 }
 
 /* Lightweight Revision Notes & Formula Cards */

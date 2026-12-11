@@ -965,8 +965,9 @@
         chapterPrefix: 'Chapter',
         watchLesson: 'Watch Lesson',
         nowPlaying: 'Now Playing',
-        markCompleted: 'Mark as Completed',
+        markCompleted: 'Watch to Complete',
         completedLabel: 'Completed',
+        autoCompleteHint: 'Automatically checked when you finish watching the lesson video',
         lessonCompletedToast: 'Lesson completed! Progress saved.',
         notesKicker: 'Low-Bandwidth Friendly',
         notesTitle: 'Lightweight Revision Notes & Formula Cards',
@@ -1053,8 +1054,9 @@
         chapterPrefix: 'ಅಧ್ಯಾಯ',
         watchLesson: 'ಪಾಠ ವೀಕ್ಷಿಸಿ',
         nowPlaying: 'ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿದೆ',
-        markCompleted: 'ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಿ',
+        markCompleted: 'ಪೂರ್ಣಗೊಳಿಸಲು ವೀಕ್ಷಿಸಿ',
         completedLabel: 'ಪೂರ್ಣಗೊಂಡಿದೆ',
+        autoCompleteHint: 'ಪಾಠದ ವೀಡಿಯೊವನ್ನು ಪೂರ್ಣವಾಗಿ ವೀಕ್ಷಿಸಿದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಗುರುತಿಸಲಾಗುತ್ತದೆ',
         lessonCompletedToast: 'ಪಾಠ ಪೂರ್ಣಗೊಂಡಿದೆ! ಪ್ರಗತಿಯನ್ನು ಉಳಿಸಲಾಗಿದೆ.',
         notesKicker: 'ಕಡಿಮೆ ಇಂಟರ್ನೆಟ್‌ಗೆ ಸೂಕ್ತ',
         notesTitle: 'ಹಗುರವಾದ ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಸೂತ್ರ ಕಾರ್ಡ್‌ಗಳು',
@@ -3221,28 +3223,21 @@
           loadLessonInPlayer(lesson);
         });
 
-        // Mark as Completed Checkbox (persisted in localStorage)
+        // Read-only Completion Checkmark (automatically ticked when the video finishes)
         var checkboxId = 'complete-' + lesson.id;
         var labelEl = document.createElement('label');
         labelEl.className = 'lesson-complete-label';
         labelEl.setAttribute('for', checkboxId);
+        labelEl.setAttribute('title', t.autoCompleteHint);
 
         var checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.id = checkboxId;
         checkbox.className = 'lesson-complete-checkbox';
         checkbox.checked = isCompleted;
-        checkbox.addEventListener('change', function () {
-          state.completedLessonIds = RuralRiseLogic.toggleCompletedLesson(
-            state.completedLessonIds,
-            lesson.id,
-            checkbox.checked
-          );
-          saveCompletedLessons(state.completedLessonIds);
-          li.classList.toggle('is-completed', checkbox.checked);
-          labelSpan.textContent = checkbox.checked ? t.completedLabel : t.markCompleted;
-          updateSubjectProgressUI(lessons);
-        });
+        checkbox.disabled = true;
+        checkbox.tabIndex = -1;
+        checkbox.setAttribute('aria-disabled', 'true');
 
         var labelSpan = document.createElement('span');
         labelSpan.textContent = isCompleted ? t.completedLabel : t.markCompleted;
