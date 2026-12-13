@@ -769,6 +769,8 @@ html[data-theme='dark'] .theme-icon-sun {
 }
 
 .feature-card {
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -812,6 +814,127 @@ html[data-theme='dark'] .theme-icon-sun {
 .feature-desc {
   font-size: 0.94rem;
   color: var(--color-text-muted);
+}
+
+/* Color-Coded Subject Badges on Feature Cards */
+.feature-subject-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.subject-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.subject-badge:hover {
+  transform: translateY(-1px);
+}
+
+.subject-badge:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
+}
+
+.subject-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Mathematics — Forest Green */
+.subject-badge-math {
+  background-color: #E6F4EC;
+  border-color: rgba(21, 59, 45, 0.24);
+  color: #153B2D;
+}
+
+.subject-badge-math .subject-badge-dot {
+  background-color: #153B2D;
+}
+
+.subject-badge-math:hover {
+  background-color: #D7ECDF;
+  border-color: #153B2D;
+}
+
+/* Science — Deep Teal */
+.subject-badge-science {
+  background-color: #E2F3F5;
+  border-color: rgba(14, 90, 100, 0.24);
+  color: #0E5A64;
+}
+
+.subject-badge-science .subject-badge-dot {
+  background-color: #0E7490;
+}
+
+.subject-badge-science:hover {
+  background-color: #CFEAF0;
+  border-color: #0E5A64;
+}
+
+/* English — Academic Indigo */
+.subject-badge-english {
+  background-color: #EBF1FE;
+  border-color: rgba(30, 64, 175, 0.22);
+  color: #1E40AF;
+}
+
+.subject-badge-english .subject-badge-dot {
+  background-color: #2563EB;
+}
+
+.subject-badge-english:hover {
+  background-color: #DBE7FE;
+  border-color: #1E40AF;
+}
+
+/* Kannada — Warm Amber Ochre */
+.subject-badge-kannada {
+  background-color: #FEF3DC;
+  border-color: rgba(232, 168, 62, 0.52);
+  color: #854D0E;
+}
+
+.subject-badge-kannada .subject-badge-dot {
+  background-color: #D98A1B;
+}
+
+.subject-badge-kannada:hover {
+  background-color: #FDE7BC;
+  border-color: #B4720F;
+}
+
+/* Social Studies — Terracotta Clay */
+.subject-badge-social {
+  background-color: #FCECE6;
+  border-color: rgba(154, 52, 18, 0.24);
+  color: #9A3412;
+}
+
+.subject-badge-social .subject-badge-dot {
+  background-color: #C2410C;
+}
+
+.subject-badge-social:hover {
+  background-color: #F9DCD2;
+  border-color: #9A3412;
 }
 
 /* ==========================================================================
@@ -2826,6 +2949,86 @@ html[data-theme='dark'] .feature-icon.icon-bg-lime,
 html[data-theme='dark'] .floating-card-icon.icon-lime {
   background-color: var(--color-lime);
   color: #0B1410;
+}
+
+/* Color-Coded Subject Badges (High-Contrast Dark Theme) */
+html[data-theme='dark'] .subject-badge:focus-visible {
+  outline-color: var(--color-lime);
+}
+
+html[data-theme='dark'] .subject-badge-math {
+  background-color: #133426;
+  border-color: rgba(216, 245, 165, 0.45);
+  color: #D8F5A5;
+}
+
+html[data-theme='dark'] .subject-badge-math .subject-badge-dot {
+  background-color: #D8F5A5;
+}
+
+html[data-theme='dark'] .subject-badge-math:hover {
+  background-color: #1B4734;
+  border-color: #D8F5A5;
+}
+
+html[data-theme='dark'] .subject-badge-science {
+  background-color: #0F2F36;
+  border-color: rgba(139, 232, 245, 0.42);
+  color: #8BE8F5;
+}
+
+html[data-theme='dark'] .subject-badge-science .subject-badge-dot {
+  background-color: #67E8F9;
+}
+
+html[data-theme='dark'] .subject-badge-science:hover {
+  background-color: #14404A;
+  border-color: #8BE8F5;
+}
+
+html[data-theme='dark'] .subject-badge-english {
+  background-color: #162544;
+  border-color: rgba(179, 206, 255, 0.42);
+  color: #C2D8FF;
+}
+
+html[data-theme='dark'] .subject-badge-english .subject-badge-dot {
+  background-color: #93C5FD;
+}
+
+html[data-theme='dark'] .subject-badge-english:hover {
+  background-color: #1D335E;
+  border-color: #C2D8FF;
+}
+
+html[data-theme='dark'] .subject-badge-kannada {
+  background-color: #33250C;
+  border-color: rgba(246, 196, 99, 0.48);
+  color: #FDE08D;
+}
+
+html[data-theme='dark'] .subject-badge-kannada .subject-badge-dot {
+  background-color: #F6C463;
+}
+
+html[data-theme='dark'] .subject-badge-kannada:hover {
+  background-color: #453210;
+  border-color: #FDE08D;
+}
+
+html[data-theme='dark'] .subject-badge-social {
+  background-color: #381C13;
+  border-color: rgba(253, 203, 181, 0.42);
+  color: #FDCBB5;
+}
+
+html[data-theme='dark'] .subject-badge-social .subject-badge-dot {
+  background-color: #FDBA74;
+}
+
+html[data-theme='dark'] .subject-badge-social:hover {
+  background-color: #4D261A;
+  border-color: #FDCBB5;
 }
 
 /* Learning Hub Controls & Bilingual Switcher */
