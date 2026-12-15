@@ -3,19 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RuralRise — Digital Learning Platform</title>
+    <title>VidyaNova — Digital Learning Platform</title>
     <meta
       name="description"
       content="Learning Today. Rising Tomorrow. A digital learning platform designed for students and teachers in rural government schools."
     />
-    <meta property="og:title" content="RuralRise — Digital Learning Platform" />
+    <meta property="og:title" content="VidyaNova — Digital Learning Platform" />
     <meta
       property="og:description"
       content="Learning Today. Rising Tomorrow. A digital learning platform designed for students and teachers in rural government schools."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="assets/icons/ruralrise-logo.svg" />
+    <link rel="icon" type="image/png" href="/assets/images/vidyanova-logo-transparent.png" />
     <!-- Main RuralRise Stylesheet (Pure CSS3, no frameworks) -->
     <link rel="stylesheet" href="css/style.css" />
     <!-- Apply saved theme preference before first paint (defaults to light theme) -->
@@ -41,44 +41,16 @@
          ========================================================= -->
     <header class="site-header" id="site-header">
       <div class="container header-inner">
-        <!-- Zone 1: RuralRise Logo (Inline SVG: Open Book + Growing Plant) & Brand Name -->
-        <a href="#home" class="brand-logo" aria-label="RuralRise Home">
-          <svg
+        <!-- Zone 1: VidyaNova Logo & Brand Name -->
+        <a href="#home" class="brand-logo" aria-label="VidyaNova Home">
+          <img
+            src="/assets/images/vidyanova-logo-transparent.png"
+            alt="VidyaNova Logo"
             class="brand-icon"
-            viewBox="0 0 48 48"
-            width="38"
-            height="38"
-            fill="none"
-            aria-hidden="true"
-          >
-            <rect width="48" height="48" rx="12" fill="#153B2D" />
-            <!-- Growing plant stem -->
-            <path
-              d="M24 27V14"
-              stroke="#D8F5A5"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <!-- Left and right leaves -->
-            <path
-              d="M24 20C20 20 17 17 17 13C21 13 24 16 24 20Z"
-              fill="#D8F5A5"
-            />
-            <path
-              d="M24 17C28 17 31 14 31 10C27 10 24 13 24 17Z"
-              fill="#E8A83E"
-            />
-            <!-- Open book pages -->
-            <path
-              d="M11 25.5C15.5 24 20.5 25 24 28V35.5C20.5 33 15.5 32 11 33.5V25.5Z"
-              fill="#FFFFFF"
-            />
-            <path
-              d="M37 25.5C32.5 24 27.5 25 24 28V35.5C27.5 33 32.5 32 37 33.5V25.5Z"
-              fill="#D8F5A5"
-            />
-          </svg>
-          <span class="brand-name">RuralRise</span>
+            width="42"
+            height="42"
+          />
+          <span class="brand-name">VidyaNova</span>
         </a>
 
         <!-- Zone 2: Desktop Navigation Links -->
@@ -88,7 +60,7 @@
             <li><a href="#about" class="nav-link">About</a></li>
             <li><a href="#features" class="nav-link">Features</a></li>
             <li><a href="learning-hub.html" class="nav-link">Learning Hub</a></li>
-            <li><a href="#contact" class="nav-link">Contact</a></li>
+            <li><a href="analytics.html" class="nav-link">Analytics</a></li>
           </ul>
         </nav>
 
@@ -178,13 +150,13 @@
           <a href="#about" class="mobile-nav-link">About</a>
           <a href="#features" class="mobile-nav-link">Features</a>
           <a href="learning-hub.html" class="mobile-nav-link">Learning Hub</a>
-          <a href="#contact" class="mobile-nav-link">Contact</a>
+          <a href="analytics.html" class="mobile-nav-link">Analytics</a>
           <button
             type="button"
             class="btn btn-lime mobile-login-btn"
             data-open-login="student"
           >
-            Login to RuralRise
+            Login to VidyaNova
           </button>
         </div>
       </nav>
@@ -205,167 +177,6 @@
     </div>
 
     <main id="main-content">
-      <!-- =========================================================
-           SUBJECT-SPECIFIC TEACHER ANALYTICS DASHBOARD
-           Hidden in default Student Mode; shown when a Teacher logs in
-           ========================================================= -->
-      <section
-        class="section teacher-dashboard-section"
-        id="teacher-dashboard"
-        aria-labelledby="teacher-dashboard-title"
-        hidden
-      >
-        <div class="container">
-          <!-- Dashboard Header with Live Subject Switcher, Class Filter & Logout -->
-          <div class="td-header">
-            <div class="td-header-info">
-              <p class="section-kicker">Teacher Analytics Workspace</p>
-              <h1 class="td-title" id="teacher-dashboard-title">
-                Mathematics Teacher Dashboard
-              </h1>
-              <p class="td-subtitle" id="teacher-dashboard-subtitle">
-                Monitor student lesson completion, chapter quiz scores, and overall subject readiness across Grades 6&ndash;10.
-              </p>
-            </div>
-
-            <div class="td-header-controls">
-              <div class="td-control-group">
-                <label for="dashboard-subject-switch" class="td-control-label">
-                  Switch Subject
-                </label>
-                <select
-                  id="dashboard-subject-switch"
-                  class="form-input td-select"
-                  aria-label="Switch teacher dashboard subject"
-                >
-                  <option value="Mathematics">Mathematics</option>
-                  <option value="Science">Science</option>
-                  <option value="Social Studies">Social Studies</option>
-                  <option value="English">English</option>
-                  <option value="Kannada">Kannada</option>
-                </select>
-              </div>
-
-              <div class="td-control-group">
-                <label for="dashboard-class-filter" class="td-control-label">
-                  Filter by Class
-                </label>
-                <select
-                  id="dashboard-class-filter"
-                  class="form-input td-select"
-                  aria-label="Filter students by class"
-                >
-                  <option value="all">All Classes (6&ndash;10)</option>
-                  <option value="6">Class 6</option>
-                  <option value="7">Class 7</option>
-                  <option value="8">Class 8</option>
-                  <option value="9">Class 9</option>
-                  <option value="10">Class 10</option>
-                </select>
-              </div>
-
-              <button
-                type="button"
-                class="btn btn-outline td-logout-btn"
-                id="dashboard-logout-btn"
-              >
-                Logout to Student Mode
-              </button>
-            </div>
-          </div>
-
-          <!-- Top Overview KPI Cards (Filtered for Active Subject) -->
-          <div class="td-kpi-grid" aria-label="Subject overview metrics">
-            <!-- Card 1: Teacher Profile & Assigned Subject -->
-            <article class="td-kpi-card td-kpi-teacher">
-              <div class="td-kpi-top">
-                <span class="td-kpi-label">Logged-in Faculty</span>
-                <span
-                  class="subject-badge subject-badge-math"
-                  id="td-subject-badge"
-                >
-                  <span class="subject-badge-dot" aria-hidden="true"></span>
-                  <span id="td-subject-badge-text">Mathematics</span>
-                </span>
-              </div>
-              <h2 class="td-teacher-name" id="td-teacher-name">Ramesh Kulkarni</h2>
-              <p class="td-kpi-meta" id="td-teacher-email">teacher.math@ruralrise.edu.in</p>
-            </article>
-
-            <!-- Card 2: Total Students Enrolled -->
-            <article class="td-kpi-card">
-              <span class="td-kpi-label">Total Students Enrolled</span>
-              <strong class="td-kpi-value" id="td-total-students">8</strong>
-              <p class="td-kpi-meta" id="td-students-meta">
-                Grades 6&ndash;10 &middot; Includes live session student
-              </p>
-            </article>
-
-            <!-- Card 3: Average Subject Completion % -->
-            <article class="td-kpi-card">
-              <span class="td-kpi-label">Average Subject Completion</span>
-              <strong class="td-kpi-value" id="td-avg-completion">0%</strong>
-              <div class="td-mini-track" aria-hidden="true">
-                <div class="td-mini-fill" id="td-avg-completion-bar" style="width: 0%;"></div>
-              </div>
-              <p class="td-kpi-meta" id="td-completion-meta">
-                Video lessons watched across students
-              </p>
-            </article>
-
-            <!-- Card 4: Average Quiz Score -->
-            <article class="td-kpi-card">
-              <span class="td-kpi-label">Average Chapter Quiz Score</span>
-              <strong class="td-kpi-value" id="td-avg-quiz">0 / 5</strong>
-              <p class="td-kpi-meta" id="td-quiz-meta">
-                0% average across graded attempts
-              </p>
-            </article>
-          </div>
-
-          <!-- Student Progress & Quiz Marks Table / Responsive Cards -->
-          <div class="td-table-card">
-            <div class="td-table-header">
-              <div>
-                <h2 class="td-table-title" id="td-roster-heading">
-                  Student Progress &amp; Quiz Marks &mdash; Mathematics
-                </h2>
-                <p class="td-table-desc" id="td-roster-summary">
-                  Showing all enrolled students alongside real-time progress saved from the active student session.
-                </p>
-              </div>
-              <div class="td-status-legend" aria-label="Quiz performance legend">
-                <span class="td-status-pill td-status-excellent">Excellent (80%+)</span>
-                <span class="td-status-pill td-status-ontrack">On Track (60&ndash;79%)</span>
-                <span class="td-status-pill td-status-help">Needs Help (&lt;60%)</span>
-              </div>
-            </div>
-
-            <div class="td-table-wrap">
-              <table class="td-table" aria-describedby="td-roster-heading">
-                <thead>
-                  <tr>
-                    <th scope="col">Student &amp; Class</th>
-                    <th scope="col">Subject Lesson Progress</th>
-                    <th scope="col">Chapter Quiz Marks</th>
-                    <th scope="col">Overall Subject Progress</th>
-                  </tr>
-                </thead>
-                <tbody id="td-student-rows">
-                  <!-- Populated dynamically by js/script.js -->
-                </tbody>
-              </table>
-            </div>
-
-            <p class="td-empty-state" id="td-empty-state" hidden>
-              No students match the selected class filter. Choose &ldquo;All Classes&rdquo; to view the full roster.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Regular Student Mode Homepage Sections (Hidden while logged in as Teacher) -->
-      <div id="student-landing-sections">
       <!-- =========================================================
            SECTION B: HERO SECTION
            Tagline headline, primary actions, authentic student photo,
@@ -484,7 +295,7 @@
 
           <!-- Right Column: Narrative, Challenges & RuralRise Approach -->
           <div class="about-content">
-            <p class="section-kicker">About RuralRise</p>
+            <p class="section-kicker">About VidyaNova</p>
             <h2 class="section-title">Bridging the Digital Education Gap</h2>
             <p class="section-lead">
               Millions of curious students in rural government schools have the
@@ -544,9 +355,9 @@
 
             <!-- How RuralRise Addresses These Challenges -->
             <div class="solution-box">
-              <h3 class="solution-title">How RuralRise Addresses These Challenges</h3>
+              <h3 class="solution-title">How VidyaNova Addresses These Challenges</h3>
               <p>
-                RuralRise delivers lightweight, fast-loading study guides,
+                VidyaNova delivers lightweight, fast-loading study guides,
                 bilingual lesson summaries, interactive practice quizzes, and
                 offline-friendly resource saving so students can keep learning
                 even when connectivity drops — while giving teachers simple
@@ -758,9 +569,9 @@
           <ol class="steps-grid">
             <li class="step-card">
               <span class="step-number" aria-hidden="true">01</span>
-              <h3 class="step-title">Join RuralRise</h3>
+              <h3 class="step-title">Join VidyaNova</h3>
               <p class="step-desc">
-                Students and teachers open RuralRise on any phone, tablet, or
+                Students and teachers open VidyaNova on any phone, tablet, or
                 school computer and sign in with their role.
               </p>
             </li>
@@ -854,106 +665,6 @@
           </div>
         </div>
       </section>
-
-      <!-- =========================================================
-           CONTACT SECTION
-           Clean school & community inquiry form with frontend validation
-           ========================================================= -->
-      <section class="section section-white" id="contact">
-        <div class="container contact-grid">
-          <div class="contact-info">
-            <p class="section-kicker">Contact Us</p>
-            <h2 class="section-title">Connect With RuralRise</h2>
-            <p class="section-lead">
-              Have questions about piloting RuralRise in a rural government
-              school or contributing regional-language study notes? Send us a
-              message.
-            </p>
-
-            <dl class="contact-details">
-              <div class="contact-detail-row">
-                <dt>Project Email</dt>
-                <dd>hello@ruralrise.edu.in</dd>
-              </div>
-              <div class="contact-detail-row">
-                <dt>Community Desk</dt>
-                <dd>+91 00000 00000 (Placeholder)</dd>
-              </div>
-              <div class="contact-detail-row">
-                <dt>Location</dt>
-                <dd>Rural Education Initiative Office, India</dd>
-              </div>
-            </dl>
-          </div>
-
-          <form class="contact-form" id="contact-form" novalidate>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="contact-name" class="form-label">Full Name</label>
-                <input
-                  type="text"
-                  id="contact-name"
-                  name="name"
-                  class="form-input"
-                  placeholder="e.g., Ananya Sharma"
-                  required
-                />
-                <span class="field-error" id="contact-name-error" aria-live="polite"></span>
-              </div>
-
-              <div class="form-group">
-                <label for="contact-email" class="form-label">Email Address</label>
-                <input
-                  type="email"
-                  id="contact-email"
-                  name="email"
-                  class="form-input"
-                  placeholder="name@school.edu.in"
-                  required
-                />
-                <span class="field-error" id="contact-email-error" aria-live="polite"></span>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="contact-role" class="form-label">I am a</label>
-              <select id="contact-role" name="role" class="form-input">
-                <option value="Student">Student</option>
-                <option value="Teacher">Teacher</option>
-                <option value="School Coordinator">School Coordinator / Principal</option>
-                <option value="Volunteer">Education Volunteer</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="contact-message" class="form-label">Message</label>
-              <textarea
-                id="contact-message"
-                name="message"
-                rows="4"
-                class="form-input form-textarea"
-                placeholder="Tell us how we can support your school or students..."
-                required
-              ></textarea>
-              <span class="field-error" id="contact-message-error" aria-live="polite"></span>
-            </div>
-
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary">Send Message</button>
-              <span class="form-hint">Frontend demo form &mdash; no data is sent to a server.</span>
-            </div>
-
-            <div
-              class="form-success-banner"
-              id="contact-success"
-              role="status"
-              aria-live="polite"
-              hidden
-            ></div>
-          </form>
-        </div>
-      </section>
-      </div><!-- /#student-landing-sections -->
     </main>
 
     <!-- =========================================================
@@ -964,23 +675,15 @@
       <div class="container footer-grid">
         <!-- Brand Summary -->
         <div class="footer-brand">
-          <a href="#home" class="brand-logo footer-logo" aria-label="RuralRise Home">
-            <svg
+          <a href="#home" class="brand-logo footer-logo" aria-label="VidyaNova Home">
+            <img
+              src="/assets/images/vidyanova-logo-transparent.png"
+              alt="VidyaNova Logo"
               class="brand-icon"
-              viewBox="0 0 48 48"
-              width="36"
-              height="36"
-              fill="none"
-              aria-hidden="true"
-            >
-              <rect width="48" height="48" rx="12" fill="#25352E" />
-              <path d="M24 27V14" stroke="#D8F5A5" stroke-width="2.4" stroke-linecap="round" />
-              <path d="M24 20C20 20 17 17 17 13C21 13 24 16 24 20Z" fill="#D8F5A5" />
-              <path d="M24 17C28 17 31 14 31 10C27 10 24 13 24 17Z" fill="#E8A83E" />
-              <path d="M11 25.5C15.5 24 20.5 25 24 28V35.5C20.5 33 15.5 32 11 33.5V25.5Z" fill="#FFFFFF" />
-              <path d="M37 25.5C32.5 24 27.5 25 24 28V35.5C27.5 33 32.5 32 37 33.5V25.5Z" fill="#D8F5A5" />
-            </svg>
-            <span class="brand-name brand-name-light">RuralRise</span>
+              width="38"
+              height="38"
+            />
+            <span class="brand-name brand-name-light">VidyaNova</span>
           </a>
           <p class="footer-desc">
             Learning Today. Rising Tomorrow. Making accessible digital study
@@ -994,11 +697,11 @@
           <h3 class="footer-heading">Quick Links</h3>
           <ul class="footer-links">
             <li><a href="#home">Home</a></li>
-            <li><a href="#about">About RuralRise</a></li>
+            <li><a href="#about">About VidyaNova</a></li>
             <li><a href="#features">Features</a></li>
             <li><a href="learning-hub.html">Learning Hub</a></li>
             <li><a href="#how-it-works">How It Works</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="analytics.html">Analytics</a></li>
           </ul>
         </div>
 
@@ -1019,7 +722,7 @@
         <div class="footer-col">
           <h3 class="footer-heading">Contact Info</h3>
           <ul class="footer-contact-list">
-            <li>Email: hello@ruralrise.edu.in</li>
+            <li>Email: hello@vidyanova.edu.in</li>
             <li>Phone: +91 00000 00000</li>
             <li>Address: Rural Education Hub, District Center, India</li>
           </ul>
@@ -1027,7 +730,7 @@
       </div>
 
       <div class="container footer-bottom">
-        <p>&copy; 2026 RuralRise. Academic Community Project. All rights reserved.</p>
+        <p>&copy; 2026 VidyaNova. Academic Community Project. All rights reserved.</p>
         <p>Built with HTML5, CSS3 &amp; Vanilla JavaScript.</p>
       </div>
     </footer>
@@ -1056,7 +759,7 @@
 
         <div class="modal-header">
           <p class="modal-kicker">Frontend Login Demonstration</p>
-          <h2 class="modal-title" id="login-modal-title">Welcome to RuralRise</h2>
+          <h2 class="modal-title" id="login-modal-title">Welcome to VidyaNova</h2>
           <p class="modal-subtitle" id="login-modal-subtitle">
             Sign in as a student or teacher to preview your learning workspace.
           </p>
@@ -1148,7 +851,7 @@
               id="login-email"
               name="email"
               class="form-input"
-              placeholder="student@ruralrise.edu.in"
+              placeholder="student@vidyanova.edu.in"
               autocomplete="email"
               required
             />
@@ -1205,7 +908,7 @@
               type="email"
               id="reset-email"
               class="form-input"
-              placeholder="name@ruralrise.edu.in"
+              placeholder="name@vidyanova.edu.in"
               required
             />
             <span class="field-error" id="reset-email-error" aria-live="polite"></span>

@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analytics — VidyaNova Student Progress &amp; Teacher Dashboard</title>
+    <meta
+      name="description"
+      content="Track student video lesson completion, chapter quiz scores, and overall subject progress across Grades 6 to 10 on VidyaNova Analytics."
+    />
+    <meta property="og:title" content="Analytics — VidyaNova Student Progress & Teacher Dashboard" />
+    <meta
+      property="og:description"
+      content="Track student video lesson completion, chapter quiz scores, and overall subject progress across Grades 6 to 10 on VidyaNova Analytics."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/assets/images/vidyanova-logo-transparent.png" />
+    <!-- Main RuralRise Stylesheet (Pure CSS3, no frameworks) -->
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- Apply saved theme preference before first paint (defaults to light theme) -->
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('ruralrise_theme_v1');
+          var theme = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body class="page-analytics">
+    <!-- Skip link for keyboard and screen-reader accessibility -->
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- =========================================================
+         NAVIGATION BAR (SHARED ACROSS RURALRISE PAGES)
+         ========================================================= -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <!-- Zone 1: VidyaNova Logo & Brand Name -->
+        <a href="index.html" class="brand-logo" aria-label="VidyaNova Home">
+          <img
+            src="/assets/images/vidyanova-logo-transparent.png"
+            alt="VidyaNova Logo"
+            class="brand-icon"
+            width="42"
+            height="42"
+          />
+          <span class="brand-name">VidyaNova</span>
+        </a>
+
+        <!-- Zone 2: Desktop Navigation Links -->
+        <nav class="primary-nav" aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a href="index.html" class="nav-link">Home</a></li>
+            <li><a href="index.html#about" class="nav-link">About</a></li>
+            <li><a href="index.html#features" class="nav-link">Features</a></li>
+            <li><a href="learning-hub.html" class="nav-link">Learning Hub</a></li>
+            <li>
+              <a href="analytics.html" class="nav-link active" aria-current="page">
+                Analytics
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Zone 3: Theme Toggle, Login/Logout Button & Mobile Menu Toggle -->
+        <div class="header-actions">
+          <button
+            type="button"
+            class="theme-toggle-btn"
+            id="theme-toggle-btn"
+            aria-pressed="false"
+            aria-label="Switch to high-contrast dark mode"
+          >
+            <svg
+              class="theme-icon theme-icon-moon"
+              viewBox="0 0 24 24"
+              width="17"
+              height="17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg
+              class="theme-icon theme-icon-sun"
+              viewBox="0 0 24 24"
+              width="17"
+              height="17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              hidden
+            >
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <span class="theme-toggle-text" id="theme-toggle-label">Dark</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary header-login-btn"
+            id="open-login-btn"
+            data-open-login="teacher"
+          >
+            Login
+          </button>
+
+          <button
+            type="button"
+            class="mobile-menu-toggle"
+            id="mobile-menu-toggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Mobile Navigation Menu -->
+      <nav
+        class="mobile-nav"
+        id="mobile-nav-drawer"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <div class="container mobile-nav-inner">
+          <a href="index.html" class="mobile-nav-link">Home</a>
+          <a href="index.html#about" class="mobile-nav-link">About</a>
+          <a href="index.html#features" class="mobile-nav-link">Features</a>
+          <a href="learning-hub.html" class="mobile-nav-link">Learning Hub</a>
+          <a href="analytics.html" class="mobile-nav-link active" aria-current="page">
+            Analytics
+          </a>
+          <button
+            type="button"
+            class="btn btn-lime mobile-login-btn"
+            data-open-login="teacher"
+          >
+            Login to VidyaNova
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Active Demo Session Notice Bar (Hidden until Student Login is active) -->
+    <div class="demo-session-bar" id="demo-session-bar" hidden>
+      <div class="container demo-session-inner">
+        <p class="demo-session-text" id="demo-session-text"></p>
+        <button
+          type="button"
+          class="demo-signout-btn"
+          id="demo-signout-btn"
+        >
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <!-- =========================================================
+           PERSONAL STUDENT ANALYTICS (DEFAULT / STUDENT MODE)
+           Shows ONLY the active student's own progress across all 5 subjects.
+           Other students are never shown in Student Mode.
+           ========================================================= -->
+      <section
+        class="section teacher-dashboard-section student-analytics-section"
+        id="student-analytics"
+        aria-labelledby="student-analytics-title"
+      >
+        <div class="container">
+          <!-- Breadcrumb Navigation -->
+          <nav class="hub-breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html" class="breadcrumb-link">Home</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="breadcrumb-current">Analytics</span>
+          </nav>
+
+          <!-- Personal Analytics Header with Class Filter & Learning Hub Shortcut -->
+          <div class="td-header">
+            <div class="td-header-info">
+              <p class="section-kicker">Personal Student Analytics</p>
+              <h1 class="td-title" id="student-analytics-title">
+                My Subject Progress
+              </h1>
+              <p class="td-subtitle" id="student-analytics-subtitle">
+                View your own completed video lessons, chapter quiz scores, and overall progress across all 5 subjects.
+              </p>
+            </div>
+
+            <div class="td-header-controls">
+              <div class="td-control-group">
+                <label for="sa-class-select" class="td-control-label">
+                  Select Class
+                </label>
+                <select
+                  id="sa-class-select"
+                  class="form-input td-select"
+                  aria-label="Select class to view your personal subject progress"
+                >
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="9">Class 9</option>
+                  <option value="10">Class 10</option>
+                </select>
+              </div>
+
+              <a
+                href="learning-hub.html"
+                class="btn btn-outline td-logout-btn"
+                id="sa-hub-link"
+              >
+                Open Learning Hub
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-lime td-logout-btn"
+                id="sa-teacher-login-btn"
+                data-open-login="teacher"
+              >
+                Teacher Login
+              </button>
+            </div>
+          </div>
+
+          <!-- Personal Overview KPI Cards (Only Current Student's Metrics) -->
+          <div class="td-kpi-grid" aria-label="Your personal progress overview">
+            <!-- Card 1: Active Student Profile -->
+            <article class="td-kpi-card td-kpi-teacher">
+              <div class="td-kpi-top">
+                <span class="td-kpi-label">Active Student</span>
+                <span class="sa-class-pill" id="sa-class-badge">Class 6</span>
+              </div>
+              <h2 class="td-teacher-name" id="sa-student-name">Aarav K.</h2>
+              <p class="td-kpi-meta" id="sa-student-meta">
+                Personal progress &middot; Visible only to you
+              </p>
+            </article>
+
+            <!-- Card 2: Videos Completed Across All 5 Subjects -->
+            <article class="td-kpi-card">
+              <span class="td-kpi-label">Videos Completed</span>
+              <strong class="td-kpi-value" id="sa-videos-completed">0 / 20</strong>
+              <div class="td-mini-track" aria-hidden="true">
+                <div class="td-mini-fill" id="sa-videos-bar" style="width: 0%;"></div>
+              </div>
+              <p class="td-kpi-meta" id="sa-videos-meta">
+                0% of Class 6 lessons watched
+              </p>
+            </article>
+
+            <!-- Card 3: Chapter Quizzes Completed -->
+            <article class="td-kpi-card">
+              <span class="td-kpi-label">Chapter Quizzes Taken</span>
+              <strong class="td-kpi-value" id="sa-quizzes-taken">0 / 5</strong>
+              <p class="td-kpi-meta" id="sa-quizzes-meta">
+                Take a quiz in Learning Hub to record your score
+              </p>
+            </article>
+
+            <!-- Card 4: Overall Subject Readiness -->
+            <article class="td-kpi-card">
+              <span class="td-kpi-label">Overall Progress</span>
+              <strong class="td-kpi-value" id="sa-overall-progress">0%</strong>
+              <div class="td-mini-track" aria-hidden="true">
+                <div class="td-mini-fill" id="sa-overall-bar" style="width: 0%;"></div>
+              </div>
+              <p class="td-kpi-meta" id="sa-overall-meta">
+                Start watching lessons to build momentum
+              </p>
+            </article>
+          </div>
+
+          <!-- Personal Subject-by-Subject Progress Table / Cards -->
+          <div class="td-table-card">
+            <div class="td-table-header">
+              <div>
+                <h2 class="td-table-title" id="sa-table-heading">
+                  My Progress by Subject &mdash; Class 6
+                </h2>
+                <p class="td-table-desc" id="sa-table-summary">
+                  Showing your own video lesson completion and chapter quiz scores across all 5 VidyaNova subjects.
+                </p>
+              </div>
+              <div class="td-status-legend" aria-label="Quiz performance legend">
+                <span class="td-status-pill td-status-excellent">Excellent (80%+)</span>
+                <span class="td-status-pill td-status-ontrack">On Track (60&ndash;79%)</span>
+                <span class="td-status-pill td-status-help">Needs Help (&lt;60%)</span>
+              </div>
+            </div>
+
+            <div class="td-table-wrap">
+              <table class="td-table sa-table" aria-describedby="sa-table-heading">
+                <thead>
+                  <tr>
+                    <th scope="col">Subject</th>
+                    <th scope="col">Video Lesson Progress</th>
+                    <th scope="col">Chapter Quiz Marks</th>
+                    <th scope="col">Overall Subject Progress</th>
+                    <th scope="col">Study</th>
+                  </tr>
+                </thead>
+                <tbody id="sa-subject-rows">
+                  <!-- Populated dynamically by js/script.js with ONLY the active student's progress -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SUBJECT-SPECIFIC TEACHER ANALYTICS DASHBOARD
+           Hidden by default; shown ONLY when logged in as a Teacher
+           ========================================================= -->
+      <section
+        class="section teacher-dashboard-section"
+        id="teacher-dashboard"
+        hidden
+        aria-labelledby="teacher-dashboard-title"
+      >
+        <div class="container">
+          <!-- Breadcrumb Navigation -->
+          <nav class="hub-breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html" class="breadcrumb-link">Home</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="breadcrumb-current">Analytics</span>
+          </nav>
+
+          <!-- Dashboard Header with Live Subject Switcher, Class Filter & Logout -->
+          <div class="td-header">
+            <div class="td-header-info">
+              <p class="section-kicker" id="td-workspace-kicker">
+                Teacher Analytics Workspace
+              </p>
+              <h1 class="td-title" id="teacher-dashboard-title">
+                Mathematics Teacher Dashboard
+              </h1>
+              <p class="td-subtitle" id="teacher-dashboard-subtitle">
+                Monitor enrolled student lesson completion, chapter quiz scores, and overall subject readiness across Grades 6&ndash;10.
+              </p>
+            </div>
+
+            <div class="td-header-controls">
+              <div class="td-control-group">
+                <label for="dashboard-subject-switch" class="td-control-label">
+                  Switch Subject
+                </label>
+                <select
+                  id="dashboard-subject-switch"
+                  class="form-input td-select"
+                  aria-label="Switch teacher subject view"
+                >
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science">Science</option>
+                  <option value="Social Studies">Social Studies</option>
+                  <option value="English">English</option>
+                  <option value="Kannada">Kannada</option>
+                </select>
+              </div>
+
+              <div class="td-control-group">
+                <label for="dashboard-class-filter" class="td-control-label">
+                  Filter by Class
+                </label>
+                <select
+                  id="dashboard-class-filter"
+                  class="form-input td-select"
+                  aria-label="Filter students by class"
+                >
+                  <option value="all">All Classes (6&ndash;10)</option>
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="9">Class 9</option>
+                  <option value="10">Class 10</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-outline td-logout-btn"
+                id="dashboard-logout-btn"
+              >
+                Logout to Student Mode
+              </button>
+            </div>
+          </div>
+
+          <!-- Top Overview KPI Cards (Filtered for Logged-in Teacher's Subject) -->
+          <div class="td-kpi-grid" aria-label="Teacher subject overview metrics">
+            <!-- Card 1: Logged-in Faculty & Assigned Subject -->
+            <article class="td-kpi-card td-kpi-teacher">
+              <div class="td-kpi-top">
+                <span class="td-kpi-label" id="td-faculty-label">Logged-in Faculty</span>
+                <span
+                  class="subject-badge subject-badge-math"
+                  id="td-subject-badge"
+                >
+                  <span class="subject-badge-dot" aria-hidden="true"></span>
+                  <span id="td-subject-badge-text">Mathematics</span>
+                </span>
+              </div>
+              <h2 class="td-teacher-name" id="td-teacher-name">Ramesh Kulkarni</h2>
+              <p class="td-kpi-meta" id="td-teacher-email">teacher.math@vidyanova.edu.in</p>
+            </article>
+
+            <!-- Card 2: Total Students Enrolled -->
+            <article class="td-kpi-card">
+              <span class="td-kpi-label">Total Students Enrolled</span>
+              <strong class="td-kpi-value" id="td-total-students">8</strong>
+              <p class="td-kpi-meta" id="td-students-meta">
+                Grades 6&ndash;10 &middot; Includes live student session
+              </p>
+            </article>
+
+            <!-- Card 3: Average Subject Completion % -->
+            <article class="td-kpi-card">
+              <span class="td-kpi-label">Average Subject Completion</span>
+              <strong class="td-kpi-value" id="td-avg-completion">0%</strong>
+              <div class="td-mini-track" aria-hidden="true">
+                <div class="td-mini-fill" id="td-avg-completion-bar" style="width: 0%;"></div>
+              </div>
+              <p class="td-kpi-meta" id="td-completion-meta">
+                Video lessons watched across students
+              </p>
+            </article>
+
+            <!-- Card 4: Average Quiz Score -->
+            <article class="td-kpi-card">
+              <span class="td-kpi-label">Average Chapter Quiz Score</span>
+              <strong class="td-kpi-value" id="td-avg-quiz">0 / 5</strong>
+              <p class="td-kpi-meta" id="td-quiz-meta">
+                0% average across graded attempts
+              </p>
+            </article>
+          </div>
+
+          <!-- Student Progress & Quiz Marks Table / Responsive Cards -->
+          <div class="td-table-card">
+            <div class="td-table-header">
+              <div>
+                <h2 class="td-table-title" id="td-roster-heading">
+                  Student Progress &amp; Quiz Marks &mdash; Mathematics
+                </h2>
+                <p class="td-table-desc" id="td-roster-summary">
+                  Showing all enrolled students alongside real-time progress saved from the active student session.
+                </p>
+              </div>
+              <div class="td-status-legend" aria-label="Quiz performance legend">
+                <span class="td-status-pill td-status-excellent">Excellent (80%+)</span>
+                <span class="td-status-pill td-status-ontrack">On Track (60&ndash;79%)</span>
+                <span class="td-status-pill td-status-help">Needs Help (&lt;60%)</span>
+              </div>
+            </div>
+
+            <div class="td-table-wrap">
+              <table class="td-table" aria-describedby="td-roster-heading">
+                <thead>
+                  <tr>
+                    <th scope="col">Student &amp; Class</th>
+                    <th scope="col">Subject Lesson Progress</th>
+                    <th scope="col">Chapter Quiz Marks</th>
+                    <th scope="col">Overall Subject Progress</th>
+                  </tr>
+                </thead>
+                <tbody id="td-student-rows">
+                  <!-- Populated dynamically by js/script.js -->
+                </tbody>
+              </table>
+            </div>
+
+            <p class="td-empty-state" id="td-empty-state" hidden>
+              No students match the selected class filter. Choose &ldquo;All Classes&rdquo; to view the full roster.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         FOOTER (SHARED ACROSS RURALRISE PAGES)
+         ========================================================= -->
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-logo footer-logo" aria-label="VidyaNova Home">
+            <img
+              src="/assets/images/vidyanova-logo-transparent.png"
+              alt="VidyaNova Logo"
+              class="brand-icon"
+              width="38"
+              height="38"
+            />
+            <span class="brand-name brand-name-light">VidyaNova</span>
+          </a>
+          <p class="footer-desc">
+            Learning Today. Rising Tomorrow. Making accessible digital study
+            resources and interactive practice simple for rural government
+            schools.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#about">About VidyaNova</a></li>
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="learning-hub.html">Learning Hub</a></li>
+            <li><a href="index.html#how-it-works">How It Works</a></li>
+            <li><a href="analytics.html">Analytics</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Student Resources</h3>
+          <ul class="footer-links">
+            <li><a href="learning-hub.html?subject=Mathematics">Mathematics Lessons</a></li>
+            <li><a href="learning-hub.html?subject=Science">Science Lessons</a></li>
+            <li><a href="learning-hub.html?subject=Social%20Studies">Social Studies Lessons</a></li>
+            <li><a href="learning-hub.html?subject=English">English Lessons</a></li>
+            <li><a href="learning-hub.html?subject=Kannada">Kannada Lessons</a></li>
+            <li><button type="button" class="footer-link-btn" data-open-login="teacher">Teacher Portal (Demo)</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Contact Info</h3>
+          <ul class="footer-contact-list">
+            <li>Email: hello@vidyanova.edu.in</li>
+            <li>Phone: +91 00000 00000</li>
+            <li>Address: Rural Education Hub, District Center, India</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <p>&copy; 2026 VidyaNova. Academic Community Project. All rights reserved.</p>
+        <p>Built with HTML5, CSS3 &amp; Vanilla JavaScript.</p>
+      </div>
+    </footer>
+
+    <!-- =========================================================
+         LOGIN MODAL (STUDENT & TEACHER FRONTEND DEMONSTRATION)
+         ========================================================= -->
+    <div
+      class="modal-backdrop"
+      id="login-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="login-modal-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="close-login-modal"
+          aria-label="Close login window"
+        >
+          &times;
+        </button>
+
+        <div class="modal-header">
+          <p class="modal-kicker">Frontend Login Demonstration</p>
+          <h2 class="modal-title" id="login-modal-title">Welcome to VidyaNova</h2>
+          <p class="modal-subtitle" id="login-modal-subtitle">
+            Sign in as a student or teacher to preview your learning workspace.
+          </p>
+        </div>
+
+        <div class="role-tabs" role="tablist" aria-label="Select login account type">
+          <button
+            type="button"
+            class="role-tab active"
+            id="tab-student"
+            role="tab"
+            aria-selected="true"
+            data-role="student"
+          >
+            Student Login
+          </button>
+          <button
+            type="button"
+            class="role-tab"
+            id="tab-teacher"
+            role="tab"
+            aria-selected="false"
+            data-role="teacher"
+          >
+            Teacher Login
+          </button>
+        </div>
+
+        <form class="login-form" id="login-form" novalidate>
+          <!-- Teacher-Specific Demo Helper & Subject Selector -->
+          <div class="teacher-login-fields" id="teacher-login-fields" hidden>
+            <div class="demo-helper-badge" id="teacher-demo-helper" role="note">
+              <span class="demo-helper-dot" aria-hidden="true"></span>
+              <span>Demo Mode: Pre-filled credentials ready &mdash; just click Login as Teacher</span>
+            </div>
+
+            <div class="form-group">
+              <label for="teacher-subject-select" class="form-label">
+                Select Subject
+              </label>
+              <select
+                id="teacher-subject-select"
+                name="subject"
+                class="form-input"
+              >
+                <option value="Mathematics">Mathematics</option>
+                <option value="Science">Science</option>
+                <option value="Social Studies">Social Studies</option>
+                <option value="English">English</option>
+                <option value="Kannada">Kannada</option>
+              </select>
+            </div>
+
+            <div class="teacher-demo-preview" id="teacher-demo-preview">
+              <span class="teacher-demo-preview-label">Assigned Faculty:</span>
+              <strong id="teacher-demo-name">Ramesh Kulkarni</strong>
+              <span class="teacher-demo-preview-sep" aria-hidden="true">&middot;</span>
+              <span id="teacher-demo-dept">Mathematics</span>
+            </div>
+          </div>
+
+          <!-- Student-Specific Quick Info Note -->
+          <div class="student-login-note" id="student-login-note">
+            No login is required to watch lessons or take quizzes. Sign in optionally to customize your student profile name.
+          </div>
+
+          <div class="form-group" id="student-name-group">
+            <label for="login-student-name" class="form-label">
+              Student Name (Optional)
+            </label>
+            <input
+              type="text"
+              id="login-student-name"
+              name="studentName"
+              class="form-input"
+              placeholder="e.g., Aarav K."
+              value="Aarav K."
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="login-email" class="form-label" id="login-email-label">
+              Student Email
+            </label>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              class="form-input"
+              placeholder="student@vidyanova.edu.in"
+              autocomplete="email"
+              required
+            />
+            <span class="field-error" id="login-email-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="login-password" class="form-label">Password</label>
+              <button
+                type="button"
+                class="text-link-btn"
+                id="forgot-password-btn"
+              >
+                Forgot password?
+              </button>
+            </div>
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                class="form-input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                id="toggle-password-btn"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+            <span class="field-error" id="login-password-error" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn btn-lime btn-full" id="login-submit-btn">
+            Login as Student
+          </button>
+
+          <p class="modal-demo-note">
+            Frontend-only demonstration &mdash; progress and login state are stored locally in your browser.
+          </p>
+        </form>
+
+        <form class="login-form" id="forgot-form" hidden novalidate>
+          <div class="form-group">
+            <label for="reset-email" class="form-label">Registered Email Address</label>
+            <input
+              type="email"
+              id="reset-email"
+              class="form-input"
+              placeholder="name@vidyanova.edu.in"
+              required
+            />
+            <span class="field-error" id="reset-email-error" aria-live="polite"></span>
+          </div>
+
+          <div class="forgot-actions">
+            <button type="submit" class="btn btn-primary btn-full">
+              Send Demo Reset Link
+            </button>
+            <button type="button" class="btn btn-outline btn-full" id="back-to-login-btn">
+              Back to Login
+            </button>
+          </div>
+
+          <div
+            class="form-success-banner"
+            id="reset-success-msg"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+        </form>
+
+        <div class="login-success-panel" id="login-success-panel" hidden>
+          <h3 class="success-panel-title" id="login-success-title"></h3>
+          <p class="success-panel-body" id="login-success-body"></p>
+          <button type="button" class="btn btn-primary btn-full" id="continue-to-hub-btn">
+            Continue to Learning Hub
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RuralRise Pure Vanilla JavaScript (no frameworks) -->
+    <script src="js/script.js" defer></script>
+  </body>
+</html>

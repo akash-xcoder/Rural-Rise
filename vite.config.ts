@@ -36,6 +36,7 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           learningHub: path.resolve(__dirname, 'learning-hub.html'),
+          analytics: path.resolve(__dirname, 'analytics.html'),
         },
       },
     },

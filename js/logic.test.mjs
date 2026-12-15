@@ -161,11 +161,11 @@ test('sanitizePdfText and formatPdfFilename produce clean PDF-safe strings', () 
   );
   assert.equal(
     logic.formatPdfFilename('8', 'Science'),
-    'RuralRise-Class-8-Science-Summary.pdf'
+    'VidyaNova-Class-8-Science-Summary.pdf'
   );
   assert.equal(
     logic.formatPdfFilename('6', 'Social Studies'),
-    'RuralRise-Class-6-Social-Studies-Summary.pdf'
+    'VidyaNova-Class-6-Social-Studies-Summary.pdf'
   );
 });
 
@@ -312,12 +312,12 @@ test('selectPreferredSpeechVoice selects matching Indian English or Kannada voic
 test('getDemoTeacherForSubject returns subject-specific demo faculty credentials and falls back cleanly', () => {
   const math = logic.getDemoTeacherForSubject('Mathematics');
   assert.equal(math.name, 'Ramesh Kulkarni');
-  assert.equal(math.email, 'teacher.math@ruralrise.edu.in');
+  assert.equal(math.email, 'teacher.math@vidyanova.edu.in');
   assert.equal(math.subject, 'Mathematics');
 
   const sci = logic.getDemoTeacherForSubject('Science');
   assert.equal(sci.name, 'Sunita Rao');
-  assert.equal(sci.email, 'teacher.science@ruralrise.edu.in');
+  assert.equal(sci.email, 'teacher.science@vidyanova.edu.in');
 
   const fallback = logic.getDemoTeacherForSubject('Unknown');
   assert.equal(fallback.subject, 'Mathematics');
@@ -433,8 +433,34 @@ test('buildTeacherDashboardMetrics filters by class and computes accurate KPI av
   assert.equal(class8Only.avgVideoCompletion, 100);
 });
 
+test('buildPersonalStudentAnalytics returns only the active student progress across all 5 subjects', () => {
+  const summary = logic.buildPersonalStudentAnalytics(
+    { name: 'Meera N. (Current Session)', email: 'meera@ruralrise.edu.in', studentClass: '7' },
+    ['c7-mathematics-1', 'c7-mathematics-2', 'c7-science-1', 'c8-mathematics-1'],
+    { '7-mathematics': { score: 4, total: 5 } },
+    '7'
+  );
 
+  assert.equal(summary.studentName, 'Meera N.');
+  assert.equal(summary.studentClass, '7');
+  assert.equal(summary.subjects.length, 5);
+  assert.equal(summary.totalVideosCompleted, 3); // Ignores c8-mathematics-1 when viewing Class 7
+  assert.equal(summary.totalVideosAvailable, 20);
+  assert.equal(summary.quizzesTaken, 1);
+  assert.equal(summary.avgQuizScore, 4);
+  assert.equal(summary.avgQuizPercent, 80);
+  assert.equal(summary.strongestSubject, 'Mathematics');
 
+  const mathRow = summary.subjects.find((s) => s.subject === 'Mathematics');
+  assert.equal(mathRow.videosCompleted, 2);
+  assert.equal(mathRow.videoPercent, 50);
+  assert.equal(mathRow.quizScore, 4);
+  assert.equal(mathRow.quizStatus.label, 'Excellent');
+  assert.equal(mathRow.overallPercent, 65);
+  assert.equal(mathRow.resumeUrl, 'learning-hub.html?class=7&subject=Mathematics');
 
-
-
+  const englishRow = summary.subjects.find((s) => s.subject === 'English');
+  assert.equal(englishRow.videosCompleted, 0);
+  assert.equal(englishRow.quizScore, null);
+  assert.equal(englishRow.quizStatus.label, 'Not Taken');
+});
