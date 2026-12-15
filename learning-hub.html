@@ -638,6 +638,57 @@
         </div>
 
         <form class="login-form" id="login-form" novalidate>
+          <!-- Teacher-Specific Demo Helper & Subject Selector (shown only on Teacher tab) -->
+          <div class="teacher-login-fields" id="teacher-login-fields" hidden>
+            <div class="demo-helper-badge" id="teacher-demo-helper" role="note">
+              <span class="demo-helper-dot" aria-hidden="true"></span>
+              <span>Demo Mode: Pre-filled credentials ready &mdash; just click Login as Teacher</span>
+            </div>
+
+            <div class="form-group">
+              <label for="teacher-subject-select" class="form-label">
+                Select Subject
+              </label>
+              <select
+                id="teacher-subject-select"
+                name="subject"
+                class="form-input"
+              >
+                <option value="Mathematics">Mathematics</option>
+                <option value="Science">Science</option>
+                <option value="Social Studies">Social Studies</option>
+                <option value="English">English</option>
+                <option value="Kannada">Kannada</option>
+              </select>
+            </div>
+
+            <div class="teacher-demo-preview" id="teacher-demo-preview">
+              <span class="teacher-demo-preview-label">Assigned Faculty:</span>
+              <strong id="teacher-demo-name">Ramesh Kulkarni</strong>
+              <span class="teacher-demo-preview-sep" aria-hidden="true">&middot;</span>
+              <span id="teacher-demo-dept">Mathematics</span>
+            </div>
+          </div>
+
+          <!-- Student-Specific Quick Info Note -->
+          <div class="student-login-note" id="student-login-note">
+            No login is required to watch lessons or take quizzes. Sign in optionally to customize your student profile name.
+          </div>
+
+          <div class="form-group" id="student-name-group">
+            <label for="login-student-name" class="form-label">
+              Student Name (Optional)
+            </label>
+            <input
+              type="text"
+              id="login-student-name"
+              name="studentName"
+              class="form-input"
+              placeholder="e.g., Aarav K."
+              value="Aarav K."
+            />
+          </div>
+
           <div class="form-group">
             <label for="login-email" class="form-label" id="login-email-label">
               Student Email
@@ -692,8 +743,7 @@
           </button>
 
           <p class="modal-demo-note">
-            Note: This login interface is a frontend demonstration only. No real
-            authentication or backend account is created.
+            Frontend-only demonstration &mdash; progress and login state are stored locally in your browser.
           </p>
         </form>
 

@@ -309,6 +309,130 @@ test('selectPreferredSpeechVoice selects matching Indian English or Kannada voic
   assert.equal(logic.selectPreferredSpeechVoice([], 'en'), null);
 });
 
+test('getDemoTeacherForSubject returns subject-specific demo faculty credentials and falls back cleanly', () => {
+  const math = logic.getDemoTeacherForSubject('Mathematics');
+  assert.equal(math.name, 'Ramesh Kulkarni');
+  assert.equal(math.email, 'teacher.math@ruralrise.edu.in');
+  assert.equal(math.subject, 'Mathematics');
+
+  const sci = logic.getDemoTeacherForSubject('Science');
+  assert.equal(sci.name, 'Sunita Rao');
+  assert.equal(sci.email, 'teacher.science@ruralrise.edu.in');
+
+  const fallback = logic.getDemoTeacherForSubject('Unknown');
+  assert.equal(fallback.subject, 'Mathematics');
+});
+
+test('getQuizPerformanceStatus classifies Excellent, On Track, Needs Help, and Pending scores', () => {
+  assert.deepEqual(logic.getQuizPerformanceStatus(5, 5), {
+    key: 'excellent',
+    label: 'Excellent',
+    percent: 100,
+  });
+  assert.deepEqual(logic.getQuizPerformanceStatus(4, 5), {
+    key: 'excellent',
+    label: 'Excellent',
+    percent: 80,
+  });
+  assert.deepEqual(logic.getQuizPerformanceStatus(3, 5), {
+    key: 'ontrack',
+    label: 'On Track',
+    percent: 60,
+  });
+  assert.deepEqual(logic.getQuizPerformanceStatus(2, 5), {
+    key: 'help',
+    label: 'Needs Help',
+    percent: 40,
+  });
+  assert.deepEqual(logic.getQuizPerformanceStatus(null, 5), {
+    key: 'pending',
+    label: 'Not Taken',
+    percent: 0,
+  });
+});
+
+test('calculateOverallSubjectProgress combines video completion and quiz marks evenly', () => {
+  assert.deepEqual(logic.calculateOverallSubjectProgress(4, 4, 4, 5), {
+    videoPercent: 100,
+    quizPercent: 80,
+    overallPercent: 90,
+    hasQuiz: true,
+  });
+  assert.deepEqual(logic.calculateOverallSubjectProgress(2, 4, null, 5), {
+    videoPercent: 50,
+    quizPercent: 0,
+    overallPercent: 25,
+    hasQuiz: false,
+  });
+});
+
+test('buildLiveStudentSubjectRecord merges live completed videos and quiz scores for a subject', () => {
+  const record = logic.buildLiveStudentSubjectRecord(
+    { name: 'Aarav K. (Current Session)', studentClass: '8' },
+    ['c8-science-1', 'c8-science-2', 'c8-science-3', 'c6-mathematics-1'],
+    { '8-science': { score: 4, total: 5 } },
+    'Science'
+  );
+  assert.equal(record.name, 'Aarav K. (Current Session)');
+  assert.equal(record.studentClass, '8');
+  assert.equal(record.isLiveSession, true);
+  assert.equal(record.videosCompleted, 3);
+  assert.equal(record.quizScore, 4);
+
+  // If preferred class has no activity in Mathematics, automatically picks class 6 where activity exists
+  const mathRecord = logic.buildLiveStudentSubjectRecord(
+    { name: 'Aarav K. (Current Session)', studentClass: '8' },
+    ['c6-mathematics-1', 'c6-mathematics-2'],
+    {},
+    'Mathematics'
+  );
+  assert.equal(mathRecord.studentClass, '6');
+  assert.equal(mathRecord.videosCompleted, 2);
+  assert.equal(mathRecord.quizScore, null);
+});
+
+test('buildTeacherDashboardMetrics filters by class and computes accurate KPI averages', () => {
+  const sampleStudents = [
+    {
+      id: 's1',
+      name: 'Kavya S.',
+      studentClass: '8',
+      subjects: {
+        Mathematics: { videosCompleted: 4, totalVideos: 4, quizScore: 5, quizTotal: 5 },
+      },
+    },
+    {
+      id: 's2',
+      name: 'Darshan M.',
+      studentClass: '6',
+      subjects: {
+        Mathematics: { videosCompleted: 2, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+      },
+    },
+  ];
+
+  const allMetrics = logic.buildTeacherDashboardMetrics(
+    sampleStudents,
+    'Mathematics',
+    'all'
+  );
+  assert.equal(allMetrics.totalStudents, 2);
+  assert.equal(allMetrics.avgVideoCompletion, 75);
+  assert.equal(allMetrics.avgQuizScore, 4);
+  assert.equal(allMetrics.avgQuizPercent, 80);
+  assert.equal(allMetrics.statusCounts.excellent, 1);
+  assert.equal(allMetrics.statusCounts.ontrack, 1);
+
+  const class8Only = logic.buildTeacherDashboardMetrics(
+    sampleStudents,
+    'Mathematics',
+    '8'
+  );
+  assert.equal(class8Only.totalStudents, 1);
+  assert.equal(class8Only.rows[0].name, 'Kavya S.');
+  assert.equal(class8Only.avgVideoCompletion, 100);
+});
+
 
 
 

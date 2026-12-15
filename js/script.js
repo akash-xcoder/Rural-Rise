@@ -862,6 +862,328 @@
     return null;
   }
 
+  /* ========================================================================
+     TEACHER LOGIN DEMO DIRECTORY & ANALYTICS DASHBOARD PURE LOGIC
+     Kept pure so Node.js unit tests can verify every calculation directly.
+     ======================================================================== */
+
+  var DEMO_TEACHERS = {
+    Mathematics: {
+      name: 'Ramesh Kulkarni',
+      email: 'teacher.math@ruralrise.edu.in',
+      password: 'ruralrise123',
+      subject: 'Mathematics',
+      department: 'Mathematics Department · Grades 6–10',
+    },
+    Science: {
+      name: 'Sunita Rao',
+      email: 'teacher.science@ruralrise.edu.in',
+      password: 'ruralrise123',
+      subject: 'Science',
+      department: 'Science Department · Grades 6–10',
+    },
+    'Social Studies': {
+      name: 'Prakash Gowda',
+      email: 'teacher.social@ruralrise.edu.in',
+      password: 'ruralrise123',
+      subject: 'Social Studies',
+      department: 'Social Studies Department · Grades 6–10',
+    },
+    English: {
+      name: 'Meera Nair',
+      email: 'teacher.english@ruralrise.edu.in',
+      password: 'ruralrise123',
+      subject: 'English',
+      department: 'English Department · Grades 6–10',
+    },
+    Kannada: {
+      name: 'Shivaraj Patil',
+      email: 'teacher.kannada@ruralrise.edu.in',
+      password: 'ruralrise123',
+      subject: 'Kannada',
+      department: 'Kannada Department · Grades 6–10',
+    },
+  };
+
+  /**
+   * Returns pre-filled demo teacher credentials for a given subject.
+   * Falls back to Mathematics if an unrecognized subject is passed.
+   * @param {string} subjectName
+   */
+  function getDemoTeacherForSubject(subjectName) {
+    var key =
+      typeof subjectName === 'string' && DEMO_TEACHERS[subjectName]
+        ? subjectName
+        : 'Mathematics';
+    var entry = DEMO_TEACHERS[key];
+    return {
+      name: entry.name,
+      email: entry.email,
+      password: entry.password,
+      subject: entry.subject,
+      department: entry.department,
+    };
+  }
+
+  /**
+   * Maps a RuralRise subject name to its color-coded CSS badge class.
+   * @param {string} subjectName
+   * @returns {string}
+   */
+  function getSubjectBadgeClass(subjectName) {
+    var map = {
+      Mathematics: 'subject-badge-math',
+      Science: 'subject-badge-science',
+      'Social Studies': 'subject-badge-social',
+      English: 'subject-badge-english',
+      Kannada: 'subject-badge-kannada',
+    };
+    return map[subjectName] || 'subject-badge-math';
+  }
+
+  /**
+   * Classifies a chapter quiz score into a color-coded status badge.
+   * Excellent: >= 80%, On Track: 60–79%, Needs Help: < 60%, Pending: not attempted.
+   * @param {number|null} score
+   * @param {number} total
+   */
+  function getQuizPerformanceStatus(score, total) {
+    var maxScore = typeof total === 'number' && total > 0 ? total : 5;
+    if (typeof score !== 'number' || isNaN(score) || score < 0) {
+      return { key: 'pending', label: 'Not Taken', percent: 0 };
+    }
+    var safeScore = Math.min(score, maxScore);
+    var percent = Math.round((safeScore / maxScore) * 100);
+    if (percent >= 80) {
+      return { key: 'excellent', label: 'Excellent', percent: percent };
+    }
+    if (percent >= 60) {
+      return { key: 'ontrack', label: 'On Track', percent: percent };
+    }
+    return { key: 'help', label: 'Needs Help', percent: percent };
+  }
+
+  /**
+   * Computes video completion %, quiz score %, and overall combined subject progress %.
+   * Overall progress weights video completion (50%) + chapter quiz performance (50%).
+   * @param {number} videosCompleted
+   * @param {number} totalVideos
+   * @param {number|null} quizScore
+   * @param {number} quizTotal
+   */
+  function calculateOverallSubjectProgress(
+    videosCompleted,
+    totalVideos,
+    quizScore,
+    quizTotal
+  ) {
+    var safeTotalVideos =
+      typeof totalVideos === 'number' && totalVideos > 0 ? totalVideos : 4;
+    var safeVideos =
+      typeof videosCompleted === 'number' && videosCompleted > 0
+        ? Math.min(videosCompleted, safeTotalVideos)
+        : 0;
+    var videoPercent = Math.round((safeVideos / safeTotalVideos) * 100);
+
+    var safeQuizTotal =
+      typeof quizTotal === 'number' && quizTotal > 0 ? quizTotal : 5;
+    var hasQuiz = typeof quizScore === 'number' && !isNaN(quizScore) && quizScore >= 0;
+    var quizPercent = hasQuiz
+      ? Math.round((Math.min(quizScore, safeQuizTotal) / safeQuizTotal) * 100)
+      : 0;
+
+    var overallPercent = Math.round(videoPercent * 0.5 + quizPercent * 0.5);
+    return {
+      videoPercent: videoPercent,
+      quizPercent: quizPercent,
+      overallPercent: overallPercent,
+      hasQuiz: hasQuiz,
+    };
+  }
+
+  /**
+   * Converts the active student's localStorage lesson IDs and quiz scores
+   * into a subject-specific record ready to merge into the Teacher Dashboard.
+   * @param {{ name?: string, studentClass?: string }} profile
+   * @param {string[]} completedLessonIds
+   * @param {Record<string, { score: number, total: number }>} quizScoresMap
+   * @param {string} subjectName
+   */
+  function buildLiveStudentSubjectRecord(
+    profile,
+    completedLessonIds,
+    quizScoresMap,
+    subjectName
+  ) {
+    var safeProfile = profile && typeof profile === 'object' ? profile : {};
+    var studentName =
+      typeof safeProfile.name === 'string' && safeProfile.name.trim()
+        ? safeProfile.name.trim()
+        : 'Aarav K. (Current Session)';
+    var preferredClass =
+      typeof safeProfile.studentClass === 'string' &&
+      ['6', '7', '8', '9', '10'].indexOf(safeProfile.studentClass) !== -1
+        ? safeProfile.studentClass
+        : '6';
+
+    var subjectKey = String(subjectName || 'Mathematics')
+      .toLowerCase()
+      .replace(/\s+/g, '-');
+    var ids = Array.isArray(completedLessonIds) ? completedLessonIds : [];
+    var scores = quizScoresMap && typeof quizScoresMap === 'object' ? quizScoresMap : {};
+
+    // Count completed lessons per class for this subject
+    var classVideoCounts = {};
+    ids.forEach(function (lessonId) {
+      if (typeof lessonId !== 'string') {
+        return;
+      }
+      var match = lessonId.match(/^c(6|7|8|9|10)-([a-z-]+)-\d+$/);
+      if (match && match[2] === subjectKey) {
+        var cls = match[1];
+        classVideoCounts[cls] = (classVideoCounts[cls] || 0) + 1;
+      }
+    });
+
+    // Pick the preferred class if it has activity, or another class that has live activity for this subject
+    var activeClass = preferredClass;
+    var prefKey = preferredClass + '-' + subjectKey;
+    var hasPreferredActivity =
+      (classVideoCounts[preferredClass] || 0) > 0 || Boolean(scores[prefKey]);
+
+    if (!hasPreferredActivity) {
+      var candidateClasses = ['6', '7', '8', '9', '10'];
+      for (var i = 0; i < candidateClasses.length; i += 1) {
+        var c = candidateClasses[i];
+        if ((classVideoCounts[c] || 0) > 0 || Boolean(scores[c + '-' + subjectKey])) {
+          activeClass = c;
+          break;
+        }
+      }
+    }
+
+    var videosCompleted = Math.min(classVideoCounts[activeClass] || 0, 4);
+    var savedQuiz = scores[activeClass + '-' + subjectKey] || null;
+    var quizScore =
+      savedQuiz && typeof savedQuiz.score === 'number' ? savedQuiz.score : null;
+    var quizTotal =
+      savedQuiz && typeof savedQuiz.total === 'number' && savedQuiz.total > 0
+        ? savedQuiz.total
+        : 5;
+
+    return {
+      id: 'live-student-session',
+      name: studentName,
+      studentClass: activeClass,
+      isLiveSession: true,
+      videosCompleted: videosCompleted,
+      totalVideos: 4,
+      quizScore: quizScore,
+      quizTotal: quizTotal,
+    };
+  }
+
+  /**
+   * Filters enrolled students for a specific subject & optional class filter,
+   * and computes overview KPI averages for the Teacher Analytics Dashboard.
+   * @param {Array} studentsList
+   * @param {string} subjectName
+   * @param {string} classFilter - 'all' or '6'..'10'
+   */
+  function buildTeacherDashboardMetrics(studentsList, subjectName, classFilter) {
+    var list = Array.isArray(studentsList) ? studentsList : [];
+    var filterVal = classFilter && classFilter !== 'all' ? String(classFilter) : 'all';
+
+    var rows = [];
+    var totalVideoPct = 0;
+    var totalOverallPct = 0;
+    var quizScoreSum = 0;
+    var quizTotalSum = 0;
+    var quizAttemptsCount = 0;
+    var statusCounts = { excellent: 0, ontrack: 0, help: 0, pending: 0 };
+
+    list.forEach(function (student) {
+      var cls = String(student.studentClass || '6');
+      if (filterVal !== 'all' && cls !== filterVal) {
+        return;
+      }
+
+      // Support both pre-resolved live records and multi-subject demo roster records
+      var subjData =
+        student.subjects && student.subjects[subjectName]
+          ? student.subjects[subjectName]
+          : student;
+
+      var videosCompleted =
+        typeof subjData.videosCompleted === 'number' ? subjData.videosCompleted : 0;
+      var totalVideos =
+        typeof subjData.totalVideos === 'number' && subjData.totalVideos > 0
+          ? subjData.totalVideos
+          : 4;
+      var quizScore =
+        typeof subjData.quizScore === 'number' ? subjData.quizScore : null;
+      var quizTotal =
+        typeof subjData.quizTotal === 'number' && subjData.quizTotal > 0
+          ? subjData.quizTotal
+          : 5;
+
+      var progress = calculateOverallSubjectProgress(
+        videosCompleted,
+        totalVideos,
+        quizScore,
+        quizTotal
+      );
+      var quizStatus = getQuizPerformanceStatus(quizScore, quizTotal);
+
+      totalVideoPct += progress.videoPercent;
+      totalOverallPct += progress.overallPercent;
+      if (progress.hasQuiz) {
+        quizScoreSum += Math.min(quizScore, quizTotal);
+        quizTotalSum += quizTotal;
+        quizAttemptsCount += 1;
+      }
+      statusCounts[quizStatus.key] = (statusCounts[quizStatus.key] || 0) + 1;
+
+      rows.push({
+        id: student.id || student.name,
+        name: student.name,
+        studentClass: cls,
+        isLiveSession: Boolean(student.isLiveSession),
+        videosCompleted: Math.min(videosCompleted, totalVideos),
+        totalVideos: totalVideos,
+        videoPercent: progress.videoPercent,
+        quizScore: progress.hasQuiz ? Math.min(quizScore, quizTotal) : null,
+        quizTotal: quizTotal,
+        quizPercent: quizStatus.percent,
+        quizStatus: quizStatus,
+        overallPercent: progress.overallPercent,
+      });
+    });
+
+    var count = rows.length;
+    var avgVideoCompletion = count > 0 ? Math.round(totalVideoPct / count) : 0;
+    var avgOverallProgress = count > 0 ? Math.round(totalOverallPct / count) : 0;
+    var avgQuizScore =
+      quizAttemptsCount > 0
+        ? Math.round((quizScoreSum / quizAttemptsCount) * 10) / 10
+        : 0;
+    var avgQuizPercent =
+      quizTotalSum > 0 ? Math.round((quizScoreSum / quizTotalSum) * 100) : 0;
+
+    return {
+      subject: subjectName,
+      classFilter: filterVal,
+      rows: rows,
+      totalStudents: count,
+      avgVideoCompletion: avgVideoCompletion,
+      avgOverallProgress: avgOverallProgress,
+      avgQuizScore: avgQuizScore,
+      avgQuizPercent: avgQuizPercent,
+      quizAttemptsCount: quizAttemptsCount,
+      statusCounts: statusCounts,
+    };
+  }
+
   var RuralRiseLogic = {
     isValidEmail: isValidEmail,
     validateLoginForm: validateLoginForm,
@@ -883,6 +1205,12 @@
     getQuizTimerStatus: getQuizTimerStatus,
     buildQuickNotesSpeechText: buildQuickNotesSpeechText,
     selectPreferredSpeechVoice: selectPreferredSpeechVoice,
+    getDemoTeacherForSubject: getDemoTeacherForSubject,
+    getSubjectBadgeClass: getSubjectBadgeClass,
+    getQuizPerformanceStatus: getQuizPerformanceStatus,
+    calculateOverallSubjectProgress: calculateOverallSubjectProgress,
+    buildLiveStudentSubjectRecord: buildLiveStudentSubjectRecord,
+    buildTeacherDashboardMetrics: buildTeacherDashboardMetrics,
   };
 
   /* Expose pure helpers for Node.js unit tests and browser scripts */
@@ -2576,6 +2904,105 @@
       }
     }
 
+    /* LocalStorage keys for Student Profile, Quiz Marks & Frontend Auth Session */
+    var STUDENT_PROFILE_KEY = 'ruralrise_student_profile_v1';
+    var QUIZ_SCORES_KEY = 'ruralrise_student_quiz_scores_v1';
+    var AUTH_SESSION_KEY = 'ruralrise_auth_session_v1';
+
+    function loadStudentProfile() {
+      var defaultProfile = {
+        name: 'Aarav K. (Current Session)',
+        studentClass: state.selectedClass || '6',
+        email: 'aarav.student@ruralrise.edu.in',
+      };
+      try {
+        var raw = window.localStorage.getItem(STUDENT_PROFILE_KEY);
+        if (!raw) {
+          return defaultProfile;
+        }
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            name: parsed.name || defaultProfile.name,
+            studentClass: parsed.studentClass || defaultProfile.studentClass,
+            email: parsed.email || defaultProfile.email,
+          };
+        }
+        return defaultProfile;
+      } catch (err) {
+        return defaultProfile;
+      }
+    }
+
+    function saveStudentProfile(profile) {
+      try {
+        window.localStorage.setItem(STUDENT_PROFILE_KEY, JSON.stringify(profile));
+      } catch (err) {
+        // Ignore storage restrictions in private browsing modes
+      }
+    }
+
+    function loadQuizScores() {
+      try {
+        var raw = window.localStorage.getItem(QUIZ_SCORES_KEY);
+        if (!raw) {
+          return {};
+        }
+        var parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveStudentQuizScore(classNum, subjectName, score, total) {
+      var scores = loadQuizScores();
+      var subjectKey = String(subjectName || 'Mathematics')
+        .toLowerCase()
+        .replace(/\s+/g, '-');
+      var entryKey = String(classNum || '6') + '-' + subjectKey;
+      scores[entryKey] = {
+        score: score,
+        total: total,
+        percent: total > 0 ? Math.round((score / total) * 100) : 0,
+        updatedAt: new Date().toISOString(),
+      };
+      try {
+        window.localStorage.setItem(QUIZ_SCORES_KEY, JSON.stringify(scores));
+      } catch (err) {
+        // Ignore storage restrictions in private browsing modes
+      }
+    }
+
+    function loadAuthSession() {
+      try {
+        var raw = window.localStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) {
+          return null;
+        }
+        var parsed = JSON.parse(raw);
+        return parsed && parsed.role ? parsed : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function saveAuthSession(session) {
+      try {
+        window.localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+      } catch (err) {
+        // Ignore storage restrictions in private browsing modes
+      }
+    }
+
+    function clearAuthSession() {
+      try {
+        window.localStorage.removeItem(AUTH_SESSION_KEY);
+      } catch (err) {
+        // Ignore storage restrictions in private browsing modes
+      }
+    }
+
     var THEME_STORAGE_KEY = 'ruralrise_theme_v1';
     var themeToggleBtn = document.getElementById('theme-toggle-btn');
     var themeToggleLabel = document.getElementById('theme-toggle-label');
@@ -3340,6 +3767,11 @@
         var nextClass = btn.getAttribute('data-class') || '6';
         state.selectedClass = nextClass;
 
+        // Keep active student profile class synced in localStorage for the Teacher Dashboard
+        var activeProfile = loadStudentProfile();
+        activeProfile.studentClass = nextClass;
+        saveStudentProfile(activeProfile);
+
         classCardButtons.forEach(function (cardBtn) {
           var isSelected = cardBtn.getAttribute('data-class') === nextClass;
           cardBtn.classList.toggle('active', isSelected);
@@ -3995,6 +4427,14 @@
       var questions = getActiveQuizQuestions();
       var result = RuralRiseLogic.gradeChapterQuiz(questions, quizSelectedAnswers);
 
+      // Persist the active student's quiz score in localStorage so Teacher Dashboard reflects it live
+      saveStudentQuizScore(
+        state.selectedClass,
+        state.selectedSubject,
+        result.score,
+        result.total
+      );
+
       if (quizTimerBarEl) {
         quizTimerBarEl.hidden = true;
       }
@@ -4147,13 +4587,110 @@
     }
 
     /* ----------------------------------------------------------------------
-       10. LOGIN MODAL (STUDENT & TEACHER FRONTEND DEMONSTRATION)
+       10. FRONTEND STUDENT & TEACHER LOGIN SYSTEM + TEACHER ANALYTICS DASHBOARD
+       Pure Vanilla JS + localStorage (no backend or database required)
        ---------------------------------------------------------------------- */
+
+    // Realistic rural government school student roster (Grades 6–10 across all 5 subjects)
+    var DEMO_ROSTER_STUDENTS = [
+      {
+        id: 'stu-kavya',
+        name: 'Kavya S.',
+        studentClass: '8',
+        subjects: {
+          Mathematics: { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          Science: { videosCompleted: 4, totalVideos: 4, quizScore: 5, quizTotal: 5 },
+          'Social Studies': { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          English: { videosCompleted: 4, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          Kannada: { videosCompleted: 3, totalVideos: 4, quizScore: 5, quizTotal: 5 },
+        },
+      },
+      {
+        id: 'stu-darshan',
+        name: 'Darshan M.',
+        studentClass: '6',
+        subjects: {
+          Mathematics: { videosCompleted: 2, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+          Science: { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          'Social Studies': { videosCompleted: 2, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+          English: { videosCompleted: 2, totalVideos: 4, quizScore: 2, quizTotal: 5 },
+          Kannada: { videosCompleted: 4, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+        },
+      },
+      {
+        id: 'stu-ananya',
+        name: 'Ananya R.',
+        studentClass: '7',
+        subjects: {
+          Mathematics: { videosCompleted: 4, totalVideos: 4, quizScore: 5, quizTotal: 5 },
+          Science: { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          'Social Studies': { videosCompleted: 4, totalVideos: 4, quizScore: 5, quizTotal: 5 },
+          English: { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          Kannada: { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+        },
+      },
+      {
+        id: 'stu-rohan',
+        name: 'Rohan P.',
+        studentClass: '9',
+        subjects: {
+          Mathematics: { videosCompleted: 1, totalVideos: 4, quizScore: 2, quizTotal: 5 },
+          Science: { videosCompleted: 2, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+          'Social Studies': { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          English: { videosCompleted: 2, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+          Kannada: { videosCompleted: 2, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+        },
+      },
+      {
+        id: 'stu-sneha',
+        name: 'Sneha B.',
+        studentClass: '10',
+        subjects: {
+          Mathematics: { videosCompleted: 4, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          Science: { videosCompleted: 4, totalVideos: 4, quizScore: 5, quizTotal: 5 },
+          'Social Studies': { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          English: { videosCompleted: 4, totalVideos: 4, quizScore: 5, quizTotal: 5 },
+          Kannada: { videosCompleted: 4, totalVideos: 4, quizScore: 5, quizTotal: 5 },
+        },
+      },
+      {
+        id: 'stu-pranav',
+        name: 'Pranav N.',
+        studentClass: '7',
+        subjects: {
+          Mathematics: { videosCompleted: 2, totalVideos: 4, quizScore: 2, quizTotal: 5 },
+          Science: { videosCompleted: 1, totalVideos: 4, quizScore: 2, quizTotal: 5 },
+          'Social Studies': { videosCompleted: 2, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+          English: { videosCompleted: 3, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+          Kannada: { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+        },
+      },
+      {
+        id: 'stu-divya',
+        name: 'Divya H.',
+        studentClass: '8',
+        subjects: {
+          Mathematics: { videosCompleted: 3, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+          Science: { videosCompleted: 3, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          'Social Studies': { videosCompleted: 4, totalVideos: 4, quizScore: 4, quizTotal: 5 },
+          English: { videosCompleted: 3, totalVideos: 4, quizScore: 5, quizTotal: 5 },
+          Kannada: { videosCompleted: 2, totalVideos: 4, quizScore: 3, quizTotal: 5 },
+        },
+      },
+    ];
+
     var loginModal = document.getElementById('login-modal');
     var closeLoginBtn = document.getElementById('close-login-modal');
     var openLoginTriggers = document.querySelectorAll('[data-open-login]');
     var roleTabButtons = document.querySelectorAll('.role-tab');
     var loginForm = document.getElementById('login-form');
+    var teacherLoginFields = document.getElementById('teacher-login-fields');
+    var teacherSubjectSelect = document.getElementById('teacher-subject-select');
+    var teacherDemoNameEl = document.getElementById('teacher-demo-name');
+    var teacherDemoDeptEl = document.getElementById('teacher-demo-dept');
+    var studentLoginNote = document.getElementById('student-login-note');
+    var studentNameGroup = document.getElementById('student-name-group');
+    var loginStudentNameInput = document.getElementById('login-student-name');
     var loginEmailInput = document.getElementById('login-email');
     var loginEmailLabel = document.getElementById('login-email-label');
     var loginEmailError = document.getElementById('login-email-error');
@@ -4178,14 +4715,89 @@
     var demoSessionText = document.getElementById('demo-session-text');
     var demoSignoutBtn = document.getElementById('demo-signout-btn');
     var headerLoginBtn = document.getElementById('open-login-btn');
+    var mobileLoginBtn = document.querySelector('.mobile-login-btn');
+
+    // Teacher Dashboard DOM References (present on index.html)
+    var teacherDashboardSection = document.getElementById('teacher-dashboard');
+    var studentLandingSections = document.getElementById('student-landing-sections');
+    var dashboardSubjectSwitch = document.getElementById('dashboard-subject-switch');
+    var dashboardClassFilter = document.getElementById('dashboard-class-filter');
+    var dashboardLogoutBtn = document.getElementById('dashboard-logout-btn');
+    var tdTitleEl = document.getElementById('teacher-dashboard-title');
+    var tdSubjectBadgeEl = document.getElementById('td-subject-badge');
+    var tdSubjectBadgeTextEl = document.getElementById('td-subject-badge-text');
+    var tdTeacherNameEl = document.getElementById('td-teacher-name');
+    var tdTeacherEmailEl = document.getElementById('td-teacher-email');
+    var tdTotalStudentsEl = document.getElementById('td-total-students');
+    var tdStudentsMetaEl = document.getElementById('td-students-meta');
+    var tdAvgCompletionEl = document.getElementById('td-avg-completion');
+    var tdAvgCompletionBarEl = document.getElementById('td-avg-completion-bar');
+    var tdAvgQuizEl = document.getElementById('td-avg-quiz');
+    var tdQuizMetaEl = document.getElementById('td-quiz-meta');
+    var tdRosterHeadingEl = document.getElementById('td-roster-heading');
+    var tdRosterSummaryEl = document.getElementById('td-roster-summary');
+    var tdStudentRowsEl = document.getElementById('td-student-rows');
+    var tdEmptyStateEl = document.getElementById('td-empty-state');
+
+    var activeSession = loadAuthSession();
+    var teacherDashboardClassFilter = 'all';
 
     function clearLoginErrors() {
-      loginEmailError.textContent = '';
-      loginPasswordError.textContent = '';
-      loginEmailInput.classList.remove('is-invalid');
-      loginPasswordInput.classList.remove('is-invalid');
-      resetEmailError.textContent = '';
-      resetEmailInput.classList.remove('is-invalid');
+      if (loginEmailError) {
+        loginEmailError.textContent = '';
+      }
+      if (loginPasswordError) {
+        loginPasswordError.textContent = '';
+      }
+      if (loginEmailInput) {
+        loginEmailInput.classList.remove('is-invalid');
+      }
+      if (loginPasswordInput) {
+        loginPasswordInput.classList.remove('is-invalid');
+      }
+      if (resetEmailError) {
+        resetEmailError.textContent = '';
+      }
+      if (resetEmailInput) {
+        resetEmailInput.classList.remove('is-invalid');
+      }
+    }
+
+    /**
+     * Automatically fills the Teacher demo name, email, and password
+     * whenever the Teacher tab is opened or the Subject dropdown changes.
+     */
+    function applyTeacherDemoCredentials(subjectName) {
+      var teacher = RuralRiseLogic.getDemoTeacherForSubject(subjectName);
+      if (teacherDemoNameEl) {
+        teacherDemoNameEl.textContent = teacher.name;
+      }
+      if (teacherDemoDeptEl) {
+        teacherDemoDeptEl.textContent = teacher.subject;
+      }
+      if (loginEmailInput) {
+        loginEmailInput.value = teacher.email;
+      }
+      if (loginPasswordInput) {
+        loginPasswordInput.value = teacher.password;
+      }
+    }
+
+    /**
+     * Pre-fills convenient demo credentials for Student Login while allowing edits.
+     */
+    function applyStudentDemoCredentials() {
+      var profile = loadStudentProfile();
+      var shortName = profile.name.replace(/\s*\(Current Session\)\s*$/i, '').trim();
+      if (loginStudentNameInput) {
+        loginStudentNameInput.value = shortName || 'Aarav K.';
+      }
+      if (loginEmailInput) {
+        loginEmailInput.value = profile.email || 'aarav.student@ruralrise.edu.in';
+      }
+      if (loginPasswordInput) {
+        loginPasswordInput.value = 'student123';
+      }
     }
 
     function setLoginRole(role) {
@@ -4197,14 +4809,30 @@
         tab.setAttribute('aria-selected', String(isSelected));
       });
 
-      if (state.loginRole === 'teacher') {
+      var isTeacher = state.loginRole === 'teacher';
+      if (teacherLoginFields) {
+        teacherLoginFields.hidden = !isTeacher;
+      }
+      if (studentLoginNote) {
+        studentLoginNote.hidden = isTeacher;
+      }
+      if (studentNameGroup) {
+        studentNameGroup.hidden = isTeacher;
+      }
+
+      if (isTeacher) {
         loginEmailLabel.textContent = 'Teacher Email';
-        loginEmailInput.placeholder = 'teacher@ruralrise.edu.in';
+        loginEmailInput.placeholder = 'teacher.math@ruralrise.edu.in';
         loginSubmitBtn.textContent = 'Login as Teacher';
+        var selectedSubj = teacherSubjectSelect
+          ? teacherSubjectSelect.value
+          : 'Mathematics';
+        applyTeacherDemoCredentials(selectedSubj);
       } else {
         loginEmailLabel.textContent = 'Student Email';
         loginEmailInput.placeholder = 'student@ruralrise.edu.in';
         loginSubmitBtn.textContent = 'Login as Student';
+        applyStudentDemoCredentials();
       }
 
       clearLoginErrors();
@@ -4230,7 +4858,11 @@
       resetSuccessMsg.hidden = true;
       loginModal.hidden = false;
       document.body.style.overflow = 'hidden';
-      loginEmailInput.focus();
+      if (state.loginRole === 'teacher' && teacherSubjectSelect) {
+        teacherSubjectSelect.focus();
+      } else {
+        loginEmailInput.focus();
+      }
     }
 
     function closeLoginModal() {
@@ -4244,12 +4876,409 @@
       }
     }
 
+    /**
+     * Syncs the navbar Login/Logout button text and styling across pages.
+     */
+    function updateNavbarAuthUI() {
+      if (!headerLoginBtn) {
+        return;
+      }
+
+      if (activeSession && activeSession.role === 'teacher') {
+        var subjectLabel = activeSession.subject || 'Mathematics';
+        var btnText = 'Teacher: ' + subjectLabel + ' | Logout';
+        headerLoginBtn.textContent = btnText;
+        headerLoginBtn.classList.add('is-teacher-active');
+        headerLoginBtn.classList.remove('is-student-active');
+        headerLoginBtn.setAttribute(
+          'aria-label',
+          'Logged in as ' + subjectLabel + ' teacher. Click to logout.'
+        );
+        if (mobileLoginBtn) {
+          mobileLoginBtn.textContent = btnText;
+        }
+        if (demoSessionBar) {
+          demoSessionBar.hidden = true;
+        }
+      } else if (activeSession && activeSession.role === 'student') {
+        var shortStudentName = (activeSession.name || 'Student')
+          .replace(/\s*\(Current Session\)\s*$/i, '')
+          .trim();
+        var stuText = 'Student: ' + shortStudentName + ' | Logout';
+        headerLoginBtn.textContent = stuText;
+        headerLoginBtn.classList.remove('is-teacher-active');
+        headerLoginBtn.classList.add('is-student-active');
+        headerLoginBtn.setAttribute(
+          'aria-label',
+          'Logged in as student ' + shortStudentName + '. Click to logout.'
+        );
+        if (mobileLoginBtn) {
+          mobileLoginBtn.textContent = stuText;
+        }
+        if (demoSessionBar && demoSessionText) {
+          demoSessionText.textContent =
+            'Student Mode Active: ' +
+            shortStudentName +
+            ' (' +
+            activeSession.email +
+            ') — Progress syncs automatically to the Teacher Dashboard.';
+          demoSessionBar.hidden = false;
+        }
+      } else {
+        headerLoginBtn.textContent = 'Login';
+        headerLoginBtn.classList.remove('is-teacher-active', 'is-student-active');
+        headerLoginBtn.removeAttribute('aria-label');
+        if (mobileLoginBtn) {
+          mobileLoginBtn.textContent = 'Login to RuralRise';
+        }
+        if (demoSessionBar) {
+          demoSessionBar.hidden = true;
+        }
+      }
+    }
+
+    /**
+     * Renders the Subject-Specific Teacher Analytics Dashboard (#teacher-dashboard)
+     * by merging the 7 demo rural students with the live student session from localStorage.
+     */
+    function renderTeacherDashboard() {
+      if (!teacherDashboardSection || !activeSession || activeSession.role !== 'teacher') {
+        return;
+      }
+
+      var subject = activeSession.subject || 'Mathematics';
+      var teacherInfo = RuralRiseLogic.getDemoTeacherForSubject(subject);
+      var teacherName = activeSession.name || teacherInfo.name;
+      var teacherEmail = activeSession.email || teacherInfo.email;
+
+      // Sync dropdown controls
+      if (dashboardSubjectSwitch) {
+        dashboardSubjectSwitch.value = subject;
+      }
+      if (dashboardClassFilter) {
+        dashboardClassFilter.value = teacherDashboardClassFilter;
+      }
+
+      // Update Header & Faculty KPI Card
+      if (tdTitleEl) {
+        tdTitleEl.textContent = subject + ' Teacher Dashboard';
+      }
+      if (tdTeacherNameEl) {
+        tdTeacherNameEl.textContent = teacherName;
+      }
+      if (tdTeacherEmailEl) {
+        tdTeacherEmailEl.textContent = teacherEmail;
+      }
+      if (tdSubjectBadgeEl && tdSubjectBadgeTextEl) {
+        tdSubjectBadgeEl.className =
+          'subject-badge ' + RuralRiseLogic.getSubjectBadgeClass(subject);
+        tdSubjectBadgeTextEl.textContent = subject;
+      }
+
+      // Build live student record from localStorage and merge at top of roster
+      var liveProfile = loadStudentProfile();
+      var liveCompletedIds = loadCompletedLessons();
+      var liveQuizScores = loadQuizScores();
+      var liveStudentRecord = RuralRiseLogic.buildLiveStudentSubjectRecord(
+        liveProfile,
+        liveCompletedIds,
+        liveQuizScores,
+        subject
+      );
+
+      var combinedRoster = [liveStudentRecord].concat(DEMO_ROSTER_STUDENTS);
+      var metrics = RuralRiseLogic.buildTeacherDashboardMetrics(
+        combinedRoster,
+        subject,
+        teacherDashboardClassFilter
+      );
+
+      // Update Overview KPI Cards
+      if (tdTotalStudentsEl) {
+        tdTotalStudentsEl.textContent = String(metrics.totalStudents);
+      }
+      if (tdStudentsMetaEl) {
+        tdStudentsMetaEl.textContent =
+          teacherDashboardClassFilter === 'all'
+            ? 'Grades 6–10 · Includes live student session'
+            : 'Class ' + teacherDashboardClassFilter + ' · Filtered roster view';
+      }
+      if (tdAvgCompletionEl) {
+        tdAvgCompletionEl.textContent = metrics.avgVideoCompletion + '%';
+      }
+      if (tdAvgCompletionBarEl) {
+        tdAvgCompletionBarEl.style.width = metrics.avgVideoCompletion + '%';
+      }
+      if (tdAvgQuizEl) {
+        tdAvgQuizEl.textContent =
+          metrics.quizAttemptsCount > 0 ? metrics.avgQuizScore + ' / 5' : '— / 5';
+      }
+      if (tdQuizMetaEl) {
+        tdQuizMetaEl.textContent =
+          metrics.quizAttemptsCount > 0
+            ? metrics.avgQuizPercent +
+              '% average · ' +
+              metrics.statusCounts.excellent +
+              ' Excellent, ' +
+              metrics.statusCounts.help +
+              ' Needs Help'
+            : 'No graded quiz attempts in this filter yet';
+      }
+
+      // Update Roster Heading & Summary
+      if (tdRosterHeadingEl) {
+        tdRosterHeadingEl.textContent =
+          'Student Progress & Quiz Marks — ' + subject;
+      }
+      if (tdRosterSummaryEl) {
+        var classLabel =
+          teacherDashboardClassFilter === 'all'
+            ? 'All Classes (6–10)'
+            : 'Class ' + teacherDashboardClassFilter;
+        tdRosterSummaryEl.textContent =
+          'Showing ' +
+          metrics.totalStudents +
+          ' student' +
+          (metrics.totalStudents === 1 ? '' : 's') +
+          ' in ' +
+          classLabel +
+          ' · Overall average progress: ' +
+          metrics.avgOverallProgress +
+          '%.';
+      }
+
+      // Render Student Progress Rows safely using DOM APIs
+      if (!tdStudentRowsEl) {
+        return;
+      }
+      tdStudentRowsEl.innerHTML = '';
+
+      if (metrics.rows.length === 0) {
+        if (tdEmptyStateEl) {
+          tdEmptyStateEl.hidden = false;
+        }
+        return;
+      }
+      if (tdEmptyStateEl) {
+        tdEmptyStateEl.hidden = true;
+      }
+
+      metrics.rows.forEach(function (row) {
+        var tr = document.createElement('tr');
+        if (row.isLiveSession) {
+          tr.className = 'td-row-live';
+        }
+
+        // Column 1: Student Name & Class
+        var tdStudent = document.createElement('td');
+        tdStudent.setAttribute('data-label', 'Student & Class');
+        var studentWrap = document.createElement('div');
+        studentWrap.className = 'td-student-cell';
+
+        var nameRow = document.createElement('div');
+        nameRow.className = 'td-student-name-row';
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'td-student-name';
+        nameSpan.textContent = row.name;
+        nameRow.appendChild(nameSpan);
+
+        if (row.isLiveSession) {
+          var liveTag = document.createElement('span');
+          liveTag.className = 'td-live-tag';
+          liveTag.textContent = 'Live Session';
+          nameRow.appendChild(liveTag);
+        }
+
+        var classSpan = document.createElement('span');
+        classSpan.className = 'td-student-class';
+        classSpan.textContent = 'Class ' + row.studentClass;
+
+        studentWrap.appendChild(nameRow);
+        studentWrap.appendChild(classSpan);
+        tdStudent.appendChild(studentWrap);
+
+        // Column 2: Subject Lesson Progress Bar
+        var tdVideo = document.createElement('td');
+        tdVideo.setAttribute('data-label', 'Subject Lesson Progress');
+        var videoCell = document.createElement('div');
+        videoCell.className = 'td-progress-cell';
+
+        var videoHead = document.createElement('div');
+        videoHead.className = 'td-progress-head';
+        var videoLabel = document.createElement('span');
+        videoLabel.className = 'td-progress-label';
+        videoLabel.textContent =
+          row.videosCompleted + ' / ' + row.totalVideos + ' Videos';
+        var videoPct = document.createElement('span');
+        videoPct.className = 'td-progress-pct';
+        videoPct.textContent = row.videoPercent + '%';
+        videoHead.appendChild(videoLabel);
+        videoHead.appendChild(videoPct);
+
+        var videoTrack = document.createElement('div');
+        videoTrack.className = 'td-bar-track';
+        videoTrack.setAttribute('role', 'progressbar');
+        videoTrack.setAttribute('aria-label', row.name + ' video lesson progress');
+        videoTrack.setAttribute('aria-valuemin', '0');
+        videoTrack.setAttribute('aria-valuemax', '100');
+        videoTrack.setAttribute('aria-valuenow', String(row.videoPercent));
+        var videoFill = document.createElement('div');
+        videoFill.className = 'td-bar-fill';
+        videoFill.style.width = row.videoPercent + '%';
+        videoTrack.appendChild(videoFill);
+
+        videoCell.appendChild(videoHead);
+        videoCell.appendChild(videoTrack);
+        tdVideo.appendChild(videoCell);
+
+        // Column 3: Chapter Quiz Marks + Color-Coded Status Badge
+        var tdQuiz = document.createElement('td');
+        tdQuiz.setAttribute('data-label', 'Chapter Quiz Marks');
+        var quizCell = document.createElement('div');
+        quizCell.className = 'td-quiz-cell';
+
+        var quizText = document.createElement('span');
+        quizText.className = 'td-quiz-score-text';
+        quizText.textContent =
+          row.quizScore !== null
+            ? row.quizScore + ' / ' + row.quizTotal + ' (' + row.quizPercent + '%)'
+            : 'Not attempted';
+
+        var statusBadge = document.createElement('span');
+        statusBadge.className =
+          'td-status-pill td-status-' + row.quizStatus.key;
+        statusBadge.textContent = row.quizStatus.label;
+
+        quizCell.appendChild(quizText);
+        quizCell.appendChild(statusBadge);
+        tdQuiz.appendChild(quizCell);
+
+        // Column 4: Overall Subject Progress Bar (Video + Quiz Combined)
+        var tdOverall = document.createElement('td');
+        tdOverall.setAttribute('data-label', 'Overall Subject Progress');
+        var overallCell = document.createElement('div');
+        overallCell.className = 'td-progress-cell';
+
+        var overallHead = document.createElement('div');
+        overallHead.className = 'td-progress-head';
+        var overallLabel = document.createElement('span');
+        overallLabel.className = 'td-progress-label';
+        overallLabel.textContent = 'Combined Score';
+        var overallPct = document.createElement('span');
+        overallPct.className = 'td-progress-pct';
+        overallPct.textContent = row.overallPercent + '%';
+        overallHead.appendChild(overallLabel);
+        overallHead.appendChild(overallPct);
+
+        var overallTrack = document.createElement('div');
+        overallTrack.className = 'td-bar-track';
+        overallTrack.setAttribute('role', 'progressbar');
+        overallTrack.setAttribute('aria-label', row.name + ' overall subject progress');
+        overallTrack.setAttribute('aria-valuemin', '0');
+        overallTrack.setAttribute('aria-valuemax', '100');
+        overallTrack.setAttribute('aria-valuenow', String(row.overallPercent));
+        var overallFill = document.createElement('div');
+        overallFill.className = 'td-bar-fill td-bar-fill-overall';
+        overallFill.style.width = row.overallPercent + '%';
+        overallTrack.appendChild(overallFill);
+
+        overallCell.appendChild(overallHead);
+        overallCell.appendChild(overallTrack);
+        tdOverall.appendChild(overallCell);
+
+        tr.appendChild(tdStudent);
+        tr.appendChild(tdVideo);
+        tr.appendChild(tdQuiz);
+        tr.appendChild(tdOverall);
+        tdStudentRowsEl.appendChild(tr);
+      });
+    }
+
+    /**
+     * Switches the page between Student Mode (regular homepage) and
+     * Teacher Mode (dedicated Subject-Specific Teacher Analytics Dashboard).
+     */
+    function syncDashboardVisibility(shouldScrollTop) {
+      var isTeacher = Boolean(activeSession && activeSession.role === 'teacher');
+      updateNavbarAuthUI();
+
+      if (teacherDashboardSection && studentLandingSections) {
+        teacherDashboardSection.hidden = !isTeacher;
+        studentLandingSections.hidden = isTeacher;
+
+        if (isTeacher) {
+          renderTeacherDashboard();
+          if (shouldScrollTop) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+      }
+    }
+
+    function logoutCurrentUser() {
+      activeSession = null;
+      clearAuthSession();
+      teacherDashboardClassFilter = 'all';
+      syncDashboardVisibility(true);
+    }
+
+    // Wire all Login trigger buttons (Navbar button acts as Logout when already signed in)
     openLoginTriggers.forEach(function (trigger) {
       trigger.addEventListener('click', function () {
+        var isNavbarAuthBtn =
+          trigger.id === 'open-login-btn' ||
+          trigger.classList.contains('mobile-login-btn');
+
+        if (isNavbarAuthBtn && activeSession) {
+          logoutCurrentUser();
+          if (menuToggleBtn && menuToggleBtn.getAttribute('aria-expanded') === 'true') {
+            setMobileMenuOpen(false);
+          }
+          return;
+        }
+
         var preferredRole = trigger.getAttribute('data-open-login') || 'student';
         openLoginModal(preferredRole);
       });
     });
+
+    if (teacherSubjectSelect) {
+      teacherSubjectSelect.addEventListener('change', function () {
+        if (state.loginRole === 'teacher') {
+          applyTeacherDemoCredentials(teacherSubjectSelect.value);
+        }
+      });
+    }
+
+    if (dashboardSubjectSwitch) {
+      dashboardSubjectSwitch.addEventListener('change', function () {
+        if (!activeSession || activeSession.role !== 'teacher') {
+          return;
+        }
+        var nextSubject = dashboardSubjectSwitch.value;
+        var nextTeacher = RuralRiseLogic.getDemoTeacherForSubject(nextSubject);
+        activeSession = {
+          role: 'teacher',
+          name: nextTeacher.name,
+          email: nextTeacher.email,
+          subject: nextTeacher.subject,
+        };
+        saveAuthSession(activeSession);
+        updateNavbarAuthUI();
+        renderTeacherDashboard();
+      });
+    }
+
+    if (dashboardClassFilter) {
+      dashboardClassFilter.addEventListener('change', function () {
+        teacherDashboardClassFilter = dashboardClassFilter.value || 'all';
+        renderTeacherDashboard();
+      });
+    }
+
+    if (dashboardLogoutBtn) {
+      dashboardLogoutBtn.addEventListener('click', logoutCurrentUser);
+    }
 
     if (closeLoginBtn) {
       closeLoginBtn.addEventListener('click', closeLoginModal);
@@ -4303,40 +5332,67 @@
           return;
         }
 
-        var roleLabel = state.loginRole === 'teacher' ? 'Teacher' : 'Student';
         var cleanEmail = loginEmailInput.value.trim();
 
-        loginSuccessTitle.textContent = roleLabel + ' Demo Login Complete';
+        if (state.loginRole === 'teacher') {
+          var chosenSubject = teacherSubjectSelect
+            ? teacherSubjectSelect.value
+            : 'Mathematics';
+          var demoTeacher = RuralRiseLogic.getDemoTeacherForSubject(chosenSubject);
+
+          activeSession = {
+            role: 'teacher',
+            name: demoTeacher.name,
+            email: cleanEmail,
+            subject: demoTeacher.subject,
+          };
+          saveAuthSession(activeSession);
+          teacherDashboardClassFilter = 'all';
+          closeLoginModal();
+
+          if (teacherDashboardSection) {
+            syncDashboardVisibility(true);
+          } else {
+            // Logged in as teacher from learning-hub.html: jump cleanly to Teacher Dashboard
+            window.location.href = 'index.html#teacher-dashboard';
+          }
+          return;
+        }
+
+        // Student Login Flow: Save student profile name so progress reflects in Teacher Dashboard
+        var enteredName = loginStudentNameInput
+          ? loginStudentNameInput.value.trim()
+          : '';
+        var displayName = enteredName
+          ? enteredName + ' (Current Session)'
+          : 'Aarav K. (Current Session)';
+
+        var currentProfile = loadStudentProfile();
+        currentProfile.name = displayName;
+        currentProfile.email = cleanEmail;
+        saveStudentProfile(currentProfile);
+
+        activeSession = {
+          role: 'student',
+          name: displayName,
+          email: cleanEmail,
+        };
+        saveAuthSession(activeSession);
+        syncDashboardVisibility(false);
+
+        loginSuccessTitle.textContent = 'Student Profile Ready';
         loginSuccessBody.textContent =
           'Signed in as ' +
-          cleanEmail +
+          displayName +
           ' (' +
-          roleLabel +
-          ' Demo). This is a frontend preview with no backend authentication.';
-
-        if (demoSessionBar && demoSessionText) {
-          demoSessionText.textContent =
-            'Frontend Demo Active: Signed in as ' + roleLabel + ' (' + cleanEmail + ')';
-          demoSessionBar.hidden = false;
-        }
-        if (headerLoginBtn) {
-          headerLoginBtn.textContent = roleLabel + ' Demo';
-        }
-
-        loginForm.reset();
+          cleanEmail +
+          '). Every video you complete and chapter quiz you submit will sync live to the Teacher Dashboard.';
         showLoginView('success');
       });
     }
 
     if (demoSignoutBtn) {
-      demoSignoutBtn.addEventListener('click', function () {
-        if (demoSessionBar) {
-          demoSessionBar.hidden = true;
-        }
-        if (headerLoginBtn) {
-          headerLoginBtn.textContent = 'Login';
-        }
-      });
+      demoSignoutBtn.addEventListener('click', logoutCurrentUser);
     }
 
     if (continueToHubBtn) {
@@ -4389,6 +5445,9 @@
         forgotForm.reset();
       });
     }
+
+    // Apply initial Student / Teacher session view on page load
+    syncDashboardVisibility(false);
 
     /* ----------------------------------------------------------------------
        11. GLOBAL ESCAPE KEY HANDLER FOR OPEN MODALS & MOBILE MENU
